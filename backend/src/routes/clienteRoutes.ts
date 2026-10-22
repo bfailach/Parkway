@@ -14,5 +14,7 @@ router.delete("/vehiculos/:placa", c.deleteVehiculo);
 router.get("/reservas", c.getReservas);
 router.post("/reservas", c.postReserva);
 router.post("/reservas/:idReserva/cancelar", c.postCancelarReserva);
+router.get("/preferencias", c.getPreferencias); // notificaciones
+router.put("/preferencias", c.putPreferencias);
 
 export default router;
