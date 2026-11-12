@@ -329,3 +329,6 @@ curl -X POST http://localhost:3000/api/estacionamiento/ingreso \
   segundos.
 - Predicción de ocupación por hora con Prophet, a partir del historial de
   necesita al menos ocho semanas de datos reales para ser confiable.
+- Servicio de IA
+- Pruebas de testing 
+  
