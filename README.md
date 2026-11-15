@@ -1,12 +1,13 @@
 # Parkway
 
-Sistema transaccional para la gestión de parqueaderos. Muestra los cupos
+Sistema transaccional y disyribuido, para la gestión de parqueaderos. Muestra los cupos
 libres de cada sede en tiempo real, registra ingresos y salidas con cálculo
 automático del cobro, permite a los clientes reservar un espacio dentro del
 horario de la sede y deja cada operación en una bitácora. El administrador
 crea las sedes con sus pisos, espacios, tarifas, horario y operadores. Cada
 sede se ve como una maqueta 3D donde los vehículos entran y salen en tiempo
 real.
+
 
 
 ![Portada de Parkway](docs/capturas/01_portada.jpg)
@@ -465,6 +466,8 @@ Parkway/
 ├── render.yaml             # Despliegue en Render
 ├── package.json            # Compila y arranca todo desde la raíz
 └── docs/
+    ├── PRUEBAS.md                  # Pruebas de concurrencia, carga y cobertura
+    ├── DISENO.md                   # Revisión de accesibilidad y uso en celular
     ├── FRONTEND.md                 # Pantallas, 3D y diseño
     ├── INSTALACION_WINDOWS.md      # Instalación paso a paso en Windows
     ├── DESPLIEGUE.md               # Publicación en Render
