@@ -9,6 +9,7 @@ sede se ve como una maqueta 3D donde los vehículos entran y salen en tiempo
 real.
 
 
+
 ![Portada de Parkway](docs/capturas/01_portada.jpg)
 
 ## El problema
@@ -465,6 +466,8 @@ Parkway/
 ├── render.yaml             # Despliegue en Render
 ├── package.json            # Compila y arranca todo desde la raíz
 └── docs/
+    ├── PRUEBAS.md                  # Pruebas de concurrencia, carga y cobertura
+    ├── DISENO.md                   # Revisión de accesibilidad y uso en celular
     ├── FRONTEND.md                 # Pantallas, 3D y diseño
     ├── INSTALACION_WINDOWS.md      # Instalación paso a paso en Windows
     ├── DESPLIEGUE.md               # Publicación en Render
