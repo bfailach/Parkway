@@ -55,6 +55,13 @@ describe("topes tarifarios (Decreto 026 de 2026)", () => {
     sede.tarifas[0].valor_hora = 13800;
     const creada = await sedes.crear(sede, ADMIN.id_usuario);
     assert.ok(creada.id_parqueadero > 0);
+
+    // Con Sello Oro el tope sube a $253: 15.000 la hora pasa (máximo 15.180).
+    sede.nombre = "Sede Sello Oro";
+    sede.tarifas[0].valor_hora = 15000;
+    await fallaCon(sedes.crear(sede, ADMIN.id_usuario), 422);
+    const oro = await sedes.crear({ ...sede, selloOro: true }, ADMIN.id_usuario);
+    assert.equal(oro.sello_oro, true);
   });
 
   test("revisarTarifas aplica el tope de Sello Oro", () => {
@@ -119,20 +126,22 @@ describe("entrada con QR", () => {
     assert.equal(info.sede, CHAPINERO);
     assert.ok(info.vehiculos.some((v: { placa: string }) => v.placa === "ABC123"));
 
-    const r = await qr.ingresar(CLIENTE, { token, placa: "abc-123" });
+    assert.ok(info.pase, "al escanear a tiempo recibe un pase");
+    const r = await qr.ingresar(CLIENTE, { pase: info.pase, placa: "abc-123" });
     assert.equal(r.placa, "ABC123");
     assert.equal(r.estado, "ABIERTO");
+    assert.equal(r.operador_ingreso, "Autoservicio (QR)");
     const b = await uno<{ detalle: { origen: string } }>(
       "SELECT detalle FROM transaccion WHERE tipo_operacion = 'INGRESO' ORDER BY id_transaccion DESC LIMIT 1"
     );
     assert.equal(b.detalle.origen, "QR");
     await fallaCon(qr.ingresar(CLIENTE, { token, placa: "ABC123" }), 409); // ya está dentro
 
-    // El operador de la sede ve el ingreso en sus avisos.
-    const avisos = await qr.ingresosRecientes(OPERADOR1, CHAPINERO);
-    assert.equal(avisos[0].id_registro, r.id_registro);
-    assert.equal(avisos[0].placa, "ABC123");
-    assert.equal(avisos[0].cliente, "Juan Cliente");
+    // El operador de la sede lo ve en sus avisos de actividad, marcado como QR.
+    const avisos = await actividad.dePersonal(OPERADOR1, CHAPINERO);
+    const aviso = avisos.find((a) => a.placa === "ABC123" && a.operacion === "INGRESO");
+    assert.equal(aviso?.origen, "QR");
+    assert.equal(aviso?.actor, "Juan Cliente");
   });
 
   test("rechaza vehículos ajenos y códigos alterados", async () => {

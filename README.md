@@ -481,9 +481,9 @@ API con su sesión.
 
 | Función | Cómo funciona |
 |---|---|
-| Topes tarifarios (Decreto 026 de 2026) | Al crear o editar una sede, ninguna tarifa puede superar el tope por minuto aplicado a su tramo: la hora hasta 60 veces el tope, la fracción de 15 minutos hasta 15 veces y el día hasta 1.440 veces. Si lo supera, la transacción se revierte con 422. Topes: automóvil $230 ($253 con Sello Oro), motocicleta $161 ($177) y bicicleta $10 ($0). |
-| Autorización de datos (Ley 1581 de 2012) | La cuenta de cliente solo se crea con la casilla de autorización marcada, y la autorización se guarda en la misma transacción. Las comunicaciones son opcionales y se pueden revocar desde *Notificaciones*. Cada decisión queda en `consentimiento_datos` con la versión de la política. |
-| Entrada con QR | El operador muestra el QR de la sede (*Registrar ingreso*, botón *Mostrar QR de entrada*). El cliente lo escanea con la cámara del celular o, si ya está en Parkway, con el botón *Escanear QR de entrada* de *Mi parqueo*; elige su vehículo y entra. Usa la misma transacción del operador; el flujo por placa no cambia. Al confirmarse, el operador de la sede recibe un aviso en la plataforma con la placa, el cliente y el espacio, sin tener que buscarlo. El QR vale 24 horas (`QR_HORAS`). |
+| Topes tarifarios (Decreto 026 de 2026) | Al crear o editar una sede, ninguna tarifa puede superar el tope por minuto aplicado a su tramo: la hora hasta 60 veces el tope, la fracción de 15 minutos hasta 15 veces y el día hasta 1.440 veces. Si lo supera, la transacción se revierte con 422. Topes: automóvil $230 ($253 con Sello Oro), motocicleta $161 ($177) y bicicleta $10 ($0). El administrador marca el Sello Oro al editar la sede, ve los máximos junto a las tarifas y, en *Sedes*, un aviso con las tarifas que hoy superan el tope. |
+| Autorización de datos (Ley 1581 de 2012) | La cuenta de cliente solo se crea con la casilla de autorización marcada, y la autorización se guarda en la misma transacción. Las comunicaciones son opcionales y se pueden revocar desde *Notificaciones*. A las cuentas creadas antes de la política se les pide la autorización al iniciar sesión. Cada decisión queda en `consentimiento_datos` con la versión de la política. |
+| Entrada con QR | El operador muestra el QR de la sede (*Registrar ingreso*, botón *Mostrar QR de entrada*). El cliente lo escanea con la cámara del celular o, si ya está en Parkway, con el botón *Escanear QR de entrada* de *Mi parqueo*; elige su vehículo y entra. Usa la misma transacción del operador; el flujo por placa no cambia. Al confirmarse, el operador de la sede recibe un aviso en la plataforma con la placa, el cliente y el espacio, sin tener que buscarlo. Por seguridad el QR vale 2 minutos (`QR_MINUTOS`) y la pantalla del operador lo renueva sola, así que una foto del código no sirve más tarde; al escanearlo a tiempo, el cliente tiene 5 minutos para confirmar. En el historial el ingreso aparece como *Autoservicio (QR)*. |
 
 En una base existente, estas funciones necesitan una migración:
 `psql $DB -f database/migracion_propuesta.sql`.
@@ -566,7 +566,6 @@ Parkway/
 | POST | `/api/estacionamiento/salida/:idRegistro` | Personal | Registra la salida con su pago y comprobante. Cuerpo: `{"metodo":"EFECTIVO","recibido":10000}` o `{"metodo":"TARJETA","referencia":"482913"}` |
 | GET | `/api/estacionamiento/qr-ingreso?idParqueadero=1` | Personal | QR firmado de la sede para la entrada en autoservicio (enlace, imagen SVG y vencimiento) |
 | GET | `/api/estacionamiento/actividad?idParqueadero=1&desde=…` | Personal | Movimientos recientes de la sede hechos por otros (ingresos, salidas, reservas, vencimientos, anulaciones, espacios), para los avisos |
-| GET | `/api/estacionamiento/ingresos-qr?idParqueadero=1&desde=…` | Personal | Ingresos con QR recientes de la sede, para los avisos del operador |
 | GET | `/api/cliente/estado` | Cliente | Reserva activa y vehículos dentro con valor acumulado |
 | GET | `/api/cliente/historial` | Cliente | Visitas cerradas |
 | GET, POST | `/api/cliente/vehiculos` | Cliente | Consultar (con la sede y el espacio donde está cada uno) y registrar vehículos propios |
