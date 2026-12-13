@@ -1,24 +1,15 @@
 # Parkway
 
-Sistema transaccional y disyribuido, para la gestión de parqueaderos. Muestra los cupos
-libres de cada sede en tiempo real, registra ingresos y salidas con cálculo
-automático del cobro, permite a los clientes reservar un espacio dentro del
-horario de la sede y deja cada operación en una bitácora. El administrador
-crea las sedes con sus pisos, espacios, tarifas, horario y operadores. Cada
-sede se ve como una maqueta 3D donde los vehículos entran y salen en tiempo
-real.
+Plataforma para la gestión de parqueaderos. Muestra los cupos libres de cada
+sede en tiempo real, registra ingresos y salidas con el cobro calculado,
+permite a los clientes reservar un espacio dentro del horario de la sede y
+deja cada operación en una bitácora. El administrador crea las sedes con sus
+pisos, espacios, tarifas, horario y operadores, y cada sede se ve como una
+maqueta 3D donde los vehículos entran y salen en el momento.
 
-Proyecto de Sistemas Transaccionales, Universidad Manuela Beltrán.
-Grupo 2: Bryan Failach, Alejandro Castellanos y Brayan Bello.
-
-El documento maestro final del proyecto está en
-[docs/Documento_Maestro_Sistemas_Transaccionales_Parkway_Grupo2.pdf](docs/Documento_Maestro_Sistemas_Transaccionales_Parkway_Grupo2.pdf).
-
-El mismo sistema es también el proyecto de **Sistemas Distribuidos**. La
-versión distribuida corre con `docker compose up`: un gateway Nginx, dos
-réplicas del backend, un microservicio de eventos, Redis, RabbitMQ y
-PostgreSQL con réplica. Vea [Arquitectura distribuida](#arquitectura-distribuida)
-y el [manual de despliegue](docs/distribuidos/MANUAL_DESPLIEGUE.md).
+Funciona en el navegador, como app instalable (PWA) y como **app nativa de
+Android**. El backend corre como un solo servicio o como un clúster con
+gateway, réplicas, Redis, RabbitMQ y PostgreSQL con réplica.
 
 ![Portada de Parkway](docs/capturas/01_portada.jpg)
 
@@ -49,40 +40,36 @@ lectura fácil, símbolos de estado en el plano y plano 2D en lugar del 3D.
 El detalle de cada pantalla, con capturas, está en
 [docs/FRONTEND.md](docs/FRONTEND.md).
 
-## Estado de los requerimientos
+## Funcionalidades
 
-| Funcionalidad | Requerimiento | Estado |
-| --- | --- | --- |
-| Inicio de sesión con JWT, control de acceso por rol y creación de cuenta de cliente | RF01 | Implementado |
-| Estado e historial del cliente (vehículo dentro, valor acumulado, visitas) | RF03 | Implementado |
-| Vehículos del cliente: registrar, consultar y quitar | RF04 | Implementado |
-| Consulta de cupos libres por sede y tipo, con plano 3D y 2D, filtro por piso y animación de ingresos y salidas | RF05 | Implementado |
-| Registro de ingreso con asignación automática de espacio | RF06 | Implementado |
-| Registro de salida con cálculo de permanencia y tarifa | RF07 | Implementado |
-| Reservas: reservar, cancelar, expirar a los 30 minutos, vista del operador | RF10 | Implementado |
-| Actualización de la disponibilidad en tiempo real por WebSocket, sin recargar la página | RF12 | Implementado |
-| Historial de salidas y totales del día | RF13 | Implementado |
-| Reportes de ocupación por franja horaria, rotación por espacio e ingresos por periodo y sede, exportables a CSV | RF13 | Implementado |
-| Bitácora de transacciones con filtros por usuario, operación, entidad, resultado y fecha | RF14, RNF08 | Implementado |
-| Gestión de sedes: pisos, espacios por piso, tarifas por sede, horario, fuera de servicio y operadores asignados | RF11 | Implementado |
-| Horario de atención: no se aceptan reservas fuera del horario | RF10 | Implementado |
-| Notificaciones configurables de tiempo, valor y vencimiento de la reserva | RF03 | Implementado |
-| Gestión de usuarios: crear, consultar, editar e inactivar clientes, operadores y administradores, con turno y sedes | RF02 | Implementado |
-| Pago en efectivo, tarjeta o transferencia con comprobante de número único, en la misma transacción de la salida | RF08 | Implementado |
-| Anulación de pagos con motivo, sin borrar el registro original, y nuevo cobro | RF09 | Implementado |
-| Predicción de ocupación con IA: próximas 24 horas con rango de confianza (Prophet) y la hora siguiente corregida por una red neuronal | RF15 | Implementado |
+- Inicio de sesión con JWT, control de acceso por rol, creación de cuenta de cliente e inicio de sesión con Google.
+- Cupos libres por sede y tipo de vehículo, con plano 3D y 2D, filtro por piso y animación de ingresos y salidas.
+- Registro de ingreso con asignación automática de espacio, por placa o con el QR de la portería.
+- Registro de salida con cálculo de permanencia y tarifa, y pago en efectivo, tarjeta o transferencia con comprobante de número único.
+- Anulación de pagos con motivo, nuevo cobro y corrección de vehículos mal registrados, con reclamos del cliente.
+- Reservas de 30 minutos dentro del horario de la sede, con vista del operador.
+- Actualización en tiempo real por WebSocket, sin recargar la página.
+- Avisos para el personal y el cliente, en la página y como notificaciones del sistema.
+- Historial de entradas y salidas con filtros, y totales del día.
+- Reportes de ocupación por franja horaria, rotación por espacio e ingresos por periodo y sede, exportables a CSV.
+- Bitácora de transacciones con filtros por usuario, operación, entidad, resultado y fecha.
+- Gestión de sedes (pisos, espacios, tarifas, horario, espacios fuera de servicio y operadores) y de usuarios.
+- Topes tarifarios del Decreto 026 de 2026 y autorización de datos personales (Ley 1581 de 2012).
+- Predicción de ocupación: próximas 24 horas con Prophet y la hora siguiente corregida por una red neuronal.
 
 ## Tecnologías
 
 | Elemento | Valor |
 | --- | --- |
-| Frontend | React 18, TypeScript, Vite; aplicación instalable (PWA) en Android, iPhone y escritorio |
+| Frontend | React 18, TypeScript, Vite; aplicación instalable (PWA) en iPhone y escritorio |
+| Android | Capacitor 9: la misma interfaz como app nativa, con notificaciones, cámara, App Links e inicio de sesión con Google del sistema |
 | 3D | Three.js con React Three Fiber, Drei y postprocesado (oclusión ambiental y bloom) |
 | Backend | Node.js, TypeScript, Express |
 | Base de datos | PostgreSQL |
 | Tiempo real | WebSocket (`ws`) con avisos de PostgreSQL (`LISTEN/NOTIFY`) |
-| Seguridad | JWT, contraseñas con bcrypt |
-| Arquitectura | Tres capas (presentación, negocio, datos) con Gestor de transacciones |
+| Seguridad | JWT (ES256 con JWKS), contraseñas con bcrypt, inicio de sesión con Google |
+| Arquitectura | Tres capas (presentación, negocio, datos) con gestor de transacciones; modo distribuido con gateway Nginx, Redis, RabbitMQ (outbox) y réplica de PostgreSQL |
+| Predicción | Prophet y una red neuronal 6-8-1 (Python para entrenar, Node.js para responder) |
 
 ## Cómo ejecutarlo
 
@@ -95,7 +82,7 @@ sigue la guía paso a paso de [docs/INSTALACION_WINDOWS.md](docs/INSTALACION_WIN
 createdb -U postgres parkway
 psql -U postgres -d parkway -f database/schema.sql
 psql -U postgres -d parkway -f database/seed.sql
-psql -U postgres -d parkway -f database/demo.sql   # opcional, recomendado para presentar
+psql -U postgres -d parkway -f database/demo.sql   # opcional: datos de ejemplo
 ```
 
 `demo.sql` simula 12 semanas de operación hasta ayer, con el patrón de cada
@@ -106,7 +93,7 @@ capacidad de cada sede y que un vehículo no esté en dos lugares a la vez.
 Hoy ocupa cerca del 60 % de los espacios, registra salidas del día, crea dos
 reservas activas que vencen a los 18 minutos y llena la bitácora. Así los
 reportes, el historial y el pronóstico tienen datos con sentido. Tarda unos
-segundos y se puede ejecutar varias veces para reiniciar la demostración.
+segundos y se puede ejecutar varias veces para reiniciar los datos de ejemplo.
 
 **2. Backend** (una terminal)
 
@@ -125,13 +112,7 @@ npm install
 npm run dev               # http://localhost:5173
 ```
 
-### Publicarlo en internet
-
-El repositorio incluye `render.yaml` para desplegarlo en Render con un solo
-servicio (API y frontend) y una base PostgreSQL. Los pasos están en
-[docs/DESPLIEGUE.md](docs/DESPLIEGUE.md).
-
-### Cuentas de prueba
+### Cuentas de ejemplo
 
 | Rol | Correo | Contraseña | Datos |
 | --- | --- | --- | --- |
@@ -143,32 +124,40 @@ servicio (API y frontend) y una base PostgreSQL. Los pasos están en
 También se puede crear un cliente nuevo desde "Crea una para reservar" en la
 pantalla de ingreso.
 
-## App en el celular (PWA)
+## App de Android
 
-Parkway se instala como aplicación desde el navegador, sin código para
-Android ni iOS: es el mismo frontend en React y el mismo servidor. Queda con
-su ícono en la pantalla de inicio y se abre a pantalla completa, sin la
-barra del navegador.
+La app de Android es el mismo frontend empaquetado con Capacitor. Agrega lo
+que la web no puede hacer: notificaciones del sistema con la app en segundo
+plano, lectura del QR de la portería con la cámara, apertura de los enlaces
+del QR directo en la app, inicio de sesión con la cuenta de Google del
+teléfono y el menú de compartir para los reportes en CSV.
 
-- **Android (Chrome) y computador (Chrome o Edge):** el botón **Instalar la
-  app** de la portada, o el ícono del celular en la barra del panel, abre el
-  diálogo de instalación. También funciona desde el menú del navegador:
-  "Instalar aplicación" o "Agregar a la pantalla principal".
-- **iPhone (Safari) y Firefox en Android:** estos navegadores no avisan que
-  la app se puede instalar, así que el mismo botón explica los pasos: en
-  Safari, Compartir y Agregar a inicio; en Firefox, el menú de tres puntos y
-  Agregar a la pantalla de inicio.
+| Portada | Mi parqueo | Disponibilidad |
+| --- | --- | --- |
+| ![Portada en Android](docs/capturas/android_01_portada.png) | ![Mi parqueo en Android](docs/capturas/android_02_mi_parqueo.png) | ![Disponibilidad en Android](docs/capturas/android_03_disponibilidad.png) |
 
-La pieza que lo hace posible es `frontend/public/manifest.webmanifest`
-(nombre, íconos y colores) y `frontend/public/sw.js`, un *service worker*
-que guarda la aplicación para que abra aunque no haya internet. La API y el
-WebSocket nunca se guardan: los cupos, los pagos y los datos de los usuarios
-siempre vienen del servidor. Sin conexión aparece una franja que lo avisa, y
-todo se actualiza solo cuando vuelve. Cada despliegue en Render llega a las
-apps instaladas al abrirlas, sin reinstalar.
+GitHub Actions compila el APK con cada cambio del frontend y publica el APK
+firmado y el AAB para Google Play con cada etiqueta `v*`. Para compilarla en
+el computador:
 
-El documento maestro deja fuera del alcance la aplicación móvil nativa; la
-PWA no lo contradice, porque es la misma aplicación web, ahora instalable.
+```bash
+cd frontend
+npm install
+npm run build:android      # compila y copia el frontend al proyecto nativo
+npm run android:abrir      # abre Android Studio
+```
+
+La compilación, la firma, la publicación y la configuración de Google y de
+los enlaces del QR están en [docs/ANDROID.md](docs/ANDROID.md).
+
+### En iPhone y escritorio (PWA)
+
+En el navegador, Parkway también se instala como aplicación web: el botón
+**Instalar la app** de la portada abre el diálogo del navegador (en Safari
+explica cómo agregarla a inicio). `frontend/public/sw.js` guarda la
+aplicación para que abra sin internet; la API y el WebSocket nunca se
+guardan. Sin conexión aparece una franja que lo avisa, y todo se actualiza
+solo cuando vuelve.
 
 | Instalar desde la portada | Sin conexión |
 | --- | --- |
@@ -176,13 +165,13 @@ PWA no lo contradice, porque es la misma aplicación web, ahora instalable.
 
 ## Reglas de negocio
 
-**Ingreso (RF06).** El operador digita la placa y elige el tipo de vehículo.
+**Ingreso.** El operador digita la placa y elige el tipo de vehículo.
 El sistema valida el formato, crea el vehículo si no existe, toma el espacio
 reservado o el primer espacio libre del tipo, abre el registro y marca el
 espacio como ocupado. Todo ocurre en una sola transacción: si un paso falla,
 nada queda a medias.
 
-**Salida y pago (RF07 y RF08).** El sistema calcula los minutos con la hora
+**Salida y pago.** El sistema calcula los minutos con la hora
 de la base de datos y aplica la tarifa vigente. El operador elige el medio
 de pago y confirma. En una sola transacción se cierra el registro, se libera
 el espacio, se registra el pago como APROBADO y se emite el comprobante con
@@ -194,19 +183,19 @@ sin pago ni un pago sin salida.
   la pantalla estaba abierta y lo recibido no alcanza, la salida se rechaza
   y dice cuánto falta.
 - **Tarjeta o transferencia:** el operador digita el número de aprobación
-  del datáfono o la referencia de la transferencia. Los pagos electrónicos
-  se simulan, como define el alcance del documento.
+  del datáfono o la referencia de la transferencia. Por ahora no hay
+  conexión con una pasarela de pagos.
 - **Idempotencia:** la misma referencia no se puede registrar dos veces para
   el mismo medio de pago (restricción `uq_pago_referencia`), y un registro
   no puede tener dos pagos aprobados (índice único parcial
   `ux_pago_aprobado_por_registro`). Diez cobros simultáneos de la misma
   salida dejan un solo pago.
 
-**Anulación (RF09).** El administrador anula un pago con un motivo de al
+**Anulación.** El administrador anula un pago con un motivo de al
 menos 10 caracteres. El pago no se borra: queda ANULADO con el motivo, quién
 lo anuló y cuándo, y el comprobante se ve tachado. Después puede cobrar de
 nuevo esa visita con otro pago y otro comprobante. Cada pago, anulación y
-nuevo cobro queda en la bitácora (RNF08). Los reportes, el cierre de caja y
+nuevo cobro queda en la bitácora. Los reportes, el cierre de caja y
 los totales del día cuentan solo los pagos aprobados.
 
 | Salida y pago | Comprobante | Pagos y cierre de caja | Anular un pago |
@@ -239,7 +228,7 @@ espiral. El ingreso asigna primero los espacios del piso 1 y luego los de los
 pisos de arriba. En los pisos 2 en adelante el código del espacio lleva el
 número del piso: 2A-01 es el automóvil 01 del piso 2.
 
-**Usuarios (RF02).** El administrador crea las cuentas de clientes,
+**Usuarios.** El administrador crea las cuentas de clientes,
 operadores y administradores. El documento y el correo son únicos. El
 personal lleva turno (día o noche) y cada operador, las sedes donde trabaja.
 Los usuarios no se borran: se inactivan o se bloquean, y así conservan su
@@ -259,7 +248,7 @@ historial se conservan.
 **Horario.** El cliente no puede reservar si la sede está cerrada o si cierra
 antes de que venza la reserva.
 
-**Reservas (RF10).** El cliente reserva con uno de sus vehículos y el sistema
+**Reservas.** El cliente reserva con uno de sus vehículos y el sistema
 aparta el primer espacio libre de ese tipo, que queda RESERVADO y no se cuenta
 como libre. Tiene 30 minutos para llegar (`RESERVA_MINUTOS` en `backend/.env`).
 Al llegar, el operador digita la placa y el vehículo entra a ese espacio,
@@ -280,7 +269,7 @@ la reserva se cancela.
 - Cada operación queda en la tabla `transaccion` con el usuario, el resultado
   y, si falló, el motivo.
 
-## Tiempo real (RF12)
+## Tiempo real
 
 Las pantallas cambian en el momento en que la portería confirma una
 operación, sin recargar la página:
@@ -311,7 +300,7 @@ datos con `psql -U postgres -d parkway -f database/migracion_tiempo_real.sql`.
 Si falta, el backend lo indica al arrancar y las pantallas siguen
 consultando cada pocos segundos.
 
-## Reportes (RF13)
+## Reportes
 
 El administrador elige la sede (o todas), el tipo de vehículo y el periodo,
 de un día a un año, con atajos para hoy, 7 días, 30 días, este mes y el mes
@@ -340,10 +329,10 @@ Excel no las tome como fórmulas.
 | --- | --- | --- |
 | ![Ocupación](docs/capturas/46_reporte_ocupacion.jpg) | ![Rotación](docs/capturas/47_reporte_rotacion.jpg) | ![Ingresos](docs/capturas/48_reporte_ingresos.jpg) |
 
-## Pronóstico de las próximas 24 horas (RF15)
+## Pronóstico de las próximas 24 horas
 
 Prophet estima la ocupación de cada sede para cada una de las próximas horas,
-con un rango de confianza del 80 % (sección 13 del documento maestro). Usa la
+con un rango de confianza del 80 %. Usa la
 estacionalidad diaria (una curva para entre semana y otra para fines de
 semana y festivos), la semanal y los festivos de Colombia.
 
@@ -354,7 +343,7 @@ python ia/pronostico_prophet.py      # todas las sedes; --sede 1 para una
 
 El script arma la serie de ocupación por hora de las últimas 12 semanas con
 los registros de entrada y salida. Si una sede todavía no tiene ocho semanas
-de registros, el mínimo de la ficha técnica, usa una serie simulada con el
+de registros, el mínimo para un buen ajuste, usa una serie simulada con el
 mismo patrón de la red neuronal y lo deja anotado. Evalúa el modelo con las
 dos últimas semanas reservadas y guarda en `prediccion_ocupacion` las
 próximas 48 horas (modelo `PROPHET`), así el cálculo de las 2:00 a. m. sirve
@@ -369,10 +358,10 @@ infla. Sin esa historia (una base solo con `seed.sql`), el script usa la
 serie simulada y lo indica.
 
 **Cada noche.** El flujo `.github/workflows/pronostico.yml` lo ejecuta en
-GitHub Actions a las 2:17 a. m. contra la base de producción. Necesita el
-secreto `DATABASE_URL` (ver [docs/DESPLIEGUE.md](docs/DESPLIEGUE.md)).
+GitHub Actions a las 2:17 a. m. contra la base de producción, con el secreto
+`DATABASE_URL` del repositorio.
 
-**Prophet y la red trabajan juntos** (sección 14.1). Prophet solo conoce el
+**Prophet y la red trabajan juntos.** Prophet solo conoce el
 calendario y el histórico; la red sabe cómo está la sede ahora. La API toma
 la estimación de la red para la hora siguiente y suma la diferencia a la
 curva de Prophet, una diferencia que pierde 30 % de peso cada hora. Así un
@@ -389,7 +378,7 @@ hora pico y cuántas horas estará casi llena.
 ## Red neuronal de ocupación
 
 Un perceptrón multicapa 6-8-1 estima qué porcentaje de la sede estará ocupado
-dentro de una hora (sección 14 del documento maestro). Sus entradas salen de
+dentro de una hora. Sus entradas salen de
 datos que el sistema ya registra: hora, día, festivo, ocupación actual,
 ocupación de hace siete días y reservas en camino.
 
@@ -425,15 +414,15 @@ cd backend
 npm test                       # 66 pruebas unitarias, sin base de datos
 npm run test:integracion       # 39 pruebas de los servicios contra la base parkway_test
 npm run cobertura              # las 105 con la cobertura de src/services (mínimo 60 %)
-npm run prueba:concurrencia    # RNF03, con el backend corriendo
-npm run prueba:carga           # RNF02, con el backend compilado corriendo
+npm run prueba:concurrencia    # con el backend corriendo
+npm run prueba:carga           # con el backend compilado corriendo
 ```
 
-| Requerimiento | Criterio | Resultado |
+| Prueba | Criterio | Resultado |
 | --- | --- | --- |
-| RNF03 Concurrencia | 50 ingresos simultáneos sobre 10 espacios: 10 aceptados, 40 rechazados, sin duplicados | Cumple: 10 aceptados, 40 rechazados, bitácora con 10 confirmados y 40 revertidos. 20 cobros simultáneos de una salida dejan un solo pago |
-| RNF02 Rendimiento | Con 100 usuarios, p95 de consultas < 2 s y de ingresos < 3 s | Cumple: p95 de 11 ms en consultas y 37 ms en ingresos, sin errores en 26.600 solicitudes |
-| RNF07 Mantenibilidad | Cobertura de al menos 60 % en servicios | Cumple: 95,6 % de líneas, 84,4 % de ramas |
+| Concurrencia | 50 ingresos simultáneos sobre 10 espacios: 10 aceptados, 40 rechazados, sin duplicados | Cumple: 10 aceptados, 40 rechazados, bitácora con 10 confirmados y 40 revertidos. 20 cobros simultáneos de una salida dejan un solo pago |
+| Rendimiento | Con 100 usuarios, p95 de consultas < 2 s y de ingresos < 3 s | Cumple: p95 de 11 ms en consultas y 37 ms en ingresos, sin errores en 26.600 solicitudes |
+| Cobertura | Cobertura de al menos 60 % en servicios | Cumple: 95,6 % de líneas, 84,4 % de ramas |
 
 Las pruebas de integración reconstruyen `parkway_test` desde `schema.sql` y
 `seed.sql`, y se niegan a correr sobre una base cuyo nombre no termine en
@@ -443,7 +432,7 @@ limitaciones está en [docs/PRUEBAS.md](docs/PRUEBAS.md).
 
 ## Arquitectura distribuida
 
-![Arquitectura distribuida](docs/distribuidos/diagramas/arquitectura.png)
+![Arquitectura distribuida](docs/diagramas/arquitectura.png)
 
 | Mecanismo | Dónde está | Qué resuelve |
 |---|---|---|
@@ -459,7 +448,8 @@ limitaciones está en [docs/PRUEBAS.md](docs/PRUEBAS.md).
 
 Todo se activa con variables de entorno (`REDIS_URL`, `RABBITMQ_URL`,
 `OUTBOX_HABILITADO`, `JWT_PRIVATE_KEY_FILE`). Sin ellas, el backend funciona
-como antes, en un solo nodo, y así sigue publicado en Render.
+en un solo nodo. La instalación con Docker Compose, las variables y las
+pruebas de tolerancia a fallos están en [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md).
 
 Pruebas de la arquitectura distribuida (11 escenarios, con caída de réplicas,
 de Redis, de RabbitMQ, del servicio de eventos y de la base):
@@ -468,9 +458,6 @@ de Redis, de RabbitMQ, del servicio de eventos y de la base):
 cd backend
 API_URL=http://localhost:8080 npx tsx scripts/pruebaDistribuida.ts
 ```
-
-Los resultados de la última corrida están en
-[docs/distribuidos/evidencias](docs/distribuidos/evidencias).
 
 ## Avisos en la plataforma
 
@@ -483,9 +470,9 @@ API con su sesión.
 | Quién | Qué recibe |
 |---|---|
 | Operador y administrador | Ingresos con QR, ingresos y salidas de otros, reservas nuevas, canceladas y vencidas, ocupación alta (90 %) y sede llena por tipo de vehículo, pagos anulados, cobros nuevos y espacios fuera de servicio. Las acciones propias no se avisan. Se eligen con la campana de la barra. Los importantes se quedan en pantalla hasta cerrarlos. |
-| Cliente | Entrada y salida de su vehículo, tiempo y valor acumulado, aviso al pasar un monto y antes de que venza la reserva (ya existían), y ahora también reserva vencida, pago anulado y cobro nuevo. |
+| Cliente | Entrada y salida de su vehículo, tiempo y valor acumulado, aviso al pasar un monto y antes de que venza la reserva, reserva vencida, pago anulado, cobro nuevo y respuesta a sus reclamos. En la app de Android llegan como notificaciones del sistema. |
 
-## Funciones de la propuesta
+## Cumplimiento normativo y operación
 
 | Función | Cómo funciona |
 |---|---|
@@ -495,7 +482,7 @@ API con su sesión.
 | Vehículo mal registrado | Los formatos de placa de carro, moto y bicicleta no se cruzan, así que un tipo equivocado siempre llega con una placa equivocada; la corrección pide las dos. **Transparencia:** el aviso de entrada y *Mi parqueo* le dicen al cliente con qué tipo y tarifa quedó registrado. **Vehículo dentro:** en *En el parqueadero*, botón *Corregir*: cambia placa, tipo, espacio (el primero libre del tipo correcto) y tarifa en una transacción (`CORREGIR_INGRESO`); la salida se cobra con la tarifa correcta. **Visita ya pagada:** en *Pagos*, *Corregir cobro* (administrador) recalcula con la tarifa y el tope del tipo correcto; solo se permite si el valor no sube. Se anula el pago, se emite uno nuevo con el mismo medio y la devolución queda en la bitácora (`CORREGIR_COBRO`). **Reclamos:** el cliente reporta un cobro desde *Mi historial* o, si la visita quedó a otra placa, con el número del comprobante; el administrador lo resuelve con *Corregir cobro* o lo responde. El cliente recibe aviso de cada paso. |
 | Inicio de sesión con Google | Botón *Continuar con Google* en el ingreso y en *Crear cuenta* (Google Identity Services). El servidor verifica el token de Google con sus llaves públicas: firma RS256, emisor, audiencia (`GOOGLE_CLIENT_ID`), vencimiento y correo verificado; no guarda contraseñas de Google. Una cuenta existente entra con su rol y queda vinculada (`usuario.google_sub`); una nueva se crea como cliente solo después de la autorización de datos de la Ley 1581. Luego la sesión es la de Parkway (JWT ES256). Sin `GOOGLE_CLIENT_ID` el botón no aparece. El Client ID se crea en Google Cloud (*Google Auth Platform → Clientes → Aplicación web*) con los orígenes autorizados del sitio. |
 
-En una base existente, estas funciones necesitan las migraciones `database/migracion_distribuida.sql` y `database/migracion_propuesta.sql`. **El servidor las aplica solo al arrancar** (por ejemplo, en Render): cada archivo se corre una vez por versión (su huella queda en la tabla `migracion_aplicada`) y un candado de PostgreSQL evita que dos réplicas lo hagan a la vez. Se desactiva con `MIGRAR_AL_INICIAR=false`; a mano: `psql $DB -f database/migracion_propuesta.sql`.
+En una base existente, estas funciones necesitan las migraciones `database/migracion_distribuida.sql` y `database/migracion_normativa.sql`. **El servidor las aplica solo al arrancar**: cada archivo se corre una vez por versión (su huella queda en la tabla `migracion_aplicada`) y un candado de PostgreSQL evita que dos réplicas lo hagan a la vez. Se desactiva con `MIGRAR_AL_INICIAR=false`; a mano: `psql $DB -f database/migracion_normativa.sql`.
 
 ## Estructura del repositorio
 
@@ -506,11 +493,11 @@ Parkway/
 │   ├── seed.sql            # Usuarios, dos sedes (una de dos pisos), 71 espacios y tarifas
 │   ├── demo.sql            # 12 semanas de historia, vehículos dentro, reservas y bitácora de ejemplo
 │   ├── migracion_prediccion.sql  # Agrega la tabla de predicciones a una base existente
-│   ├── migracion_tiempo_real.sql # Agrega el aviso de cambios (RF12) a una base existente
-│   ├── migracion_pronostico.sql  # Agrega las tablas del pronóstico (RF15); el script la ejecuta solo
-│   ├── migracion_pagos.sql       # Agrega pagos, comprobantes y anulaciones (RF08, RF09) a una base existente
+│   ├── migracion_tiempo_real.sql # Agrega el aviso de cambios en tiempo real a una base existente
+│   ├── migracion_pronostico.sql  # Agrega las tablas del pronóstico; el script la ejecuta solo
+│   ├── migracion_pagos.sql       # Agrega pagos, comprobantes y anulaciones a una base existente
 │   ├── migracion_distribuida.sql # Agrega la tabla de eventos (outbox) de la arquitectura distribuida
-│   └── migracion_propuesta.sql   # Agrega topes tarifarios (Decreto 026 de 2026) y autorizaciones de datos (Ley 1581)
+│   └── migracion_normativa.sql   # Topes tarifarios (Decreto 026 de 2026), autorizaciones de datos (Ley 1581), QR, reclamos y Google
 ├── ia/
 │   ├── entrenar_red.py     # Entrena la red neuronal 6-8-1 y exporta los pesos
 │   └── pronostico_prophet.py # Pronóstico de 24 horas con Prophet, guardado en la base
@@ -524,27 +511,33 @@ Parkway/
 │   │   ├── transactions/   # Gestor de transacciones (BEGIN/COMMIT/ROLLBACK y bitácora)
 │   │   ├── middlewares/    # JWT, roles y manejo de errores
 │   │   ├── ia/             # Red neuronal: pesos entrenados y cálculo hacia adelante
-│   │   ├── tiempoReal/     # WebSocket y escucha de los avisos de PostgreSQL (RF12)
+│   │   ├── distribuido/    # Redis, RabbitMQ, outbox, circuit breaker y llaves ES256
+│   │   ├── tiempoReal/     # WebSocket y escucha de los avisos de PostgreSQL
 │   │   └── index.ts        # Arranque y expiración periódica de reservas
 │   ├── tests/              # Pruebas unitarias; integracion/ con las de los servicios contra PostgreSQL
-│   └── scripts/            # Pruebas de concurrencia (RNF03) y de carga (RNF02)
+│   └── scripts/            # Pruebas de concurrencia, de carga y de la arquitectura distribuida
+├── servicios/eventos/      # Microservicio consumidor de eventos (RabbitMQ)
 ├── frontend/
-│   └── src/
-│       ├── pages/          # Una pantalla por función (cliente/ y admin/ por rol)
-│       ├── components/     # Placa, Tiquete, Selector, apariencia, notificaciones, diálogos
-│       ├── three/          # Escena 3D del parqueadero
-│       └── lib/            # Cliente de la API, formatos, rutas y cálculo de tarifa
-├── render.yaml             # Despliegue en Render
+│   ├── src/
+│   │   ├── pages/          # Una pantalla por función (cliente/ y admin/ por rol)
+│   │   ├── components/     # Placa, Tiquete, Selector, QR, apariencia, notificaciones, diálogos
+│   │   ├── three/          # Escena 3D del parqueadero
+│   │   └── lib/            # Cliente de la API, plataforma (web o Android), formatos, rutas y tarifa
+│   ├── android/            # Proyecto nativo de Android (Capacitor)
+│   ├── assets/             # Fuentes del ícono y la pantalla de inicio de la app
+│   └── capacitor.config.ts # Configuración de la app de Android
+├── despliegue/             # Gateway Nginx y scripts de PostgreSQL del clúster
+├── docker-compose.yml      # Clúster distribuido
+├── render.yaml             # Servicio web y base de datos
 ├── package.json            # Compila y arranca todo desde la raíz
 └── docs/
-    ├── Documento_Maestro_Sistemas_Transaccionales_Parkway_Grupo2.pdf  # Documento maestro final
-    ├── Proyecto_S8_Parkway.pdf     # Versión de la semana 8 (reemplazada por el documento final)
-    ├── Proyecto_S9_Parkway.pdf     # Versión de la semana 9 (reemplazada por el documento final)
+    ├── ANDROID.md                  # App de Android: compilación, firma y publicación
+    ├── ARQUITECTURA.md             # Clúster distribuido con Docker Compose
+    ├── FRONTEND.md                 # Pantallas, 3D y diseño
     ├── PRUEBAS.md                  # Pruebas de concurrencia, carga y cobertura
     ├── DISENO.md                   # Revisión de accesibilidad y uso en celular
-    ├── FRONTEND.md                 # Pantallas, 3D y diseño
     ├── INSTALACION_WINDOWS.md      # Instalación paso a paso en Windows
-    ├── DESPLIEGUE.md               # Publicación en Render
+    ├── diagramas/                  # Diagramas de arquitectura, componentes y secuencia
     └── capturas/                   # Capturas de la interfaz
 ```
 
@@ -562,7 +555,7 @@ Parkway/
 | GET | `/api/catalogos/parqueaderos/:id/horario` | Público | Horario de la sede y si está abierta ahora |
 | GET | `/api/catalogos/parqueaderos/:id/prediccion?idTipo=1` | Público | Ocupación esperada en una hora (red neuronal) y sede alternativa si pasa del 90 % |
 | GET | `/api/catalogos/parqueaderos/:id/pronostico` | Público | Ocupación esperada en cada una de las próximas 24 horas con su rango de confianza, la mejor hora y la hora pico |
-| GET | `/api/prediccion?idParqueadero=1` | Público | Lo mismo, con la ruta del documento maestro (sección 13) |
+| GET | `/api/prediccion?idParqueadero=1` | Público | Lo mismo, con una ruta corta |
 | GET | `/api/catalogos/red-neuronal` | Público | Pesos y métricas de la red, para el simulador |
 | GET | `/api/estacionamiento/resumen?idParqueadero=1` | Público | Cupos por tipo de vehículo |
 | GET | `/api/estacionamiento/disponibilidad?idParqueadero=1&idTipo=1` | Público | Espacios libres |
@@ -603,6 +596,7 @@ Parkway/
 | GET, POST | `/api/usuarios/me/consentimientos` | Sesión | Autorizaciones vigentes con su historial; otorgar o revocar la opcional |
 | GET | `/api/salud/distribuida` | Público | Réplica que responde y estado de la base, la réplica, Redis, RabbitMQ y el outbox |
 | GET | `/.well-known/jwks.json` | Público | Llave pública ES256 de firma de los tokens |
+| GET | `/.well-known/assetlinks.json` | Público | Verificación de Android App Links para que el QR abra la app |
 | GET | `/eventos/resumen?sede=1&dias=7` | Administrador | Servicio de eventos: resumen por sede y día |
 | GET | `/eventos/recientes?limite=20` | Administrador | Servicio de eventos: últimos eventos recibidos |
 | GET, POST | `/api/admin/parqueaderos` | Administrador | Consultar y crear sedes con pisos, espacios por piso, tarifas, horario y operadores |
@@ -610,7 +604,7 @@ Parkway/
 | PATCH | `/api/admin/espacios/:id` | Administrador | Marcar un espacio fuera de servicio o habilitarlo |
 | GET | `/api/admin/operadores` | Administrador | Operadores disponibles para asignar |
 | GET | `/api/admin/pagos?desde=…&hasta=…&idParqueadero=…&metodo=…&estado=…&q=…` | Administrador | Pagos con su comprobante y cierre de caja por medio de pago |
-| POST | `/api/admin/pagos/:id/anular` | Administrador | Anula un pago con `{"motivo":"…"}` (RF09) |
+| POST | `/api/admin/pagos/:id/anular` | Administrador | Anula un pago con `{"motivo":"…"}` |
 | POST | `/api/admin/registros/:id/pago` | Administrador | Cobra de nuevo una visita cuyo pago se anuló |
 | GET, POST | `/api/admin/usuarios?q=…&rol=…&estado=…` | Administrador | Consultar usuarios con filtros y crear uno con rol, turno y sedes |
 | GET, PUT | `/api/admin/usuarios/:id` | Administrador | Consultar y editar un usuario (la contraseña cambia solo si se envía) |
@@ -630,10 +624,11 @@ curl -X POST http://localhost:3000/api/estacionamiento/ingreso \
   -d '{"placa":"ABC123","idTipo":1,"idParqueadero":1}'
 ```
 
-## Siguientes pasos
+## Hoja de ruta
 
-- Conexión con una pasarela de pagos real (fuera del alcance del documento;
-  hoy los pagos electrónicos se simulan).
+- Conexión con una pasarela de pagos (hoy los pagos electrónicos se registran
+  con el número de aprobación del datáfono o la referencia de la transferencia).
 - Pronóstico por tipo de vehículo y con registros reales cuando se junten
-  ocho semanas de operación (RF15).
-- Pruebas con usuarios (RNF05) y en Firefox y Edge (RNF06).
+  ocho semanas de operación.
+- Notificaciones push desde el servidor para la app de Android.
+- App de iOS con el mismo proyecto de Capacitor.
