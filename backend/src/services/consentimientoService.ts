@@ -80,9 +80,9 @@ export async function registrarAlCrearCuenta(client: PoolClient, idUsuario: numb
     await client.query("RELEASE SAVEPOINT consentimiento");
   } catch (e) {
     await client.query("ROLLBACK TO SAVEPOINT consentimiento");
-    // Base sin migracion_propuesta.sql: la cuenta se crea igual y se avisa en el registro del servidor.
+    // Base sin migracion_normativa.sql: la cuenta se crea igual y se avisa en el registro del servidor.
     if (!tablaFaltante(e)) throw e;
-    console.warn("consentimiento_datos no existe: ejecute database/migracion_propuesta.sql"); // eslint-disable-line no-console
+    console.warn("consentimiento_datos no existe: ejecute database/migracion_normativa.sql"); // eslint-disable-line no-console
   }
 }
 

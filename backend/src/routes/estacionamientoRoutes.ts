@@ -26,7 +26,7 @@ router.get("/espacios", ...personal, c.getEspacios);
 router.get("/totales-dia", ...personal, c.getTotalesDia);
 router.get("/activos", ...personal, c.getActivos);
 router.get("/historial", ...personal, c.getHistorial);
-router.get("/reservas", ...personal, c.getReservas); //reservas de la sede
+router.get("/reservas", ...personal, c.getReservas); // Reservas de la sede
 router.post("/ingreso", ...personal, c.postIngreso);
 router.post("/salida/:idRegistro", ...personal, c.postSalida);
 // Entrada con QR: código firmado de la sede para mostrar en la portería

@@ -15,9 +15,9 @@ import { badRequest, conflict, forbidden, notFound } from "../errors/AppError";
 
 /**
  * Servicio del cliente.
- * - registrar, consultar y quitar sus vehículos.
- * - reservar un espacio, consultar y cancelar sus reservas.
- * - consultar su estado actual y su historial.
+ * - Registrar, consultar y quitar sus vehículos.
+ * - Reservar un espacio, consultar y cancelar sus reservas.
+ * - Consultar su estado actual y su historial.
  *
  * Una reserva aparta el primer espacio libre del tipo de vehículo en la
  * sede elegida. El cliente tiene RESERVA_MINUTOS para llegar; si no llega,
@@ -103,7 +103,7 @@ export async function reservar(idCliente: number, body: Record<string, unknown>)
 
   await reservaRepository.expirarVencidas();
 
-  // Sistemas distribuidos: el mismo bloqueo por placa que usa el ingreso.
+  // Modo distribuido: el mismo bloqueo por placa que usa el ingreso.
   const reserva = await conCandado(`placa:${placa}`, () => transactionManager.ejecutar(
     idCliente,
     "RESERVA",

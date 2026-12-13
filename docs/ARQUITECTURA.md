@@ -1,9 +1,8 @@
-# Manual de instalación y ejecución: Parkway distribuido
+# Arquitectura distribuida
 
 Este manual explica cómo levantar Parkway como sistema distribuido con
 Docker Compose, cómo comprobar que funciona y cómo reproducir las pruebas de
-tolerancia a fallos. El despliegue de un solo nodo en Render sigue igual y
-está en [DESPLIEGUE.md](../DESPLIEGUE.md).
+tolerancia a fallos.
 
 ## 1. Requisitos
 
@@ -47,7 +46,7 @@ otro entorno deben cambiarse.
 | `QR_MINUTOS` | `2` | Vigencia del QR de entrada; la pantalla del operador lo renueva sola |
 | `PUBLIC_URL` | (la del gateway) | Dirección pública que se pone en el enlace del QR |
 | `GOOGLE_CLIENT_ID` | Client ID del proyecto | Activa el botón *Continuar con Google*; vacío lo oculta |
-| `MIGRAR_AL_INICIAR` | `true` | Aplica `migracion_distribuida.sql` y `migracion_propuesta.sql` al arrancar, una vez por versión |
+| `MIGRAR_AL_INICIAR` | `true` | Aplica `migracion_distribuida.sql` y `migracion_normativa.sql` al arrancar, una vez por versión |
 
 Variables del backend que activan la parte distribuida (ya vienen en el
 `docker-compose.yml`). Sin ellas el backend funciona como un solo nodo:
@@ -79,7 +78,7 @@ docker compose ps
 ```
 
 La primera vez, `postgres-primario` crea las tablas y carga `seed.sql`,
-`demo.sql`, `migracion_distribuida.sql` y `migracion_propuesta.sql` (unos 30 a 60 s). La réplica se
+`demo.sql`, `migracion_distribuida.sql` y `migracion_normativa.sql` (unos 30 a 60 s). La réplica se
 copia sola del primario cuando este está listo.
 
 Abra <http://localhost:8080>. Usuarios de prueba:
@@ -152,14 +151,14 @@ ejecútelas dentro de la red de Docker o suba temporalmente el límite en
 
 ## 8. Base de datos existente (sin Docker)
 
-Si la base ya existe (por ejemplo, la de Render), el backend aplica las
+Si la base ya existe, el backend aplica las
 migraciones solo al arrancar: guarda la huella de cada archivo en la tabla
 `migracion_aplicada` y usa un candado de PostgreSQL para que dos réplicas no
 lo hagan a la vez. Para aplicarlas a mano (solo agregan tablas y columnas):
 
 ```bash
 psql "$DATABASE_URL" -f database/migracion_distribuida.sql   # outbox de eventos
-psql "$DATABASE_URL" -f database/migracion_propuesta.sql     # topes, autorizaciones, verificación QR, reclamos, Google
+psql "$DATABASE_URL" -f database/migracion_normativa.sql     # topes, autorizaciones, verificación QR, reclamos, Google
 ```
 
 Las tarifas de bicicleta de una base creada antes de este cambio ($1.000 la

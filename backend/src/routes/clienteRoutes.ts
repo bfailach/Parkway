@@ -10,8 +10,8 @@ import * as correccion from "../services/correccionService";
 const router = Router();
 router.use(verificarToken, requiereRol("CLIENTE"));
 
-router.get("/estado", c.getEstado); //vehículo dentro y reserva activa
-router.get("/historial", c.getHistorial); //visitas anteriores
+router.get("/estado", c.getEstado); // Vehículo dentro y reserva activa
+router.get("/historial", c.getHistorial); // Visitas anteriores
 router.get("/vehiculos", c.getVehiculos);
 router.post("/vehiculos", c.postVehiculo);
 router.delete("/vehiculos/:placa", c.deleteVehiculo);

@@ -3,7 +3,7 @@
  * de la anulación que hace el administrador. Funciones puras,
  * probadas en tests/pagos.test.ts.
  *
- * Los pagos electrónicos se simulan (el documento deja fuera la conexión
+ * Los pagos electrónicos se simulan (todavía sin conexión
  * con una pasarela real): el operador digita el número de aprobación del
  * datáfono o la referencia de la transferencia, y el sistema impide
  * registrar dos veces la misma.

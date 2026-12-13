@@ -49,7 +49,7 @@ jobs:
         run: npm run cobertura
 
   servicio-eventos:
-    # Compila el microservicio de eventos (Sistemas Distribuidos).
+    # Compila el microservicio de eventos.
     runs-on: ubuntu-latest
     timeout-minutes: 10
     defaults:

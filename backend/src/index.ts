@@ -24,7 +24,7 @@ import { cerrarRedis, conectarRedis, soyLider } from "./distribuido/redis";
 // eslint-disable-next-line import/first
 import { aplicarMigraciones } from "./db/migraciones";
 
-// Tablas nuevas de la arquitectura distribuida y de la propuesta en una base
+// Tablas nuevas de la arquitectura distribuida y del cumplimiento normativo en una base
 // anterior (por ejemplo, Render): se aplican solas, una vez por versión del script.
 aplicarMigraciones().catch((e) => console.error("No se pudieron aplicar las migraciones", e)); // eslint-disable-line no-console
 
@@ -34,7 +34,7 @@ const server = app.listen(PORT, () => {
   console.log(`Parkway backend (nodo ${NODO_ID}) escuchando en el puerto ${PORT}`);
 });
 
-//avisos por WebSocket en /api/tiempo-real cuando cambia un espacio.
+// Avisos por WebSocket en /api/tiempo-real cuando cambia un espacio.
 const tiempoReal = iniciarTiempoReal(server);
 
 // Libera cada 30 segundos los espacios de reservas cuyo plazo de llegada venció.
@@ -47,11 +47,11 @@ const expiracion = setInterval(async () => {
   }
 }, 30_000);
 
-// Sistemas distribuidos: conexiones con Redis y RabbitMQ (si están configurados).
+// Modo distribuido: conexiones con Redis y RabbitMQ (si están configurados).
 conectarRedis();
 conectarRabbit();
 
-// Sistemas distribuidos: publica en RabbitMQ los eventos guardados en el outbox.
+// Modo distribuido: publica en RabbitMQ los eventos guardados en el outbox.
 const publicador = iniciarPublicador();
 
 // Apagado ordenado: al recibir SIGTERM (docker stop, redespliegue) el nodo deja

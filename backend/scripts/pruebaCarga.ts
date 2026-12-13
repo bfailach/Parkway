@@ -1,6 +1,7 @@
 /**
  * Prueba de carga.
  *
+ * Criterio de aceptación: "Con 100 usuarios concurrentes, el 95 % de
  * las consultas responde en menos de 2 segundos y el 95 % de los ingresos
  * en menos de 3 segundos".
  *

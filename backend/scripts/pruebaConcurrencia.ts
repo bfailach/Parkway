@@ -1,6 +1,7 @@
 /**
  * Prueba de concurrencia.
  *
+ * Criterio de aceptación: "En una prueba de 50 ingresos simultáneos
  * sobre 10 espacios, el sistema registra 10 ingresos y rechaza 40, sin
  * espacios duplicados".
  *

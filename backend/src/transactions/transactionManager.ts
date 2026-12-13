@@ -53,7 +53,7 @@ export class TransactionManager {
         [idUsuario, tipoOperacion, entidad, idEntidad, detalle ? JSON.stringify(detalle) : null]
       );
 
-      // Sistemas distribuidos: el evento de dominio se guarda en la misma
+      // Modo distribuido: el evento de dominio se guarda en la misma
       // transacción (patrón outbox) y se publica en RabbitMQ después del
       // COMMIT. Solo si OUTBOX_HABILITADO=true; si no, no hace nada.
       await registrarEvento(client, { tipo: tipoOperacion, entidad, idEntidad, datos: detalle });

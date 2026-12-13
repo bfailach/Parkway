@@ -6,7 +6,7 @@ import { pool } from "./pool";
 /**
  * Migraciones al arrancar.
  *
- * Las funciones de Sistemas Distribuidos y de la propuesta necesitan tablas
+ * La arquitectura distribuida y el cumplimiento normativo necesitan tablas
  * nuevas (evento_outbox, tope_tarifario, consentimiento_datos, reclamo...).
  * En un despliegue sobre una base anterior, como Render, se aplican solas al
  * iniciar el servidor: así no hace falta conectarse a la base a mano.
@@ -18,7 +18,7 @@ import { pool } from "./pool";
  *   apliquen la misma migración a la vez.
  * - Se desactiva con MIGRAR_AL_INICIAR=false.
  */
-const ARCHIVOS = ["migracion_distribuida.sql", "migracion_propuesta.sql"];
+const ARCHIVOS = ["migracion_distribuida.sql", "migracion_normativa.sql"];
 const CANDADO = 26_2026; // identificador del candado de migraciones
 
 function carpetaSql(): string | null {

@@ -36,7 +36,7 @@ export async function consultarDisponibilidad(idParqueadero: number, idTipo: num
 
 export async function resumen(idParqueadero: number) {
   await validarSede(idParqueadero);
-  // Sistemas distribuidos: con Redis, la consulta pública se sirve desde la
+  // Modo distribuido: con Redis, la consulta pública se sirve desde la
   // caché compartida por todos los nodos (se invalida con cada cambio).
   return enCache(`resumen:${idParqueadero}`, 5, () => calcularResumen(idParqueadero));
 }
@@ -135,7 +135,7 @@ export async function registrarIngreso(datos: DatosIngreso, usuario: UsuarioToke
   await reservaRepository.expirarVencidas();
   const idOperador = usuario.id_usuario;
 
-  // Sistemas distribuidos: bloqueo en Redis por placa. Si dos réplicas
+  // Modo distribuido: bloqueo en Redis por placa. Si dos réplicas
   // reciben a la vez una operación con la misma placa, la segunda espera.
   // Las bicicletas sin código se serializan entre sí al generar el código.
   const recurso = datos.generarCodigo ? "bicicleta-nueva" : `placa:${datos.placa}`;
@@ -231,7 +231,7 @@ export async function registrarIngreso(datos: DatosIngreso, usuario: UsuarioToke
 export async function registrarSalida(idRegistro: number, usuario: UsuarioToken, body: Record<string, unknown> = {}) {
   if (!Number.isInteger(idRegistro) || idRegistro <= 0) throw badRequest("Registro inválido");
   const idOperador = usuario.id_usuario;
-  //el pago se valida antes de abrir la transacción y se registra dentro de ella.
+  // El pago se valida antes de abrir la transacción y se registra dentro de ella.
   const pago = pagoService.leerPago(body);
 
   await transactionManager.ejecutar(

@@ -1,5 +1,5 @@
 /**
- * Pruebas de la arquitectura distribuida (Sistemas Distribuidos).
+ * Pruebas de la arquitectura distribuida.
  *
  * Se ejecutan contra el gateway del clúster (docker compose up). Cada
  * escenario imprime CUMPLE o NO CUMPLE y, al final, un resumen en JSON.
