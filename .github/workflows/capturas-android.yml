@@ -2,6 +2,8 @@ name: Capturas Android
 on:
   push:
     branches: [ci-android]
+permissions:
+  contents: write
 jobs:
   capturas:
     runs-on: ubuntu-latest
@@ -55,6 +57,11 @@ jobs:
           script: |
             adb install -r frontend/android/app/build/outputs/apk/debug/app-debug.apk
             python3 .github/capturas/android.py capturas
+      - name: Subir capturas a la rama
+        run: |
+          git config user.name ci; git config user.email ci@localhost
+          git fetch origin ci-android && git checkout -B salida origin/ci-android
+          git add -f capturas && git commit -m "capturas generadas" && git push origin salida:ci-capturas --force
       - uses: actions/upload-artifact@v4
         if: always()
         with:
