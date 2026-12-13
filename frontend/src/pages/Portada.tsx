@@ -272,7 +272,7 @@ export function Portada({ onIngresar, enSesion }: { onIngresar: () => void; enSe
       </main>
 
       <footer className="pie">
-        <p>Parkway, sistema transaccional para la gestión de parqueaderos.</p>
+        <p>Parkway, plataforma para la gestión de parqueaderos.</p>
         <p>© {new Date().getFullYear()} Parkway. Bogotá, Colombia.</p>
       </footer>
     </div>
