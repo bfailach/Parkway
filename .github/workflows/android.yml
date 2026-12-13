@@ -16,7 +16,7 @@ name: Android
 
 on:
   push:
-    branches: [main]
+    branches: [main, ci-android]
     tags: ["v*"]
     paths:
       - "frontend/**"
