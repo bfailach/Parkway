@@ -1,6 +1,6 @@
 # Capturas de la app de Android en el emulador (flujo temporal).
 import json, os, re, subprocess, sys, time, urllib.request
-from playwright.sync_api import sync_playwright
+import websocket
 
 API = "http://localhost:3000/api"
 SALIDA = sys.argv[1]
@@ -47,33 +47,40 @@ for c in [["enter"], ["clock", "-e", "hhmm", "1200"], ["battery", "-e", "level",
           ["network", "-e", "wifi", "show", "-e", "level", "4"], ["notifications", "-e", "visible", "false"]]:
     adb("shell", "am", "broadcast", "-a", "com.android.systemui.demo", "-e", "command", *c)
 
-with sync_playwright() as p:
-    def sesion(tok, hash_, espera, extra=None):
-        abrir()
-        b = p.chromium.connect_over_cdp("http://localhost:9222")
-        pg = b.contexts[0].pages[0]
-        poner = f"localStorage.setItem('parkway.token', '{tok}');" if tok else "localStorage.removeItem('parkway.token');"
-        pg.evaluate("() => { " + poner + f" location.hash = '{hash_}'; location.reload(); }}")
-        time.sleep(espera)
-        if extra:
-            extra(pg)
-        return b
+def evaluar(js):
+    paginas = json.load(urllib.request.urlopen("http://localhost:9222/json"))
+    pagina = next(x for x in paginas if x.get("type") == "page")
+    ws = websocket.create_connection(pagina["webSocketDebuggerUrl"], timeout=30, suppress_origin=True)
+    ws.send(json.dumps({"id": 1, "method": "Runtime.evaluate", "params": {"expression": js, "awaitPromise": False}}))
+    while True:
+        r = json.loads(ws.recv())
+        if r.get("id") == 1:
+            ws.close()
+            return r.get("result", {}).get("result", {}).get("value")
 
-    def disponibilidad(pg):
-        for t in pg.locator("button.nav-item").all():
-            if "Disponibilidad" in t.inner_text():
-                t.click()
-                break
-        time.sleep(15)
 
-    def tocar_consentimiento(pg):
-        boton = pg.get_by_role("button", name="Autorizo el tratamiento de mis datos")
-        if boton.count():
-            boton.click()
-            time.sleep(4)
+def sesion(tok, hash_, espera, extra=None):
+    abrir()
+    poner = f"localStorage.setItem('parkway.token', '{tok}');" if tok else "localStorage.removeItem('parkway.token');"
+    evaluar("(() => { " + poner + f" location.hash = '{hash_}'; location.reload(); return 1; }})()")
+    time.sleep(espera)
+    if extra:
+        extra()
 
-    sesion(None, "#/", 25).close()
-    foto("android_01_portada.png")
-    b = sesion(token("cliente"), "#/panel", 20, tocar_consentimiento); foto("android_02_mi_parqueo.png"); b.close()
-    b = sesion(token("operador"), "#/panel", 8, disponibilidad); foto("android_03_disponibilidad.png"); b.close()
-    b = sesion(None, "#/ingresar", 14); foto("android_04_ingreso.png"); b.close()
+
+def disponibilidad():
+    evaluar("[...document.querySelectorAll('button.nav-item')].find(b => b.innerText.includes('Disponibilidad'))?.click()")
+    time.sleep(15)
+
+
+def consentimiento():
+    evaluar("[...document.querySelectorAll('button')].find(b => b.innerText.includes('Autorizo el tratamiento'))?.click()")
+    time.sleep(4)
+    evaluar("window.scrollTo(0, 0)")
+    time.sleep(1)
+
+
+sesion(None, "#/", 25); foto("android_01_portada.png")
+sesion(token("cliente"), "#/panel", 20, consentimiento); foto("android_02_mi_parqueo.png")
+sesion(token("operador"), "#/panel", 8, disponibilidad); foto("android_03_disponibilidad.png")
+sesion(None, "#/ingresar", 14); foto("android_04_ingreso.png")
