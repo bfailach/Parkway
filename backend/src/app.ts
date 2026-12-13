@@ -7,7 +7,7 @@ import catalogoRoutes from "./routes/catalogoRoutes";
 import estacionamientoRoutes from "./routes/estacionamientoRoutes";
 import clienteRoutes from "./routes/clienteRoutes";
 import adminRoutes from "./routes/adminRoutes";
-import propuestaRoutes from "./routes/propuestaRoutes";
+import normativaRoutes from "./routes/normativaRoutes";
 import { getPronostico } from "./controllers/catalogoController";
 import { errorHandler } from "./middlewares/errorHandler";
 import { NODO_ID } from "./distribuido/config";
@@ -20,7 +20,7 @@ export const app = express();
 app.use(cors());
 app.use(express.json());
 
-// Sistemas distribuidos: cada respuesta dice qué réplica la atendió, para
+// Modo distribuido: cada respuesta dice qué réplica la atendió, para
 // observar el balanceo de carga del gateway y el relevo ante fallas.
 app.use((_req, res, next) => {
   res.setHeader("X-Parkway-Nodo", NODO_ID);
@@ -41,12 +41,30 @@ app.get("/.well-known/jwks.json", (_req, res) => {
   res.json(jwks());
 });
 
+// Android App Links: el QR de la portería abre la app de Parkway si está
+// instalada. Necesita la huella SHA-256 del certificado con que se firma la
+// app (ANDROID_CERT_SHA256, separadas por coma si hay varias).
+app.get("/.well-known/assetlinks.json", (_req, res) => {
+  const huellas = (process.env.ANDROID_CERT_SHA256 ?? "").split(",").map((h) => h.trim()).filter(Boolean);
+  res.json(
+    huellas.length
+      ? [
+          {
+            relation: ["delegate_permission/common.handle_all_urls"],
+            target: { namespace: "android_app", package_name: process.env.ANDROID_PACKAGE ?? "co.parkway.app", sha256_cert_fingerprints: huellas },
+          },
+        ]
+      : []
+  );
+});
+
 app.use("/api/auth", authRoutes);
 app.use("/api/catalogos", catalogoRoutes);
 app.use("/api/estacionamiento", estacionamientoRoutes);
 app.use("/api/cliente", clienteRoutes);
 app.use("/api/admin", adminRoutes);
-app.use("/api", propuestaRoutes); // topes tarifarios y autorización de datos
+app.use("/api", normativaRoutes); // topes tarifarios y autorización de datos
+// Ruta corta para el pronóstico de 24 horas.
 app.get("/api/prediccion", getPronostico);
 
 app.use("/api", (_req, res) => res.status(404).json({ error: "Ruta no encontrada" }));

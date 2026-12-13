@@ -37,7 +37,7 @@ export async function expirarVencidas(): Promise<number> {
           FROM vencidas
      RETURNING 1
      )${
-       // Sistemas distribuidos: cada expiración también sale como evento (outbox).
+       // Modo distribuido: cada expiración también sale como evento (outbox).
        distribuido.outbox
          ? `,
      eventos AS (

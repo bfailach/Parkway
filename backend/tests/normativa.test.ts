@@ -5,7 +5,7 @@ import { leerAutorizacion } from "../src/services/consentimientoService";
 import { firmarPase, firmarQr, verificarPase, verificarQr } from "../src/services/qrService";
 import { leerAvisoPersonal } from "../src/tiempoReal/canales";
 
-/** Pruebas unitarias de las funciones de la propuesta (sin base de datos). */
+/** Pruebas unitarias del cumplimiento normativo (sin base de datos). */
 
 test("topes: máximos por tramo para $230 por minuto", () => {
   assert.deepEqual(maximosPorTramo(230), { valor_hora: 13800, valor_fraccion: 3450, valor_dia: 331200 });

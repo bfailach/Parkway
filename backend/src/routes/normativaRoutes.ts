@@ -5,7 +5,7 @@ import * as topes from "../services/topeTarifarioService";
 import * as consentimientos from "../services/consentimientoService";
 
 /**
- * Funciones de la propuesta de Sistemas Distribuidos:
+ * Cumplimiento normativo:
  *   GET  /api/topes-tarifarios                 topes del Decreto 026 de 2026 (público)
  *   GET  /api/topes-tarifarios/revision        tarifas activas que superan el tope (administrador)
  *   GET  /api/politica-datos                   aviso de privacidad y finalidades (público)

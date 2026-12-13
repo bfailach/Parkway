@@ -1,5 +1,12 @@
 """
-Pronóstico de ocupación para las próximas horas con Prophet, usa una serie simulada con el mismo patrón de la red neuronal
+Pronóstico de ocupación para las próximas horas con Prophet.
+
+Para cada sede:
+1. Arma la serie de ocupación por hora de las últimas 12 semanas a partir de
+   registro_estacionamiento: vehículos dentro al inicio de cada hora sobre
+   los espacios en servicio.
+2. Si la sede no tiene ocho semanas de registros (el mínimo de la ficha
+   técnica), usa una serie simulada con el mismo patrón de la red neuronal
    y lo deja anotado como fuente SIMULADA.
 3. Evalúa el modelo reservando las dos últimas semanas: MAPE, error medio en
    puntos porcentuales y qué parte de los valores reales cayó dentro del

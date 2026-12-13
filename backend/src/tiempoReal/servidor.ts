@@ -110,7 +110,7 @@ export function iniciarTiempoReal(server: Server) {
         }
         const sede = n.channel === CANAL ? leerAviso(n.payload) : null;
         if (sede) {
-          // Sistemas distribuidos: borra la caché de la sede en Redis antes
+          // Modo distribuido: borra la caché de la sede en Redis antes
           // de avisar, para que la recarga de las pantallas traiga datos nuevos.
           invalidarSede(sede).finally(() => avisar(sede));
         }

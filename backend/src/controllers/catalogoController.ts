@@ -47,7 +47,7 @@ export const getTiposVehiculo = asyncHandler(async (req, res) => {
 
 /**
  * Ocupación esperada de la sede dentro de una hora, calculada por la red
- * neuronal (sección 14). ?idTipo=1 la limita a un tipo de vehículo.
+ * neuronal. ?idTipo=1 la limita a un tipo de vehículo.
  * Si la sede va a estar casi llena, incluye una sede alternativa.
  */
 export const getPrediccion = asyncHandler(async (req, res) => {

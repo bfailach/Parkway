@@ -18,8 +18,8 @@ CREATE EXTENSION IF NOT EXISTS pgcrypto; -- soporte para hash de contraseñas si
 -- ---------------------------------------------------------------------
 -- Limpieza (solo para entornos de desarrollo / recreación del esquema)
 -- ---------------------------------------------------------------------
--- Tablas de las migraciones de Sistemas Distribuidos (se vuelven a crear con
--- migracion_distribuida.sql y migracion_propuesta.sql).
+-- Tablas de las migraciones de la arquitectura distribuida y normativa (se vuelven a crear con
+-- migracion_distribuida.sql y migracion_normativa.sql).
 DROP TABLE IF EXISTS reclamo CASCADE;
 DROP TABLE IF EXISTS evento_outbox CASCADE;
 DROP TABLE IF EXISTS consentimiento_datos CASCADE;
@@ -297,6 +297,7 @@ CREATE TABLE transaccion (
 CREATE INDEX idx_transaccion_usuario ON transaccion (id_usuario);
 CREATE INDEX idx_transaccion_entidad ON transaccion (entidad, id_entidad);
 
+-- Predicciones de ocupación: pronóstico de 24 horas y red neuronal.
 -- modelo = 'MLP' (red neuronal, próxima hora) o 'PROPHET' (curva de 24 horas).
 CREATE TABLE IF NOT EXISTS prediccion_ocupacion (
     id_prediccion       BIGSERIAL PRIMARY KEY,

@@ -1,6 +1,7 @@
 # Frontend de Parkway
 
-Aplicación web en React 18 con TypeScript y Vite. Tiene modo oscuro y claro,
+Aplicación web en React 18 con TypeScript y Vite, que también se empaqueta
+como app de Android con Capacitor (ver [ANDROID.md](ANDROID.md)). Tiene modo oscuro y claro,
 con el azul de la señal de parqueadero como color de acción; el amarillo se
 reserva para las placas. Una escena 3D hecha con Three.js dibuja la sede
 como una maqueta flotante, con sus pisos, su rampa en espiral y cada plaza
@@ -19,7 +20,7 @@ animados cuando el operador registra cada movimiento.
 - [Cómo está hecha la escena 3D](#cómo-está-hecha-la-escena-3d)
 - [Organización del código](#organización-del-código)
 - [Diseño y accesibilidad](#diseño-y-accesibilidad)
-- [App instalable (PWA)](#app-instalable-pwa)
+- [App de Android y app instalable (PWA)](#app-de-android-y-app-instalable-pwa)
 
 ## Portada pública
 
@@ -49,9 +50,10 @@ personal a entrar al panel y a los clientes a crear su cuenta.
 ## Ingreso y creación de cuenta
 
 El ingreso es el mismo para todos los roles; después de iniciar sesión cada
-uno ve solo sus pestañas. El cliente nuevo crea su cuenta con nombre,
-documento, correo, teléfono y contraseña; cada campo se valida antes de
-enviar y otra vez en el backend.
+uno ve solo sus pestañas. También se puede entrar con Google. El cliente
+nuevo crea su cuenta con nombre, documento, correo, teléfono y contraseña;
+cada campo se valida antes de enviar y otra vez en el backend, y la cuenta
+solo se crea con la autorización de datos personales (Ley 1581 de 2012).
 
 | Ingreso | Crear cuenta, con validación |
 | --- | --- |
@@ -92,6 +94,18 @@ Notificaciones.
 | --- | --- | --- |
 | ![Bicicleta](capturas/29_cliente_bicicleta.jpg) | ![Ubicación](capturas/40_vehiculo_ubicacion.jpg) | ![Notificaciones](capturas/30_notificaciones.jpg) |
 
+**Reclamos.** Desde Mi historial el cliente reporta un cobro que no le
+parece correcto, o lo busca por el número del comprobante si la visita quedó
+a otra placa. Recibe un aviso cuando el administrador lo corrige o responde.
+
+**Privacidad.** En Notificaciones ve sus autorizaciones con la fecha y puede
+revocar la opcional. A las cuentas creadas antes de la política se les pide
+la autorización al entrar.
+
+| Reportar un cobro | Privacidad | Autorización pendiente |
+| --- | --- | --- |
+| ![Reclamo](capturas/65_reclamo_cliente.jpg) | ![Privacidad](capturas/66_privacidad.jpg) | ![Autorización](capturas/59_autorizacion_datos.jpg) |
+
 ## Pantallas del operador
 
 Pestañas: Disponibilidad, Registrar ingreso, En el parqueadero, Reservas e
@@ -104,6 +118,16 @@ sistema asigna el espacio y "imprime" el tiquete.
 | Validación de placa | Ingreso registrado |
 | --- | --- |
 | ![Validación](capturas/13_validacion_placa.jpg) | ![Ingreso](capturas/14_ingreso.jpg) |
+
+**Entrada con QR.** El botón **Mostrar QR de entrada** muestra el código de
+la sede, que se renueva solo cada 2 minutos. El cliente lo escanea con el
+celular (o con **Escanear QR de entrada** en Mi parqueo), elige su vehículo y
+entra. En la portería aparece el vehículo registrado para que el operador
+confirme que es el que llegó; si no coincide, anula el ingreso con un motivo.
+
+| QR de la portería | El cliente entra desde el celular | Verificación en la portería |
+| --- | --- | --- |
+| ![QR](capturas/55_qr_operador.jpg) | ![Cliente](capturas/56_qr_cliente.jpg) | ![Verificación](capturas/57_qr_verificacion.jpg) |
 
 Si la placa ya existe, el formulario dice de quién es el vehículo y llena la
 marca y el color guardados; el operador puede cambiarlos. Para bicicletas, el
@@ -152,6 +176,11 @@ van en una tabla oculta.
 
 ![Plano 2D con el detalle de una plaza](capturas/27_plano_detalle.jpg)
 
+**Buscar un vehículo.** El buscador del plano encuentra un vehículo por placa
+o por el nombre del cliente, muestra su piso, lo resalta y abre su ficha.
+
+![Buscar un vehículo en el plano](capturas/64_buscar_vehiculo.jpg)
+
 **Animación en tiempo real.** Cuando se registra un ingreso, el vehículo
 aparece en el borde de la maqueta, espera a que se levante la talanquera,
 sube por la rampa si su plaza está en otro piso y entra de frente a su
@@ -165,7 +194,16 @@ confirmado.
 | ![Filtro de piso](capturas/37_filtro_piso.jpg) | ![Animación de ingreso](capturas/38_animacion_ingreso.jpg) |
 
 **En el parqueadero** lista los vehículos dentro con su tiempo y valor
-acumulado, y permite registrar la salida.
+acumulado, y permite registrar la salida. **Corregir** cambia la placa, el
+tipo y el espacio de un vehículo mal registrado, y los ingresos con QR sin
+verificar quedan marcados.
+
+**Avisos.** La campana de la barra elige qué movimientos de otros ve el
+personal: ingresos con QR, ingresos y salidas, reservas, ocupación alta y
+cobros. Llegan en la esquina de la pantalla y, con permiso, como
+notificaciones del sistema.
+
+![Avisos del operador](capturas/62_avisos_operador.jpg)
 
 **Salida y pago.** El diálogo de salida muestra el total, que se
 actualiza mientras está abierto, y pide el medio de pago: en efectivo,
@@ -184,9 +222,11 @@ de permanencia y valor pagado, y se puede ordenar por fecha, valor o tiempo.
 La vista "Por vehículo" suma las visitas, el tiempo y el dinero de cada
 vehículo.
 
-| En el parqueadero | Historial |
-| --- | --- |
-| ![Activos](capturas/21_en_el_parqueadero.jpg) | ![Historial con filtros](capturas/28_historial_filtros.jpg) |
+La vista **Entradas y salidas** muestra cada movimiento en orden de hora.
+
+| En el parqueadero | Historial | Entradas y salidas |
+| --- | --- | --- |
+| ![Activos](capturas/21_en_el_parqueadero.jpg) | ![Historial con filtros](capturas/28_historial_filtros.jpg) | ![Movimientos](capturas/63_historial_movimientos.jpg) |
 
 ## Pantallas del administrador
 
@@ -251,9 +291,18 @@ filtrable por sede, medio, estado, fechas y placa o número. "Anular" pide el
 motivo; el pago queda tachado con el motivo y quién lo anuló. Un pago
 anulado ofrece "Cobrar de nuevo" para registrar el pago correcto.
 
+**Reclamos y corrección de cobros.** Los reclamos pendientes aparecen arriba
+de la lista. **Corregir cobro** recalcula la visita con la tarifa y el tope del
+tipo correcto (solo si el valor no sube), anula el pago, emite uno nuevo y deja
+la devolución en la bitácora; **Responder** contesta sin corregir.
+
 | Pagos y cierre de caja | Anular un pago |
 | --- | --- |
 | ![Pagos](capturas/51_pagos.jpg) | ![Anular](capturas/52_anular.jpg) |
+
+| Reclamos pendientes | Corregir un cobro |
+| --- | --- |
+| ![Reclamos](capturas/61_reclamos_admin.jpg) | ![Corregir cobro](capturas/60_corregir_cobro.jpg) |
 
 **Reportes.** Filtros de sede, tipo de vehículo y periodo, con atajos
 de fecha, y tres pestañas: ocupación por franja horaria (gráfica de barras
@@ -401,6 +450,8 @@ frontend/src/
 ├── three/                  # Escena 3D
 ├── lib/
 │   ├── api.ts              # Cliente HTTP y tipos de la API
+│   ├── plataforma.ts       # Web o app de Android, y dirección de la API
+│   ├── nativo.ts           # Funciones de Android: barra de estado, atrás, notificaciones, compartir
 │   ├── useConsulta.ts      # Consultas que se recargan con cada aviso en tiempo real
 │   ├── tiempoReal.ts       # Conexión WebSocket única con reconexión
 │   ├── tarifa.ts           # Regla de cobro (igual a la del backend)
@@ -428,14 +479,28 @@ frontend/src/
   que devuelve el backend en el campo correspondiente.
 
 
-## App instalable (PWA)
+## App de Android y app instalable (PWA)
 
-`public/manifest.webmanifest` define el nombre, los íconos (`public/iconos/`,
+**Android.** `capacitor.config.ts` y la carpeta `android/` empaquetan la misma
+interfaz como app nativa. `src/lib/plataforma.ts` dice si la página corre en
+la app (`esAppNativa`) y arma las URL de la API y del WebSocket con
+`VITE_API_URL`. `src/lib/nativo.ts` agrupa lo que cambia en el teléfono: la
+barra de estado sigue al tema, el botón atrás cierra ventanas y vuelve, los
+avisos salen como notificaciones de Android, los CSV se comparten con el menú
+del sistema y los enlaces del QR abren la app. El inicio de sesión con Google
+usa el selector de cuentas de Android. Los detalles están en
+[ANDROID.md](ANDROID.md).
+
+| Portada | Mi parqueo | Disponibilidad |
+| --- | --- | --- |
+| ![Portada en Android](capturas/android_01_portada.png) | ![Mi parqueo en Android](capturas/android_02_mi_parqueo.png) | ![Disponibilidad en Android](capturas/android_03_disponibilidad.png) |
+
+**PWA.** `public/manifest.webmanifest` define el nombre, los íconos (`public/iconos/`,
 con versiones adaptables para Android) y los colores. `public/sw.js` guarda la
 página y los archivos de `assets/` para que la app abra sin conexión, y nunca
 guarda la API. `src/lib/pwa.ts` registra el service worker (solo en
-producción, para no interferir con Vite en desarrollo) y escucha el evento de
-instalación del navegador. `src/components/Instalar.tsx` tiene el botón
-**Instalar la app** (en iPhone, las instrucciones de Safari) y la franja de
-**sin conexión**. En la app instalada, la barra del sistema toma el color del
-tema y el contenido respeta la muesca y la barra de gestos del celular.
+producción y fuera de la app nativa) y escucha el evento de instalación del
+navegador. `src/components/Instalar.tsx` tiene el botón **Instalar la app**
+(en iPhone, las instrucciones de Safari) y la franja de **sin conexión**. En
+la app instalada, la barra del sistema toma el color del tema y el contenido
+respeta la muesca y la barra de gestos del celular.

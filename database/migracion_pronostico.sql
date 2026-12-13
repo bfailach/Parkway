@@ -4,6 +4,7 @@
 -- Uso: psql -U postgres -d parkway -f database/migracion_pronostico.sql
 SET TIME ZONE 'America/Bogota';
 
+-- Predicciones de ocupación: pronóstico de 24 horas y red neuronal.
 -- modelo = 'MLP' (red neuronal, próxima hora) o 'PROPHET' (curva de 24 horas).
 CREATE TABLE IF NOT EXISTS prediccion_ocupacion (
     id_prediccion       BIGSERIAL PRIMARY KEY,

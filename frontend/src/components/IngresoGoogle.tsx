@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { api, ApiError, sesion, Usuario } from "../lib/api";
 import { AvisoPrivacidad } from "./AvisoPrivacidad";
+import { esAppNativa } from "../lib/plataforma";
 
 /**
  * Botón "Continuar con Google" (Google Identity Services).
@@ -9,6 +10,10 @@ import { AvisoPrivacidad } from "./AvisoPrivacidad";
  * la sesión de Parkway. Si la cuenta es nueva, primero se pide la
  * autorización de datos (Ley 1581 de 2012) y se reenvía la misma credencial.
  * Si el servidor no tiene GOOGLE_CLIENT_ID, el botón no aparece.
+ *
+ * En la app de Android, Google no permite iniciar sesión dentro de una vista
+ * web: se usa el selector de cuentas del sistema (Credential Manager) con el
+ * mismo Client ID web, así el servidor verifica el token igual que en la web.
  */
 interface GoogleId {
   initialize: (o: { client_id: string; callback: (r: { credential: string }) => void; ux_mode?: string; context?: string }) => void;
@@ -91,12 +96,32 @@ export function IngresoGoogle({ onIngresar, texto = "continue_with" }: { onIngre
     };
   }, [disponible]);
 
+  async function ingresarNativo() {
+    setError(null);
+    try {
+      const { SocialLogin } = await import("@capgo/capacitor-social-login");
+      const r = await SocialLogin.login({ provider: "google", options: { scopes: ["email", "profile"] } });
+      const idToken = "idToken" in r.result ? r.result.idToken : null;
+      if (!idToken) throw new Error("Google no devolvió la credencial. Intenta de nuevo.");
+      await enviar(idToken);
+    } catch (e) {
+      const m = (e as Error).message ?? "";
+      if (!/cancel/i.test(m)) setError(m || "No se pudo iniciar sesión con Google.");
+    }
+  }
+
   useEffect(() => {
     let vivo = true;
     api
       .configuracionGoogle()
       .then(async ({ clientId }) => {
         if (!clientId || !vivo) return;
+        if (esAppNativa) {
+          const { SocialLogin } = await import("@capgo/capacitor-social-login");
+          await SocialLogin.initialize({ google: { webClientId: clientId, mode: "online" } });
+          if (vivo) setDisponible(true);
+          return;
+        }
         await cargarGoogle();
         if (!vivo || !window.google || !contenedor.current) return;
         window.google.accounts.id.initialize({ client_id: clientId, callback: (r) => enviar(r.credential), context: texto === "signup_with" ? "signup" : "signin" });
@@ -158,13 +183,20 @@ export function IngresoGoogle({ onIngresar, texto = "continue_with" }: { onIngre
   return (
     <div className="ingreso-google" hidden={!disponible && !error}>
       {disponible && <div className="separador-o" role="separator"><span>o</span></div>}
-      <div ref={raiz} className={`google-boton${enviando ? " enviando" : ""}`} aria-busy={enviando}>
-        <span className="boton boton-secundario boton-ancho google-visual" aria-hidden="true">
+      {esAppNativa ? (
+        <button type="button" className="boton boton-secundario boton-ancho google-visual" onClick={ingresarNativo} disabled={enviando}>
           <LogoGoogle />
           {enviando ? "Conectando con Google..." : texto === "signup_with" ? "Crear cuenta con Google" : "Continuar con Google"}
-        </span>
-        <div ref={contenedor} className="google-capa" />
-      </div>
+        </button>
+      ) : (
+        <div ref={raiz} className={`google-boton${enviando ? " enviando" : ""}`} aria-busy={enviando}>
+          <span className="boton boton-secundario boton-ancho google-visual" aria-hidden="true">
+            <LogoGoogle />
+            {enviando ? "Conectando con Google..." : texto === "signup_with" ? "Crear cuenta con Google" : "Continuar con Google"}
+          </span>
+          <div ref={contenedor} className="google-capa" />
+        </div>
+      )}
       {error && <p className="alerta alerta-error" role="alert">{error}</p>}
     </div>
   );

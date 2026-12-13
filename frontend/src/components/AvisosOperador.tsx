@@ -3,6 +3,8 @@ import { ActividadPersonal, api, Parqueadero } from "../lib/api";
 import { nombreTipo, pesos } from "../lib/formato";
 import { escucharAvisos, useEnVivo } from "../lib/tiempoReal";
 import { Dialogo } from "./Dialogo";
+import { esAppNativa } from "../lib/plataforma";
+import { notificarSistema, pedirPermisoNotificaciones, permisoNotificaciones, permisoNotificacionesWeb, PermisoNotificaciones } from "../lib/nativo";
 
 /**
  * Avisos al personal (operador y administrador) dentro de la plataforma.
@@ -180,13 +182,7 @@ function sonar() {
 }
 
 function notificarNavegador(titulo: string, texto: string) {
-  if (typeof Notification === "undefined" || Notification.permission !== "granted") return;
-  if (document.visibilityState === "visible") return;
-  try {
-    new Notification(titulo, { body: texto, icon: "/favicon.svg", tag: titulo });
-  } catch {
-    /* algunos navegadores solo permiten notificaciones desde un service worker */
-  }
+  notificarSistema(titulo, texto);
 }
 
 // ---------------------------------------------------------------------
@@ -369,7 +365,10 @@ export function BotonAvisos({ idUsuario, admin }: { idUsuario: number; admin: bo
   const [abierto, setAbierto] = useState(false);
   const prefs = usePrefs(idUsuario, admin);
   const cambiar = (k: keyof Preferencias, v: boolean) => guardarPrefs(idUsuario, { ...prefs, [k]: v });
-  const [permiso, setPermiso] = useState(typeof Notification === "undefined" ? "no" : Notification.permission);
+  const [permiso, setPermiso] = useState<PermisoNotificaciones>(permisoNotificacionesWeb);
+  useEffect(() => {
+    permisoNotificaciones().then(setPermiso).catch(() => undefined);
+  }, []);
   return (
     <>
       <button type="button" className="boton-icono" aria-label="Avisos" title="Elegir avisos" onClick={() => setAbierto(true)}>
@@ -400,8 +399,8 @@ export function BotonAvisos({ idUsuario, admin }: { idUsuario: number; admin: bo
             <span className="interruptor-pista" aria-hidden="true" />
           </label>
           {permiso === "default" && (
-            <button type="button" className="boton boton-secundario" onClick={() => Notification.requestPermission().then(setPermiso)}>
-              Recibir avisos aunque esté en otra pestaña
+            <button type="button" className="boton boton-secundario" onClick={() => pedirPermisoNotificaciones().then(setPermiso)}>
+              {esAppNativa ? "Recibir avisos aunque Parkway esté en segundo plano" : "Recibir avisos aunque esté en otra pestaña"}
             </button>
           )}
         </div>

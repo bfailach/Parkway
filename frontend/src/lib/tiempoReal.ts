@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import { urlWebSocket } from "./plataforma";
 
 /**
  * Conexión WebSocket con el backend.
@@ -35,7 +36,7 @@ function emitir(aviso: Aviso) {
 
 function conectar() {
   if (socket || typeof WebSocket === "undefined") return;
-  const url = `${window.location.protocol === "https:" ? "wss" : "ws"}://${window.location.host}${RUTA}`;
+  const url = urlWebSocket(RUTA);
   let ws: WebSocket;
   try {
     ws = new WebSocket(url);

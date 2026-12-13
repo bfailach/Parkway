@@ -14,7 +14,7 @@ import { Client } from "pg";
 import type { UsuarioToken } from "../../src/middlewares/auth";
 
 /**
- * Funciones de la propuesta contra PostgreSQL: topes tarifarios del
+ * Cumplimiento normativo contra PostgreSQL: topes tarifarios del
  * Decreto 026 de 2026, autorización de datos (Ley 1581 de 2012) y entrada
  * con QR.
  */

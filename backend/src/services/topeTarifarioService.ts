@@ -16,7 +16,7 @@ import type { TarifaSede } from "../validators/parqueaderoValidator";
  *   valor_dia      ≤ tope × 1.440
  * Así ningún tramo cobra más de lo que el decreto permite para ese tiempo.
  *
- * Los topes se leen de la tabla tope_tarifario (migracion_propuesta.sql).
+ * Los topes se leen de la tabla tope_tarifario (migracion_normativa.sql).
  * Si la base todavía no tiene la tabla, se usan los mismos valores en código.
  */
 export interface Tope {

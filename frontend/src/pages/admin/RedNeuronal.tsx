@@ -18,6 +18,7 @@ const INICIAL: EntradasRed = { hora: 17, dia: 1, festivo: false, ocupacionActual
 
 /**
  * Página del administrador para explicar y probar la red neuronal de
+ * ocupación. Muestra las tres capas,
  * las métricas de validación y un simulador que recalcula la salida en
  * vivo al mover cada entrada.
  */
@@ -119,8 +120,8 @@ export function RedNeuronal({ sede }: { sede: Parqueadero }) {
           {error && <p className="alerta alerta-error" role="alert">{error}</p>}
           <div className="red-acciones">
             <button className="boton boton-primario" onClick={cargarReales}>Usar datos reales de {sede.nombre}</button>
-            <button className="boton boton-secundario" onClick={() => { setE(INICIAL); setOrigen("Ejemplo del documento: martes 5:00 p. m."); }}>
-              Ejemplo del documento
+            <button className="boton boton-secundario" onClick={() => { setE(INICIAL); setOrigen("Ejemplo: martes 5:00 p. m."); }}>
+              Cargar ejemplo
             </button>
           </div>
           <p className="tenue red-vector">x = ({x.map((v) => v.toFixed(2).replace(".", ",")).join("; ")})</p>

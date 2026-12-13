@@ -1,11 +1,11 @@
 -- =====================================================================
--- Migración: funciones de la propuesta de Sistemas Distribuidos
+-- Migración: cumplimiento normativo
 --   1. Topes tarifarios del Decreto Distrital 026 de 2026 (Bogotá).
 --   2. Autorización de tratamiento de datos (Ley 1581 de 2012).
 --   (La entrada con QR no necesita tablas: el QR es un token firmado.)
 -- Solo agrega. No modifica datos existentes. Se puede ejecutar varias veces.
 --
---   psql $DB -f database/migracion_propuesta.sql
+--   psql $DB -f database/migracion_normativa.sql
 -- =====================================================================
 
 -- ---------------------------------------------------------------------

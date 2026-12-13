@@ -1,19 +1,20 @@
-# Pruebas de los requerimientos no funcionales
+# Pruebas de concurrencia, carga y cobertura
 
-Resultados de las pruebas de concurrencia, carga y
+Resultados de las pruebas de concurrencia, carga y cobertura, con sus
+criterios de aceptación.
 Se ejecutaron el 15 de noviembre de 2026 sobre el backend compilado
 (`npm run build && npm start`), con PostgreSQL 16 en el mismo equipo
 (2 núcleos Intel Xeon de 2,1 GHz y 8 GB de RAM) y la base cargada con
 `schema.sql`, `seed.sql` y `demo.sql` (12 semanas de historia, unos 6.400
 registros y pagos).
 
-| Requerimiento | Criterio | Resultado | Estado |
+| Prueba | Criterio | Resultado | Estado |
 | --- | --- | --- | --- |
 | Concurrencia | 50 ingresos simultáneos sobre 10 espacios: 10 aceptados, 40 rechazados, sin espacios duplicados | 10 aceptados, 40 rechazados con 409, 10 espacios distintos, bitácora con 10 confirmados y 40 revertidos | Cumple |
 | Rendimiento | Con 100 usuarios concurrentes, p95 de consultas < 2 s y de ingresos < 3 s | p95 de consultas 11 ms, de ingresos 37 ms, 0 errores en 26.600 solicitudes | Cumple |
-| Mantenibilidad | Cobertura de pruebas de al menos 60 % en la capa de servicios | 95,6 % de líneas, 84,4 % de ramas y 88,8 % de funciones, con 105 pruebas | Cumple |
+| Mantenibilidad | Cobertura de pruebas de al menos 60 % en la capa de servicios | 95,3 % de líneas, 82,1 % de ramas y 91,1 % de funciones, con 141 pruebas | Cumple |
 
-##concurrencia
+## Concurrencia
 
 ```bash
 cd backend
@@ -67,7 +68,7 @@ verificación usa la misma conexión de la transacción
 (`accesoService.verificarAcceso(usuario, sede, client)`). Revisamos los demás
 servicios y ningún otro pide una conexión nueva dentro de una transacción.
 
-##carga
+## Carga
 
 ```bash
 cd backend
@@ -101,22 +102,21 @@ por segundo.
 
 **Limitaciones.** El cliente de la prueba corre en el mismo equipo que el
 servidor y la base de datos, así que no incluye la latencia de la red.
-Desde Bogotá hasta Render (región de Ohio) hay que sumar unos 80 a 120 ms
-por solicitud. Además, el plan gratuito de Render tiene menos CPU que este
-equipo y apaga el servicio tras 15 minutos sin uso: la primera solicitud
-después de una pausa tarda 30 a 50 segundos. Conviene abrir la aplicación
+En un servidor remoto hay que sumar la latencia de la red a cada
+solicitud, y un servidor con menos CPU que este equipo dará tiempos
+mayores.
 
 **No ejecute estas pruebas contra la base de producción**: crean las sedes
 "Sede Prueba Carga" y "Sede Prueba Concurrencia" con su historial. Están pensadas
 para una base local.
 
-##cobertura
+## Cobertura
 
 ```bash
 cd backend
-npm test                    # 66 pruebas unitarias, sin base de datos
-npm run test:integracion    # 39 pruebas de integración contra PostgreSQL
-npm run cobertura           # las 105 y la cobertura de src/services; falla si baja de 60 %
+npm test                    # 78 pruebas unitarias, sin base de datos
+npm run test:integracion    # 63 pruebas de integración contra PostgreSQL
+npm run cobertura           # las 141 y la cobertura de src/services; falla si baja de 60 %
 ```
 
 Las **pruebas unitarias** (`tests/*.test.ts`) cubren las funciones puras:
@@ -142,24 +142,30 @@ corren sobre una base cuyo nombre termine en `_test`. Cubren:
 
 | Servicio | Líneas | Ramas | Funciones |
 | --- | --- | --- | --- |
-| accesoService | 100,0 % | 88,9 % | 100,0 % |
-| authService | 100,0 % | 85,7 % | 100,0 % |
-| clienteService | 95,0 % | 87,2 % | 97,5 % |
-| estacionamientoService | 95,2 % | 81,7 % | 100,0 % |
+| accesoService | 100,0 % | 89,3 % | 100,0 % |
+| actividadService | 98,5 % | 82,6 % | 92,9 % |
+| authService | 100,0 % | 86,0 % | 100,0 % |
+| clienteService | 95,1 % | 87,4 % | 97,6 % |
+| consentimientoService | 95,6 % | 75,0 % | 90,0 % |
+| correccionService | 95,2 % | 69,1 % | 97,6 % |
+| estacionamientoService | 93,2 % | 81,8 % | 100,0 % |
+| googleService | 91,7 % | 83,0 % | 83,3 % |
 | horarioService | 94,7 % | 84,6 % | 89,3 % |
 | pagoService | 94,6 % | 88,7 % | 100,0 % |
-| parqueaderoService | 92,8 % | 89,0 % | 100,0 % |
-| prediccionService | 97,0 % | 77,6 % | 88,1 % |
-| reporteService | 97,6 % | 79,1 % | 59,2 % |
-| tarifaService | 100,0 % | 87,5 % | 83,3 % |
-| usuarioService | 96,2 % | 87,7 % | 100,0 % |
-| **Total** | **95,6 %** | **84,4 %** | **88,8 %** |
+| parqueaderoService | 90,9 % | 88,2 % | 100,0 % |
+| prediccionService | 98,3 % | 77,6 % | 88,1 % |
+| qrService | 95,0 % | 80,0 % | 96,9 % |
+| reporteService | 98,6 % | 79,1 % | 59,1 % |
+| tarifaService | 98,0 % | 86,4 % | 100,0 % |
+| topeTarifarioService | 90,2 % | 86,4 % | 97,1 % |
+| usuarioService | 97,0 % | 87,7 % | 100,0 % |
+| **Total** | **95,3 %** | **82,1 %** | **91,1 %** |
 
 El porcentaje de funciones de `reporteService` es más bajo porque cada
 columna del CSV es una función pequeña, y no todas se ejecutan en las
 pruebas.
 
 **En GitHub.** El flujo `.github/workflows/pruebas.yml` compila el backend y
-corre las 105 pruebas con su cobertura en cada push a `main`, con un
+corre las 141 pruebas con su cobertura en cada push a `main`, con un
 PostgreSQL 16 propio. Si una prueba falla o la cobertura baja de 60 %, el
 flujo queda en rojo.

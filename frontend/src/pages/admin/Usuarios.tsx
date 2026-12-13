@@ -19,7 +19,7 @@ const OPCIONES_TURNO = [
 ];
 
 /**
- * Gestión de usuarios.
+ * Gestión de usuarios (solo administrador).
  * Crear, consultar, editar e inactivar clientes, operadores y
  * administradores. Los usuarios no se borran: inactivarlos les quita el
  * acceso y conserva su historial. A un operador se le asignan aquí las

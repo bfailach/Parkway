@@ -3,6 +3,7 @@ import { estadoEn, horariosDe, ZONA_HORARIA } from "./horarioService";
 import { esFestivo, EntradasRed, METRICAS, predecir, vectorEntrada } from "../ia/redOcupacion";
 
 /**
+ * Servicio de predicción de ocupación.
  *
  * Arma el vector de entrada con datos que el sistema ya registra, consulta
  * la red neuronal y guarda el resultado en prediccion_ocupacion. Solo lee
@@ -164,7 +165,7 @@ export interface ResumenPronostico {
 export const DECAIMIENTO_CORRECCION = 0.7;
 
 /**
- * Corrige la curva de Prophet con la red neuronal (sección 14.1): Prophet
+ * Corrige la curva de Prophet con la red neuronal: Prophet
  * solo conoce el calendario y el histórico; la red sabe cómo está la sede
  * ahora y cuántas reservas vienen. La diferencia en la primera hora se
  * suma a la curva y se desvanece en las horas siguientes. El rango de
@@ -207,7 +208,7 @@ export interface Pronostico {
   horas: HoraPronostico[];
   resumen: ResumenPronostico | null;
   ocupacionActual: number | null;
-  /** La red neuronal corrige la próxima hora con lo que pasa ahora (sección 14.1). */
+  /** La red neuronal corrige la próxima hora con lo que pasa ahora. */
   redProximaHora: { hora: string; estimada: number } | null;
   /** true si la curva de Prophet se corrigió con la red. */
   corregida: boolean;

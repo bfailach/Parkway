@@ -3,8 +3,8 @@
 # datos de producción y guarda el pronóstico en prediccion_ocupacion.
 # También se puede ejecutar a mano: Actions > Pronóstico de ocupación > Run workflow.
 #
-# Requiere el secreto DATABASE_URL del repositorio con la External Database
-# URL de Render (Settings > Secrets and variables > Actions). Ver docs/DESPLIEGUE.md.
+# Requiere el secreto DATABASE_URL del repositorio con la cadena de conexión
+# de la base de producción (Settings > Secrets and variables > Actions).
 name: Pronóstico de ocupación
 
 on:
