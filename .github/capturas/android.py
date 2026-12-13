@@ -25,7 +25,7 @@ def foto(nombre):
     print("foto", nombre, len(png), flush=True)
 
 
-def abrir():
+def abrir(intento=0):
     adb("shell", "am", "force-stop", "co.parkway.app")
     adb("shell", "am", "start", "-n", "co.parkway.app/.MainActivity")
     time.sleep(12)
@@ -38,6 +38,8 @@ def abrir():
             break
         time.sleep(1)
     print("devtools", nombre, flush=True)
+    if nombre is None and intento < 3:
+        return abrir(intento + 1)
     adb("forward", "--remove-all")
     adb("forward", "tcp:9222", "localabstract:" + nombre)
 
