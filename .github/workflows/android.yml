@@ -1,0 +1,109 @@
+# App de Android.
+# Compila el frontend en modo android, lo empaqueta con Capacitor y genera el
+# APK. Con cada etiqueta v* (por ejemplo v1.2.0) publica una versión en
+# GitHub Releases con el APK firmado y el paquete AAB para Google Play.
+#
+# Firma (opcional, en Settings > Secrets and variables > Actions):
+#   ANDROID_KEYSTORE_BASE64    keystore .jks en base64
+#   ANDROID_KEYSTORE_PASSWORD  contraseña del keystore
+#   ANDROID_KEY_ALIAS          alias de la llave
+#   ANDROID_KEY_PASSWORD       contraseña de la llave
+# Sin esos secretos se genera un APK de depuración, instalable para pruebas.
+#
+# Variable opcional PARKWAY_API_URL: dirección del backend (por defecto la de
+# frontend/.env.android).
+name: Android
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+    paths:
+      - "frontend/**"
+      - ".github/workflows/android.yml"
+  pull_request:
+    paths:
+      - "frontend/**"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: frontend
+    env:
+      FIRMADA: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: gradle
+
+      - run: npm ci
+
+      - name: Compilar el frontend y sincronizar Capacitor
+        env:
+          VITE_API_URL: ${{ vars.PARKWAY_API_URL }}
+        run: |
+          if [ -z "$VITE_API_URL" ]; then unset VITE_API_URL; fi
+          npm run build:android
+
+      - name: Versión
+        id: version
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then nombre="${GITHUB_REF_NAME#v}"; else nombre="1.0.${GITHUB_RUN_NUMBER}"; fi
+          echo "nombre=$nombre" >> "$GITHUB_OUTPUT"
+          echo "Versión $nombre (código $GITHUB_RUN_NUMBER)"
+
+      - name: Llave de firma
+        if: env.FIRMADA == 'true'
+        run: echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 -d > "$RUNNER_TEMP/parkway.jks"
+
+      - name: Compilar el APK
+        working-directory: frontend/android
+        env:
+          ANDROID_KEYSTORE_PATH: ${{ env.FIRMADA == 'true' && format('{0}/parkway.jks', runner.temp) || '' }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          version="-PversionCode=${GITHUB_RUN_NUMBER} -PversionName=${{ steps.version.outputs.nombre }}"
+          mkdir -p "$RUNNER_TEMP/salida"
+          if [ "$FIRMADA" = "true" ]; then
+            ./gradlew --no-daemon $version assembleRelease bundleRelease
+            cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/salida/parkway-${{ steps.version.outputs.nombre }}.apk"
+            cp app/build/outputs/bundle/release/app-release.aab "$RUNNER_TEMP/salida/parkway-${{ steps.version.outputs.nombre }}.aab"
+          else
+            ./gradlew --no-daemon $version assembleDebug
+            cp app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/salida/parkway-${{ steps.version.outputs.nombre }}-debug.apk"
+          fi
+          ls -la "$RUNNER_TEMP/salida"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: parkway-android-${{ steps.version.outputs.nombre }}
+          path: ${{ runner.temp }}/salida/*
+          if-no-files-found: error
+
+      - name: Publicar la versión
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Parkway ${{ steps.version.outputs.nombre }}
+          files: ${{ runner.temp }}/salida/*
+          generate_release_notes: true
