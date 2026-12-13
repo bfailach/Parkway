@@ -1,6 +1,5 @@
 """
-Pronóstico de ocupación para las próximas horas con Prophet (RF15, sección
-13 del documento maestro).
+Pronóstico de ocupación para las próximas horas con Prophet.
 
 Para cada sede:
 1. Arma la serie de ocupación por hora de las últimas 12 semanas a partir de

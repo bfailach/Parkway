@@ -30,7 +30,7 @@ const mmss = (ms: number) => {
 };
 
 /**
- * Inicio del cliente (RF03, RF10).
+ * Inicio del cliente.
  * Muestra la reserva activa con su cuenta regresiva y la plaza en 3D, el
  * vehículo que está dentro con el valor acumulado, y el formulario para
  * reservar un espacio.

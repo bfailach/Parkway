@@ -1,5 +1,5 @@
 /**
- * Pruebas de la arquitectura distribuida (Sistemas Distribuidos).
+ * Pruebas de la arquitectura distribuida.
  *
  * Se ejecutan contra el gateway del clúster (docker compose up). Cada
  * escenario imprime CUMPLE o NO CUMPLE y, al final, un resumen en JSON.
@@ -121,8 +121,8 @@ async function preparar() {
   operador = await sesion("operador1@parkway.test", "Operador123*");
   cliente = await sesion("cliente1@parkway.test", "Cliente123*");
   const sedes = await llamar("GET", "/api/estacionamiento/mis-sedes", operador);
-  const prueba = (sedes.body as { id_parqueadero: number; nombre: string }[]).find((s) => s.nombre === "Sede Prueba RNF03");
-  if (!prueba) throw new Error("Falta la 'Sede Prueba RNF03'. Ejecute antes scripts/pruebaConcurrencia.ts contra el gateway.");
+  const prueba = (sedes.body as { id_parqueadero: number; nombre: string }[]).find((s) => s.nombre === "Sede Prueba Concurrencia");
+  if (!prueba) throw new Error("Falta la 'Sede Prueba Concurrencia'. Ejecute antes scripts/pruebaConcurrencia.ts contra el gateway.");
   sede = prueba.id_parqueadero;
   // Deja la sede libre por si una corrida anterior se interrumpió.
   const activos = await llamar("GET", `/api/estacionamiento/activos?idParqueadero=${sede}`, operador);

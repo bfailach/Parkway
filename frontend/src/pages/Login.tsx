@@ -125,7 +125,7 @@ export function Login({ onIngresar, onVolver }: { onIngresar: (u: Usuario) => vo
   );
 }
 
-/** Creación de cuenta de cliente (RF01). Al terminar inicia la sesión. */
+/** Creación de cuenta de cliente. Al terminar inicia la sesión. */
 function CrearCuenta({ onCreada, onIngresar }: { onCreada: (u: Usuario) => void; onIngresar: () => void }) {
   const [f, setF] = useState({ nombre: "", documento: "", correo: "", telefono: "", contrasena: "", confirmar: "" });
   // Ley 1581 de 2012: autorización expresa (obligatoria) y comunicaciones (opcional).

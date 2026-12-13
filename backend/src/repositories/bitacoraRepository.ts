@@ -3,7 +3,7 @@ import { pool } from "../db/pool";
 import type { FiltrosBitacora } from "../validators/bitacoraValidator";
 
 /**
- * Consulta de la bitácora de transacciones (RF14, RNF08): por usuario,
+ * Consulta de la bitácora de transacciones: por usuario,
  * tipo de operación, entidad, estado y fecha. Las condiciones sin valor se
  * ignoran. Usa los índices idx_transaccion_usuario e idx_transaccion_entidad.
  */

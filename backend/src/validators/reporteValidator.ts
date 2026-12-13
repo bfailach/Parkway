@@ -1,5 +1,5 @@
 /**
- * Filtros de los reportes del administrador (RF13). Función pura, probada
+ * Filtros de los reportes del administrador. Función pura, probada
  * en tests/reportes.test.ts.
  */
 export type Agrupacion = "dia" | "semana" | "mes";

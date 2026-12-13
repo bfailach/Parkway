@@ -10,14 +10,14 @@ import * as correccion from "../services/correccionService";
 const router = Router();
 router.use(verificarToken, requiereRol("CLIENTE"));
 
-router.get("/estado", c.getEstado); // RF03: vehículo dentro y reserva activa
-router.get("/historial", c.getHistorial); // RF03: visitas anteriores
-router.get("/vehiculos", c.getVehiculos); // RF04
-router.post("/vehiculos", c.postVehiculo); // RF04
-router.delete("/vehiculos/:placa", c.deleteVehiculo); // RF04
-router.get("/reservas", c.getReservas); // RF10
-router.post("/reservas", c.postReserva); // RF10
-router.post("/reservas/:idReserva/cancelar", c.postCancelarReserva); // RF10
+router.get("/estado", c.getEstado); // Vehículo dentro y reserva activa
+router.get("/historial", c.getHistorial); // Visitas anteriores
+router.get("/vehiculos", c.getVehiculos);
+router.post("/vehiculos", c.postVehiculo);
+router.delete("/vehiculos/:placa", c.deleteVehiculo);
+router.get("/reservas", c.getReservas);
+router.post("/reservas", c.postReserva);
+router.post("/reservas/:idReserva/cancelar", c.postCancelarReserva);
 router.get("/preferencias", c.getPreferencias); // notificaciones
 router.put("/preferencias", c.putPreferencias);
 // Avisos: reserva vencida, pago anulado y nuevo cobro sobre sus vehículos

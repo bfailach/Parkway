@@ -2,7 +2,7 @@ import { PoolClient } from "pg";
 import { pool } from "../db/pool";
 import { MetodoPago, numeroComprobante } from "../validators/pagoValidator";
 
-/** Repositorio de pagos y comprobantes (RF08, RF09). */
+/** Repositorio de pagos y comprobantes. */
 
 export async function crear(
   client: PoolClient,

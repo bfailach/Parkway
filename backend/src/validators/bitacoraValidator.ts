@@ -1,5 +1,5 @@
 /**
- * Filtros de la bitácora de transacciones (RF14): usuario, tipo de
+ * Filtros de la bitácora de transacciones: usuario, tipo de
  * operación, entidad, estado y rango de fechas. Función pura, probada en
  * tests/bitacora.test.ts.
  */

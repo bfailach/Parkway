@@ -9,7 +9,7 @@ import { VerificacionQr } from "../components/VerificacionQr";
 import { CorreccionVehiculo } from "../components/CorreccionVehiculo";
 
 /**
- * Vehículos dentro del parqueadero y registro de salida (RF07).
+ * Vehículos dentro del parqueadero y registro de salida.
  * El valor mostrado se recalcula en cada consulta. El valor definitivo lo
  * calcula el backend con la hora de la base de datos al confirmar la salida.
  */

@@ -6,8 +6,8 @@ import * as auth from "../services/authService";
 
 const router = Router();
 
-router.post("/login", postLogin); // RF01
-router.post("/registro", postRegistro); // RF01: cuenta de cliente
+router.post("/login", postLogin);
+router.post("/registro", postRegistro); // Cuenta de cliente
 router.get("/me", verificarToken, getMe);
 // Inicio de sesión con Google: { credencial, aceptaTratamiento?, aceptaComunicaciones? }
 router.get("/google/configuracion", (_req, res) => res.json(auth.configuracionGoogle()));

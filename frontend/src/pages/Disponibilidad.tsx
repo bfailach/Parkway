@@ -18,7 +18,7 @@ import { useEnVivo } from "../lib/tiempoReal";
 const Escena = lazy(() => import("../three/Escena"));
 
 /**
- * Panel de disponibilidad (RF05).
+ * Panel de disponibilidad.
  * El cliente ve los cupos por tipo de vehículo y el plano sin placas.
  * El personal ve las placas y los códigos de bicicleta. En el plano 3D y
  * en el 2D, un clic sobre una plaza abre su detalle; si está ocupada, desde

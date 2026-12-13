@@ -65,7 +65,7 @@ export async function guardarPreferencias(idUsuario: number, clave: string, valo
 }
 
 // ---------------------------------------------------------------------
-// Gestión de usuarios (RF02)
+// Gestión de usuarios
 // ---------------------------------------------------------------------
 const SELECT_USUARIO = `
   SELECT u.id_usuario, u.nombre, u.documento, u.correo, u.telefono, u.rol, u.turno, u.estado, u.fecha_creacion,

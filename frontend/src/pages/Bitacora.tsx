@@ -79,7 +79,7 @@ function detalle(d: Record<string, unknown> | null) {
 }
 
 /**
- * Bitácora de transacciones (RF14, RNF08). Solo para el administrador.
+ * Bitácora de transacciones. Solo para el administrador.
  * Cada operación queda con el usuario, el resultado y el detalle; las
  * revertidas incluyen el motivo del error. Se filtra por usuario, tipo de
  * operación, entidad, resultado y fechas. Un clic en el usuario o en la

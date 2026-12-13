@@ -1,4 +1,4 @@
--- Agrega lo necesario para pagos, comprobantes y anulaciones (RF08 y RF09)
+-- Agrega lo necesario para pagos, comprobantes y anulaciones
 -- a una base creada antes de esta versión. No borra datos y se puede
 -- ejecutar varias veces.
 -- Uso: psql -U postgres -d parkway -f database/migracion_pagos.sql

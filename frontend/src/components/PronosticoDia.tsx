@@ -24,7 +24,7 @@ function hace(fecha: string): string {
 }
 
 /**
- * Pronóstico de ocupación de las próximas 24 horas (RF15, sección 13).
+ * Pronóstico de ocupación de las próximas 24 horas.
  * La curva sale de Prophet y la primera hora la corrige la red neuronal con
  * el estado actual de la sede. La franja es el rango de confianza; las
  * horas sombreadas son las de la sede cerrada.

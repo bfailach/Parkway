@@ -485,7 +485,7 @@ a { color: inherit; }
 .pagina-titulo { font-size: clamp(2.5rem, 5vw, 4rem); font-weight: 900; text-transform: uppercase; line-height: 0.95; }
 .pagina-sub { color: var(--tinta-2); margin-top: 6px; }
 .actualizado { color: var(--tinta-2); font-size: 0.875rem; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-/* RF12: estado de la conexión en tiempo real */
+/* Estado de la conexión en tiempo real */
 .en-vivo { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: var(--ok-texto); }
 .en-vivo::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; animation: latir 2s ease-in-out infinite; }
 .en-vivo-no { color: var(--tinta-3); }
@@ -964,7 +964,7 @@ input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--acento);
 /* =====================================================================
    RESPONSIVO
    ===================================================================== */
-/* Usuarios (RF02) */
+/* Usuarios */
 .boton-sm { padding: 7px 14px; font-size: 0.875rem; }
 .campo-buscar-usuario { flex: 1 1 220px; max-width: 360px; min-width: 200px; }
 .tabla-usuarios td { vertical-align: middle; }
@@ -978,7 +978,7 @@ input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--acento);
 .form-usuario .lista-operadores { margin-top: 0; }
 .aviso-propio { margin: -8px 0 18px; }
 
-/* Pronóstico de 24 horas (RF15) */
+/* Pronóstico de 24 horas */
 .pronostico { margin: 18px 0; padding: 18px 20px; border-radius: var(--radio); background: var(--superficie); display: grid; gap: 14px; }
 .pronostico .bloque-cabeza { margin: 0; flex-wrap: wrap; gap: 8px 16px; }
 .pronostico-lectura { margin: 0; font-size: 0.9375rem; min-height: 1.4em; }
@@ -1017,7 +1017,7 @@ input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--acento);
   .pg-eje { font-size: 22px; }
 }
 
-/* Bitácora (RF14) */
+/* Bitácora */
 .filtros-bitacora .campo { min-width: 150px; flex: 1 1 150px; max-width: 240px; }
 .filtros-activos { display: flex; flex-wrap: wrap; gap: 8px; margin: -6px 0 14px; }
 .filtros-activos .chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 6px 4px 12px; font-size: 0.875rem; }
@@ -1027,7 +1027,7 @@ input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--acento);
 .enlace-celda:hover { color: var(--acento-texto); text-decoration-color: currentColor; }
 .celda-rol { font-size: 0.8125rem; }
 
-/* Reportes (RF13) */
+/* Reportes */
 .filtros-reporte .atajos-fecha { display: flex; flex-wrap: wrap; gap: 6px; }
 .atajos-fecha .boton[aria-pressed="true"] { background: var(--relleno); color: #fff; }
 .pestanas-reporte { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 0 12px; border-bottom: 1px solid var(--superficie-3); }
@@ -1047,7 +1047,7 @@ input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--acento);
 .fila-destacada td { background: var(--acento-suave); }
 .fila-tenue td { color: var(--tinta-3); }
 .reporte-sedes { margin: 0 0 18px; }
-/* Pagos (RF08 y RF09) */
+/* Pagos */
 .cobro-total { width: 100%; display: flex; justify-content: space-between; align-items: baseline; margin-top: 8px; padding-top: 12px; border-top: 2px dashed var(--superficie-4); }
 .cobro-total strong { font-family: var(--display); font-weight: 900; font-size: 2.5rem; line-height: 1; font-variant-numeric: tabular-nums; }
 .pago-metodos { margin: 18px 0 14px; }
@@ -1293,7 +1293,7 @@ input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--acento);
 }
 
 /* ---------------------------------------------------------------------
-   Funciones de la propuesta: autorización de datos y entrada con QR
+   Cumplimiento normativo: autorización de datos y entrada con QR
    --------------------------------------------------------------------- */
 .casilla { display: flex; gap: 10px; align-items: flex-start; font-size: 0.92rem; line-height: 1.4; }
 .casilla input { margin-top: 2px; flex-shrink: 0; }

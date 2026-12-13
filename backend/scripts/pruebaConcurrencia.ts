@@ -1,11 +1,11 @@
 /**
- * Prueba de concurrencia (RNF03).
+ * Prueba de concurrencia.
  *
- * Criterio del documento maestro: "En una prueba de 50 ingresos simultáneos
+ * Criterio de aceptación: "En una prueba de 50 ingresos simultáneos
  * sobre 10 espacios, el sistema registra 10 ingresos y rechaza 40, sin
  * espacios duplicados".
  *
- * 1. Prepara la "Sede Prueba RNF03" con exactamente 10 espacios de
+ * 1. Prepara la "Sede Prueba Concurrencia" con exactamente 10 espacios de
  *    automóvil (la crea por la API la primera vez y la deja libre las demás).
  *    Con otra cantidad de espacios usa otra sede de prueba.
  * 2. Envía 50 ingresos simultáneos de placas distintas.
@@ -23,7 +23,7 @@ const API = process.env.API_URL || "http://localhost:3000/api";
 const N = Number(process.argv[2]) || 50;
 const ESPACIOS = Number(process.argv[3]) || 10;
 // Una sede por cantidad de espacios: los espacios con historial no se pueden quitar.
-const SEDE = ESPACIOS === 10 ? "Sede Prueba RNF03" : `Sede Prueba RNF03 (${ESPACIOS} espacios)`;
+const SEDE = ESPACIOS === 10 ? "Sede Prueba Concurrencia" : `Sede Prueba Concurrencia (${ESPACIOS} espacios)`;
 
 type Respuesta<T = Record<string, unknown>> = { status: number; body: T; ms: number };
 
@@ -139,7 +139,7 @@ async function main() {
     ["20 cobros simultáneos de la misma salida dejan un solo pago", cobrosOk === 1],
   ] as const;
 
-  console.log(`\nPrueba de concurrencia (RNF03) en ${SEDE}`);
+  console.log(`\nPrueba de concurrencia en ${SEDE}`);
   console.log(`Ingresos: ${aceptados.length} aceptados, ${rechazados.length} rechazados, ${otros.length} con otro código, en ${Math.round(duracion)} ms`);
   console.log(`Espacios asignados: ${[...espacios].sort().join(", ")}`);
   console.log(`Bitácora: ${confirmadas} confirmados, ${revertidas} revertidos`);

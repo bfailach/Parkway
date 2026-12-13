@@ -1,9 +1,10 @@
 import { useSyncExternalStore } from "react";
+import { esAppNativa } from "./plataforma";
 
 /**
  * Aplicación instalable (PWA). Parkway se instala desde el navegador en
- * Android, iPhone y escritorio, y se abre a pantalla completa como una app.
- * Es el mismo frontend y el mismo servidor: no hay código para Android.
+ * iPhone, Android y escritorio, y se abre a pantalla completa como una app.
+ * Dentro de la app nativa de Android no aplica: ya está instalada.
  */
 
 /** Evento que Chrome dispara cuando la app se puede instalar. */
@@ -13,7 +14,7 @@ interface EventoInstalar extends Event {
 }
 
 let eventoInstalar: EventoInstalar | null = null;
-let instalada = typeof window !== "undefined" && esPantallaCompleta();
+let instalada = typeof window !== "undefined" && (esAppNativa || esPantallaCompleta());
 const observadores = new Set<() => void>();
 const avisar = () => observadores.forEach((f) => f());
 
@@ -55,7 +56,7 @@ if (typeof window !== "undefined") {
 
 /** Registra el service worker. Solo en producción: en desarrollo interferiría con Vite. */
 export function registrarServiceWorker() {
-  if (!import.meta.env.PROD || !("serviceWorker" in navigator)) return;
+  if (!import.meta.env.PROD || esAppNativa || !("serviceWorker" in navigator)) return;
   window.addEventListener("load", () => {
     navigator.serviceWorker.register("/sw.js").catch(() => {
       // Sin service worker la aplicación funciona igual; solo no se puede instalar.

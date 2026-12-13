@@ -6,7 +6,7 @@ import { badRequest, conflict, notFound } from "../errors/AppError";
 import { PoolClient } from "pg";
 
 /**
- * Gestión de usuarios (RF02). El administrador crea, consulta, edita e
+ * Gestión de usuarios. El administrador crea, consulta, edita e
  * inactiva usuarios con rol CLIENTE, OPERADOR o ADMINISTRADOR. Los
  * usuarios no se borran: al inactivarlos se conserva su historial y dejan
  * de poder iniciar sesión. Cada cambio queda en la bitácora.

@@ -2,7 +2,7 @@ import { PoolClient } from "pg";
 import { pool } from "../db/pool";
 import { distribuido, NODO_ID } from "../distribuido/config";
 
-/** Repositorio de reservas (RF10). */
+/** Repositorio de reservas. */
 
 const SELECT_RESERVA = `
   SELECT r.id_reserva, r.placa, r.fecha_inicio, r.fecha_fin, r.estado,
@@ -37,7 +37,7 @@ export async function expirarVencidas(): Promise<number> {
           FROM vencidas
      RETURNING 1
      )${
-       // Sistemas distribuidos: cada expiración también sale como evento (outbox).
+       // Modo distribuido: cada expiración también sale como evento (outbox).
        distribuido.outbox
          ? `,
      eventos AS (

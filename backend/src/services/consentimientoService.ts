@@ -19,7 +19,7 @@ export const VERSION_POLITICA = "1.0";
 export const POLITICA = {
   version: VERSION_POLITICA,
   vigenteDesde: "2026-11-18",
-  responsable: "Parkway (proyecto académico, Universidad Manuela Beltrán, Grupo 2), Bogotá D.C.",
+  responsable: "Parkway, Bogotá D.C., Colombia",
   contacto: "privacidad@parkway.test",
   datosQueSeRecogen: [
     "Nombre, documento de identidad, correo y teléfono (opcional).",
@@ -80,9 +80,9 @@ export async function registrarAlCrearCuenta(client: PoolClient, idUsuario: numb
     await client.query("RELEASE SAVEPOINT consentimiento");
   } catch (e) {
     await client.query("ROLLBACK TO SAVEPOINT consentimiento");
-    // Base sin migracion_propuesta.sql: la cuenta se crea igual y se avisa en el registro del servidor.
+    // Base sin migracion_normativa.sql: la cuenta se crea igual y se avisa en el registro del servidor.
     if (!tablaFaltante(e)) throw e;
-    console.warn("consentimiento_datos no existe: ejecute database/migracion_propuesta.sql"); // eslint-disable-line no-console
+    console.warn("consentimiento_datos no existe: ejecute database/migracion_normativa.sql"); // eslint-disable-line no-console
   }
 }
 

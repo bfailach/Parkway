@@ -1,7 +1,7 @@
 /**
- * Prueba de carga (RNF02).
+ * Prueba de carga.
  *
- * Criterio del documento maestro: "Con 100 usuarios concurrentes, el 95 % de
+ * Criterio de aceptación: "Con 100 usuarios concurrentes, el 95 % de
  * las consultas responde en menos de 2 segundos y el 95 % de los ingresos
  * en menos de 3 segundos".
  *
@@ -10,7 +10,7 @@
  *   tipo, plano de la sede, espacios libres y, de vez en cuando, la
  *   predicción de la red neuronal y el pronóstico de 24 horas.
  * - 20 operadores registran ingresos y, un momento después, la salida con
- *   su pago, en la "Sede Prueba RNF02" (600 espacios en 4 pisos), para no
+ *   su pago, en la "Sede Prueba Carga" (600 espacios en 4 pisos), para no
  *   llenar las sedes de la demostración.
  * Mide cada solicitud y calcula los percentiles 50, 95 y 99.
  *
@@ -21,7 +21,7 @@ const API = process.env.API_URL || "http://localhost:3000/api";
 const USUARIOS = Number(process.argv[2]) || 100;
 const SEGUNDOS = Number(process.argv[3]) || 60;
 const OPERADORES = Math.max(1, Math.round(USUARIOS * 0.2));
-const SEDE = "Sede Prueba RNF02";
+const SEDE = "Sede Prueba Carga";
 
 type Tipo = "consulta" | "ingreso" | "salida";
 const medidas: Record<Tipo, number[]> = { consulta: [], ingreso: [], salida: [] };
@@ -137,7 +137,7 @@ async function main() {
     }
   }
 
-  console.log(`Prueba de carga (RNF02): ${USUARIOS} usuarios durante ${SEGUNDOS} s (${USUARIOS - OPERADORES} consultan, ${OPERADORES} operan la portería)...`);
+  console.log(`Prueba de carga: ${USUARIOS} usuarios durante ${SEGUNDOS} s (${USUARIOS - OPERADORES} consultan, ${OPERADORES} operan la portería)...`);
   const t0 = Date.now();
   await Promise.all([
     ...Array.from({ length: USUARIOS - OPERADORES }, () => consultor()),

@@ -8,7 +8,7 @@ import { calcularCambio, DatosPago, METODOS, validarAnulacion, validarPago } fro
 import { FiltrosPagos } from "../repositories/pagoRepository";
 
 /**
- * Pagos y comprobantes (RF08) y anulación (RF09).
+ * Pagos, comprobantes y anulación.
  *
  * El pago se registra en la misma transacción que la salida: se cierra el
  * registro, se libera el espacio, se aprueba el pago y se emite el
@@ -79,7 +79,7 @@ export async function listar(f: FiltrosPagos) {
   };
 }
 
-/** RF09: el administrador anula un pago con error. El pago queda ANULADO, no se borra. */
+/** El administrador anula un pago con error. El pago queda ANULADO, no se borra. */
 export async function anular(idPago: number, body: Record<string, unknown>, idAdmin: number) {
   if (!Number.isInteger(idPago) || idPago <= 0) throw notFound("El pago no existe");
   const v = validarAnulacion(body);

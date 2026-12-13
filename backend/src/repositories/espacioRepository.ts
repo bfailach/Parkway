@@ -70,7 +70,7 @@ export async function listarPlano(idParqueadero: number) {
   return rows;
 }
 
-/** Conteo de espacios por tipo y estado (RF05). */
+/** Conteo de espacios por tipo y estado. */
 export async function resumenPorTipo(idParqueadero: number) {
   const { rows } = await pool.query(
     `SELECT t.id_tipo, t.nombre AS tipo,

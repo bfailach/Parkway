@@ -1,20 +1,20 @@
-# Pruebas de los requerimientos no funcionales
+# Pruebas de concurrencia, carga y cobertura
 
-Resultados de las pruebas de concurrencia (RNF03), carga (RNF02) y
-cobertura (RNF07), con los criterios de aceptación del documento maestro.
+Resultados de las pruebas de concurrencia, carga y cobertura, con sus
+criterios de aceptación.
 Se ejecutaron el 15 de noviembre de 2026 sobre el backend compilado
 (`npm run build && npm start`), con PostgreSQL 16 en el mismo equipo
 (2 núcleos Intel Xeon de 2,1 GHz y 8 GB de RAM) y la base cargada con
 `schema.sql`, `seed.sql` y `demo.sql` (12 semanas de historia, unos 6.400
 registros y pagos).
 
-| Requerimiento | Criterio | Resultado | Estado |
+| Prueba | Criterio | Resultado | Estado |
 | --- | --- | --- | --- |
-| RNF03 Concurrencia | 50 ingresos simultáneos sobre 10 espacios: 10 aceptados, 40 rechazados, sin espacios duplicados | 10 aceptados, 40 rechazados con 409, 10 espacios distintos, bitácora con 10 confirmados y 40 revertidos | Cumple |
-| RNF02 Rendimiento | Con 100 usuarios concurrentes, p95 de consultas < 2 s y de ingresos < 3 s | p95 de consultas 11 ms, de ingresos 37 ms, 0 errores en 26.600 solicitudes | Cumple |
-| RNF07 Mantenibilidad | Cobertura de pruebas de al menos 60 % en la capa de servicios | 95,6 % de líneas, 84,4 % de ramas y 88,8 % de funciones, con 105 pruebas | Cumple |
+| Concurrencia | 50 ingresos simultáneos sobre 10 espacios: 10 aceptados, 40 rechazados, sin espacios duplicados | 10 aceptados, 40 rechazados con 409, 10 espacios distintos, bitácora con 10 confirmados y 40 revertidos | Cumple |
+| Rendimiento | Con 100 usuarios concurrentes, p95 de consultas < 2 s y de ingresos < 3 s | p95 de consultas 11 ms, de ingresos 37 ms, 0 errores en 26.600 solicitudes | Cumple |
+| Mantenibilidad | Cobertura de pruebas de al menos 60 % en la capa de servicios | 95,6 % de líneas, 84,4 % de ramas y 88,8 % de funciones, con 105 pruebas | Cumple |
 
-## RNF03: concurrencia
+## Concurrencia
 
 ```bash
 cd backend
@@ -22,7 +22,7 @@ npm run prueba:concurrencia            # 50 solicitudes sobre 10 espacios
 npm run prueba:concurrencia -- 200 30  # variante más exigente
 ```
 
-El script crea la "Sede Prueba RNF03" con 10 espacios de automóvil la
+El script crea la "Sede Prueba Concurrencia" con 10 espacios de automóvil la
 primera vez y la deja libre en las siguientes. Luego:
 
 1. Envía 50 ingresos simultáneos de placas distintas.
@@ -32,7 +32,7 @@ primera vez y la deja libre en las siguientes. Luego:
 3. Da salida a los 10 vehículos a la vez, cada uno con su pago, y verifica
    que cada salida recibió su propio comprobante.
 4. Envía 20 cobros simultáneos de la misma salida y verifica que solo uno
-   se acepta (idempotencia de RF08).
+   se acepta (idempotencia del pago).
 
 ```
 Ingresos: 10 aceptados, 40 rechazados, 0 con otro código, en 225 ms
@@ -68,7 +68,7 @@ verificación usa la misma conexión de la transacción
 (`accesoService.verificarAcceso(usuario, sede, client)`). Revisamos los demás
 servicios y ningún otro pide una conexión nueva dentro de una transacción.
 
-## RNF02: carga
+## Carga
 
 ```bash
 cd backend
@@ -83,7 +83,7 @@ Simula 100 usuarios a la vez durante un minuto:
   cupos por tipo, plano de la sede y espacios libres, con una pausa de 0,2 a
   1 segundo. De vez en cuando piden la predicción de la red neuronal (10 %)
   y el pronóstico de 24 horas (5 %).
-- **20 operadores trabajan en la portería** de la "Sede Prueba RNF02" (600
+- **20 operadores trabajan en la portería** de la "Sede Prueba Carga" (600
   espacios en 4 pisos): registran ingresos y, un momento después, la salida
   con su pago en efectivo o transferencia. Al terminar, el script da salida
   a los vehículos que quedaron dentro.
@@ -102,17 +102,15 @@ por segundo.
 
 **Limitaciones.** El cliente de la prueba corre en el mismo equipo que el
 servidor y la base de datos, así que no incluye la latencia de la red.
-Desde Bogotá hasta Render (región de Ohio) hay que sumar unos 80 a 120 ms
-por solicitud. Además, el plan gratuito de Render tiene menos CPU que este
-equipo y apaga el servicio tras 15 minutos sin uso: la primera solicitud
-después de una pausa tarda 30 a 50 segundos. Conviene abrir la aplicación
-unos minutos antes de la sustentación.
+En un servidor remoto hay que sumar la latencia de la red a cada
+solicitud, y un servidor con menos CPU que este equipo dará tiempos
+mayores.
 
 **No ejecute estas pruebas contra la base de producción**: crean las sedes
-"Sede Prueba RNF02" y "Sede Prueba RNF03" con su historial. Están pensadas
+"Sede Prueba Carga" y "Sede Prueba Concurrencia" con su historial. Están pensadas
 para una base local.
 
-## RNF07: cobertura
+## Cobertura
 
 ```bash
 cd backend

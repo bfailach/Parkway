@@ -1,7 +1,7 @@
 import type { Rol } from "../middlewares/auth";
 
 /**
- * Validación de los usuarios que crea o edita el administrador (RF02) y
+ * Validación de los usuarios que crea o edita el administrador y
  * reglas que protegen el acceso al sistema. Funciones puras, probadas en
  * tests/usuario.test.ts.
  */

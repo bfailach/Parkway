@@ -1,5 +1,5 @@
 /**
- * Validaciones de los datos de entrada del registro de ingreso (RF06).
+ * Validaciones de los datos de entrada del registro de ingreso.
  * Son funciones puras: no consultan la base de datos, por lo cual se
  * prueban de forma unitaria (ver tests/validaciones.test.ts).
  *

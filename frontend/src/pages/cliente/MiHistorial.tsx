@@ -13,7 +13,7 @@ const ESTADO_RESERVA: Record<string, string> = {
   EXPIRADA: "Expirada",
 };
 
-/** Historial del cliente (RF03): visitas con su valor y reservas anteriores. */
+/** Historial del cliente: visitas con su valor y reservas anteriores. */
 export function MiHistorial() {
   const visitas = useConsulta(() => api.cliente.historial(), []);
   const reservas = useConsulta(() => api.cliente.reservas(), []);

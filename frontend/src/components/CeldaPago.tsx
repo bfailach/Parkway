@@ -2,7 +2,7 @@ import { MetodoPago, Registro } from "../lib/api";
 
 const METODO: Record<MetodoPago, string> = { EFECTIVO: "Efectivo", TARJETA: "Tarjeta", TRANSFERENCIA: "Transferencia" };
 
-/** Comprobante y medio de pago de una visita en las tablas de historial (RF08). */
+/** Comprobante y medio de pago de una visita en las tablas de historial. */
 export function CeldaPago({ r }: { r: Registro }) {
   if (!r.comprobante) return <span className="tenue">Sin pago</span>;
   return (

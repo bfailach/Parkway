@@ -79,7 +79,7 @@ const SELECT_DETALLE = `
     LEFT JOIN usuario uc  ON uc.id_usuario = v.id_cliente
     LEFT JOIN usuario os  ON os.id_usuario = r.id_operador_salida
     LEFT JOIN tarifa t    ON t.id_tarifa = r.id_tarifa
-    -- RF08: el pago vigente del registro (el aprobado o, si no hay, el último).
+    -- El pago vigente del registro (el aprobado o, si no hay, el último).
     LEFT JOIN LATERAL (
         SELECT x.id_pago, c.numero AS comprobante, x.metodo, x.estado,
                x.recibido::float AS recibido, x.cambio::float AS cambio, x.referencia_externa AS referencia
@@ -198,7 +198,7 @@ export async function totalesDelDia(idParqueadero: number) {
     `SELECT
         count(*) FILTER (WHERE r.fecha_ingreso::date = CURRENT_DATE)::int AS ingresos_hoy,
         count(*) FILTER (WHERE r.fecha_salida::date  = CURRENT_DATE)::int AS salidas_hoy,
-        -- RF08: lo recaudado son los pagos aprobados de hoy, no los valores calculados.
+        -- Lo recaudado son los pagos aprobados de hoy, no los valores calculados.
         (SELECT COALESCE(sum(pg.monto), 0)::float
            FROM pago pg
            JOIN registro_estacionamiento rp ON rp.id_registro = pg.id_registro

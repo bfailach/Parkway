@@ -1,6 +1,6 @@
 """
 Red neuronal de Parkway: perceptrón multicapa 6-8-1 que estima la ocupación
-de una sede dentro de una hora (sección 14 del documento maestro).
+de una sede dentro de una hora.
 
 Uso:
     python ia/entrenar_red.py            # entrena, evalúa y exporta los pesos

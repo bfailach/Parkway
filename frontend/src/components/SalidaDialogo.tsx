@@ -29,7 +29,7 @@ function useMinutos(ingreso: string | undefined) {
 }
 
 /**
- * Salida con pago (RF07 y RF08). El operador elige el medio de pago y
+ * Salida con pago. El operador elige el medio de pago y
  * confirma: en una sola transacción se cierra el registro, se libera el
  * espacio, se aprueba el pago y se emite el comprobante.
  * Se abre desde la lista de vehículos activos o desde una plaza del plano 3D.

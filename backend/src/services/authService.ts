@@ -9,7 +9,7 @@ import { JWT_SECRET, UsuarioToken } from "../middlewares/auth";
 import { validarCuenta } from "../validators/clienteValidator";
 import * as google from "./googleService";
 
-/** CU01 / RF01 - Iniciar sesión. */
+/** Iniciar sesión. */
 export async function iniciarSesion(correo: unknown, contrasena: unknown) {
   const errores: Record<string, string> = {};
   const c = String(correo ?? "").trim();

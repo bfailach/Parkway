@@ -1,5 +1,5 @@
 /**
- * Cálculo del valor a cobrar (RF07).
+ * Cálculo del valor a cobrar.
  *
  * Reglas:
  * 1. Se cobra cada minuto iniciado. La permanencia mínima es 1 minuto.

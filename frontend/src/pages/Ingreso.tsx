@@ -10,7 +10,7 @@ import { IconoBici } from "../components/Placa";
 import { QrSede } from "../components/QrSede";
 
 /**
- * Registro de ingreso (RF06).
+ * Registro de ingreso.
  *
  * Carros y motos: el operador digita la placa. Si el vehículo ya está
  * registrado (por ejemplo, el cliente lo agregó a su cuenta), el formulario

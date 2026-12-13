@@ -3,11 +3,11 @@ import { verificarToken as verificarFirma } from "../distribuido/llaves";
 import { estadoSesion } from "../repositories/usuarioRepository";
 
 /**
- * Módulo de seguridad (RF01, RNF01).
+ * Módulo de seguridad.
  * - verificarToken: valida el JWT de la cabecera Authorization, confirma
  *   en la base de datos que el usuario sigue activo y adjunta el usuario
  *   con su rol actual a la petición. Así, inactivar a un usuario o cambiar
- *   su rol (RF02) surte efecto de inmediato y no cuando vence el token.
+ *   su rol surte efecto de inmediato y no cuando vence el token.
  * - requiereRol: restringe una ruta a uno o varios roles.
  */
 export type Rol = "CLIENTE" | "OPERADOR" | "ADMINISTRADOR";

@@ -1,5 +1,5 @@
 -- =====================================================================
--- Migración: arquitectura distribuida (Sistemas Distribuidos)
+-- Migración: arquitectura distribuida
 -- Agrega la tabla de salida de eventos (patrón outbox). No modifica
 -- ninguna tabla existente. Es segura de ejecutar varias veces.
 --

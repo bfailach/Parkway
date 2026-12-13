@@ -28,7 +28,7 @@ async function validarSede(idParqueadero: number) {
 }
 
 // ---------------------------------------------------------------------
-// Consultas (RF05)
+// Consultas
 // ---------------------------------------------------------------------
 export async function consultarDisponibilidad(idParqueadero: number, idTipo: number) {
   return espacioRepository.listarDisponibles(idParqueadero, idTipo);
@@ -36,7 +36,7 @@ export async function consultarDisponibilidad(idParqueadero: number, idTipo: num
 
 export async function resumen(idParqueadero: number) {
   await validarSede(idParqueadero);
-  // Sistemas distribuidos: con Redis, la consulta pública se sirve desde la
+  // Modo distribuido: con Redis, la consulta pública se sirve desde la
   // caché compartida por todos los nodos (se invalida con cada cambio).
   return enCache(`resumen:${idParqueadero}`, 5, () => calcularResumen(idParqueadero));
 }
@@ -125,7 +125,7 @@ export async function vehiculoPorPlaca(placa: string) {
 }
 
 // ---------------------------------------------------------------------
-// RF06 - Registrar ingreso
+// Registrar ingreso
 // ---------------------------------------------------------------------
 export async function registrarIngreso(datos: DatosIngreso, usuario: UsuarioToken, opciones: { origen?: "QR" } = {}) {
   await validarSede(datos.idParqueadero);
@@ -135,7 +135,7 @@ export async function registrarIngreso(datos: DatosIngreso, usuario: UsuarioToke
   await reservaRepository.expirarVencidas();
   const idOperador = usuario.id_usuario;
 
-  // Sistemas distribuidos: bloqueo en Redis por placa. Si dos réplicas
+  // Modo distribuido: bloqueo en Redis por placa. Si dos réplicas
   // reciben a la vez una operación con la misma placa, la segunda espera.
   // Las bicicletas sin código se serializan entre sí al generar el código.
   const recurso = datos.generarCodigo ? "bicicleta-nueva" : `placa:${datos.placa}`;
@@ -226,12 +226,12 @@ export async function registrarIngreso(datos: DatosIngreso, usuario: UsuarioToke
 }
 
 // ---------------------------------------------------------------------
-// RF07 - Registrar salida
+// Registrar salida
 // ---------------------------------------------------------------------
 export async function registrarSalida(idRegistro: number, usuario: UsuarioToken, body: Record<string, unknown> = {}) {
   if (!Number.isInteger(idRegistro) || idRegistro <= 0) throw badRequest("Registro inválido");
   const idOperador = usuario.id_usuario;
-  // RF08: el pago se valida antes de abrir la transacción y se registra dentro de ella.
+  // El pago se valida antes de abrir la transacción y se registra dentro de ella.
   const pago = pagoService.leerPago(body);
 
   await transactionManager.ejecutar(

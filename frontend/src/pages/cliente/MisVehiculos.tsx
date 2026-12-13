@@ -5,7 +5,7 @@ import { FORMATO_PLACA, horaCorta, nombreTipo, normalizarPlaca } from "../../lib
 import { IconoBici, Placa } from "../../components/Placa";
 import { CampoOpciones, COLORES, MARCAS } from "../../components/CampoOpciones";
 
-/** Vehículos del cliente (RF04): registrar, consultar y quitar. */
+/** Vehículos del cliente: registrar, consultar y quitar. */
 export function MisVehiculos({ tipos }: { tipos: TipoVehiculo[] }) {
   const vehiculos = useConsulta(() => api.cliente.vehiculos(), []);
   const lista = vehiculos.datos ?? [];

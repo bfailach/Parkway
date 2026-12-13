@@ -26,7 +26,7 @@ const restante = (fin: string, ahora: number) => {
 };
 
 /**
- * Reservas de la sede para el personal (RF10).
+ * Reservas de la sede para el personal.
  * Las activas muestran cuánto le queda al cliente para llegar y permiten
  * registrar el ingreso con la placa ya escrita.
  */

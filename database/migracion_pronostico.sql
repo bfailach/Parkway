@@ -1,4 +1,4 @@
--- Agrega las tablas del pronóstico de 24 horas (RF15) a una base existente.
+-- Agrega las tablas del pronóstico de 24 horas a una base existente.
 -- No borra datos y se puede ejecutar varias veces. El script
 -- ia/pronostico_prophet.py la ejecuta solo antes de guardar el pronóstico.
 -- Uso: psql -U postgres -d parkway -f database/migracion_pronostico.sql

@@ -14,7 +14,7 @@ const hoy = () => {
 };
 
 /**
- * Pagos (RF08) y anulación (RF09), solo para el administrador.
+ * Pagos y anulación, solo para el administrador.
  * Muestra el cierre de caja por medio de pago y cada pago con su
  * comprobante. Un pago con error se anula con un motivo: no se borra, queda
  * ANULADO. Después se puede cobrar de nuevo el mismo registro.

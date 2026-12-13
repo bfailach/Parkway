@@ -4,13 +4,14 @@ import { pesos } from "../../lib/formato";
 import { Selector } from "../../components/Selector";
 import { avisar, EVENTO_PREFERENCIAS } from "../../components/Notificador";
 import { Privacidad } from "../../components/Privacidad";
+import { esAppNativa } from "../../lib/plataforma";
+import { pedirPermisoNotificaciones, permisoNotificaciones, permisoNotificacionesWeb, PermisoNotificaciones } from "../../lib/nativo";
 
 /**
  * Configuración de los avisos del cliente: cada cuánto ver el tiempo y el
  * valor acumulado, un monto límite, el aviso de la reserva y el de entrada
  * y salida. Se guarda en la cuenta, así que sirve en cualquier dispositivo.
  */
-const permisoActual = () => (typeof Notification === "undefined" ? "no-soportado" : Notification.permission);
 
 export function Notificaciones() {
   const [p, setP] = useState<PreferenciasNotificacion | null>(null);
@@ -18,7 +19,11 @@ export function Notificaciones() {
   const [errores, setErrores] = useState<Record<string, string>>({});
   const [mensaje, setMensaje] = useState<{ tipo: "ok" | "error"; texto: string } | null>(null);
   const [guardando, setGuardando] = useState(false);
-  const [permiso, setPermiso] = useState(permisoActual);
+  const [permiso, setPermiso] = useState<PermisoNotificaciones>(permisoNotificacionesWeb);
+
+  useEffect(() => {
+    permisoNotificaciones().then(setPermiso).catch(() => undefined);
+  }, []);
 
   useEffect(() => {
     api.cliente
@@ -35,8 +40,8 @@ export function Notificaciones() {
 
   async function pedirPermiso(activar: boolean) {
     if (!activar) return cambiar({ navegador: false });
-    if (typeof Notification === "undefined") return;
-    const r = await Notification.requestPermission();
+    const r = await pedirPermisoNotificaciones();
+    if (r === "no-soportado") return;
     setPermiso(r);
     cambiar({ navegador: r === "granted" });
   }
@@ -144,13 +149,17 @@ export function Notificaciones() {
 
           <label className="interruptor">
             <span className="interruptor-texto">
-              <strong>Notificaciones del navegador</strong>
+              <strong>{esAppNativa ? "Notificaciones del teléfono" : "Notificaciones del navegador"}</strong>
               <span>
                 {permiso === "denied"
-                  ? "El navegador las bloqueó. Actívalas en la configuración del sitio."
+                  ? esAppNativa
+                    ? "Están desactivadas. Actívalas en Ajustes > Aplicaciones > Parkway."
+                    : "El navegador las bloqueó. Actívalas en la configuración del sitio."
                   : permiso === "no-soportado"
                     ? "Este navegador no las permite."
-                    : "Para recibir los avisos aunque estés en otra pestaña."}
+                    : esAppNativa
+                      ? "Para recibir los avisos aunque Parkway esté en segundo plano."
+                      : "Para recibir los avisos aunque estés en otra pestaña."}
               </span>
             </span>
             <input

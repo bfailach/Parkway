@@ -46,7 +46,7 @@ export const getOperadores = asyncHandler(async (_req, res) => {
   res.json(await parqueaderoService.operadores());
 });
 
-// Usuarios (RF02)
+// Usuarios
 export const getUsuarios = asyncHandler(async (req, res) => {
   res.json(await usuarioService.listar(req.query));
 });
@@ -68,7 +68,7 @@ export const patchEstadoUsuario = asyncHandler<Req>(async (req, res) => {
 });
 
 /**
- * Reportes (RF13): /api/admin/reportes/ocupacion, /rotacion o /ingresos.
+ * Reportes: /api/admin/reportes/ocupacion, /rotacion o /ingresos.
  * Con ?formato=csv descarga el reporte como archivo para Excel.
  */
 export const getReporte = asyncHandler(async (req, res) => {
@@ -87,7 +87,7 @@ export const getReporte = asyncHandler(async (req, res) => {
   res.json({ tipo, filtros: v.filtros, ...reporte });
 });
 
-// Pagos (RF08) y anulación (RF09)
+// Pagos y anulación
 export const getPagos = asyncHandler(async (req, res) => {
   const q = req.query as Record<string, unknown>;
   const v = leerFiltrosReporte({ desde: q.desde, hasta: q.hasta, idParqueadero: q.idParqueadero });

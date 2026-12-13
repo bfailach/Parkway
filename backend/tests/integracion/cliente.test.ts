@@ -8,8 +8,8 @@ import * as auth from "../../src/services/authService";
 import { expirarVencidas } from "../../src/repositories/reservaRepository";
 
 /**
- * Integración de las funciones del cliente: cuenta (RF01), vehículos (RF04),
- * reservas (RF10), estado e historial (RF03) y notificaciones.
+ * Integración de las funciones del cliente: cuenta, vehículos,
+ * reservas, estado e historial y notificaciones.
  */
 before(reiniciarBase);
 after(cerrar);

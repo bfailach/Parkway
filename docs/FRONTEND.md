@@ -136,7 +136,7 @@ abre el detalle con el vehículo, el dueño, la hora de ingreso, el valor hasta
 ahora y el botón para registrar la salida.
 
 Debajo de los cupos está la ocupación esperada en una hora, de la red
-neuronal, y la gráfica de las **próximas 24 horas** (RF15): la línea es la
+neuronal, y la gráfica de las **próximas 24 horas**: la línea es la
 ocupación esperada, la franja es el rango de confianza del 80 %, la línea
 punteada es lo que estimó Prophet solo con el calendario y las horas
 sombreadas son las de la sede cerrada. Al pasar el cursor o tocar una hora
@@ -158,7 +158,7 @@ sube por la rampa si su plaza está en otro piso y entra de frente a su
 plaza. Cuando se registra la salida, sale de reversa, baja por la rampa y se
 va por la talanquera de salida. Lo ve en el momento cualquier pantalla que
 tenga abierto el plano, porque el backend avisa por WebSocket cada cambio
-confirmado (RF12).
+confirmado.
 
 | Solo el piso 1 | Un ingreso al piso 2, en cuatro momentos |
 | --- | --- |
@@ -167,7 +167,7 @@ confirmado (RF12).
 **En el parqueadero** lista los vehículos dentro con su tiempo y valor
 acumulado, y permite registrar la salida.
 
-**Salida y pago (RF08).** El diálogo de salida muestra el total, que se
+**Salida y pago.** El diálogo de salida muestra el total, que se
 actualiza mientras está abierto, y pide el medio de pago: en efectivo,
 botones con los billetes más probables y el cambio calculado; con tarjeta o
 transferencia, el número de aprobación o la referencia. Un solo botón,
@@ -224,7 +224,7 @@ servicio o lo habilita de nuevo.
 | --- | --- |
 | ![Nueva sede de tres pisos](capturas/39_editor_pisos.jpg) | ![Límites](capturas/41_limites_sede.jpg) |
 
-**Usuarios (RF02).** Lista de todas las cuentas con su documento, rol,
+**Usuarios.** Lista de todas las cuentas con su documento, rol,
 turno, sedes y estado, con búsqueda por nombre, correo o documento y
 filtros por rol y estado. Desde aquí el administrador:
 
@@ -245,7 +245,7 @@ en la bitácora.
 | --- | --- |
 | ![Usuarios](capturas/42_usuarios.jpg) | ![Editar usuario](capturas/43_editar_usuario.jpg) |
 
-**Pagos (RF08 y RF09).** El cierre de caja por medio de pago y el total
+**Pagos.** El cierre de caja por medio de pago y el total
 recaudado, sin contar los anulados, y la lista de pagos con su comprobante,
 filtrable por sede, medio, estado, fechas y placa o número. "Anular" pide el
 motivo; el pago queda tachado con el motivo y quién lo anuló. Un pago
@@ -255,7 +255,7 @@ anulado ofrece "Cobrar de nuevo" para registrar el pago correcto.
 | --- | --- |
 | ![Pagos](capturas/51_pagos.jpg) | ![Anular](capturas/52_anular.jpg) |
 
-**Reportes (RF13).** Filtros de sede, tipo de vehículo y periodo, con atajos
+**Reportes.** Filtros de sede, tipo de vehículo y periodo, con atajos
 de fecha, y tres pestañas: ocupación por franja horaria (gráfica de barras
 de lunes a viernes contra fines de semana y festivos, con la hora pico
 resaltada en la tabla), rotación por espacio (con un medidor del tiempo
@@ -267,7 +267,7 @@ CSV**.
 | --- | --- | --- |
 | ![Ocupación](capturas/46_reporte_ocupacion.jpg) | ![Rotación](capturas/47_reporte_rotacion.jpg) | ![Ingresos](capturas/48_reporte_ingresos.jpg) |
 
-**Bitácora (RF14):** todas las operaciones del sistema con su usuario,
+**Bitácora:** todas las operaciones del sistema con su usuario,
 entidad, resultado y detalle. Se filtran por usuario, operación, entidad
 (registro, reserva, vehículo, sede, espacio o usuario), resultado y fechas.
 Las operaciones revertidas muestran el motivo del error.
@@ -402,7 +402,7 @@ frontend/src/
 ├── lib/
 │   ├── api.ts              # Cliente HTTP y tipos de la API
 │   ├── useConsulta.ts      # Consultas que se recargan con cada aviso en tiempo real
-│   ├── tiempoReal.ts       # Conexión WebSocket única con reconexión (RF12)
+│   ├── tiempoReal.ts       # Conexión WebSocket única con reconexión
 │   ├── tarifa.ts           # Regla de cobro (igual a la del backend)
 │   ├── formato.ts          # Pesos, horas, duraciones y formatos de placa
 │   ├── apariencia.ts       # Tema y opciones de accesibilidad

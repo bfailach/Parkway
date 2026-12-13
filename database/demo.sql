@@ -344,7 +344,7 @@ SELECT u.id_usuario, e.id_espacio, 'XYZ78D', now() - interval '2 hours', now() -
 
 
 -- ---------------------------------------------------------------------
--- Pagos y comprobantes (RF08) de todas las visitas cerradas
+-- Pagos y comprobantes de todas las visitas cerradas
 -- Mezcla de medios: Chapinero, de oficinas, paga más con tarjeta; Zona T
 -- más en efectivo y transferencia. En efectivo, el cliente entrega el
 -- valor exacto o un billete mayor y recibe el cambio. Los comprobantes se
@@ -384,7 +384,7 @@ INSERT INTO comprobante (id_pago, numero, fecha_emision, total)
 SELECT id_pago, 'PKW-' || EXTRACT(YEAR FROM fecha_pago) || '-' || lpad(nextval('seq_comprobante')::text, 6, '0'), fecha_pago, monto
   FROM (SELECT * FROM pago ORDER BY fecha_pago, id_pago) p;
 
--- Tres anulaciones de los últimos días (RF09). Dos se cobraron de nuevo en
+-- Tres anulaciones de los últimos días. Dos se cobraron de nuevo en
 -- efectivo; la tercera queda pendiente para mostrar "Cobrar de nuevo".
 CREATE TEMP TABLE demo_anulado AS
 SELECT p.id_pago, p.id_registro, p.monto, p.fecha_pago, x.n, x.motivo

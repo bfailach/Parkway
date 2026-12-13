@@ -1,7 +1,8 @@
 import { useSyncExternalStore } from "react";
+import { urlWebSocket } from "./plataforma";
 
 /**
- * Conexión WebSocket con el backend (RF12).
+ * Conexión WebSocket con el backend.
  *
  * Una sola conexión para toda la aplicación. El servidor envía
  * { tipo: "espacios", sede } cada vez que se confirma un cambio en los
@@ -35,7 +36,7 @@ function emitir(aviso: Aviso) {
 
 function conectar() {
   if (socket || typeof WebSocket === "undefined") return;
-  const url = `${window.location.protocol === "https:" ? "wss" : "ws"}://${window.location.host}${RUTA}`;
+  const url = urlWebSocket(RUTA);
   let ws: WebSocket;
   try {
     ws = new WebSocket(url);

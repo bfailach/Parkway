@@ -5,7 +5,7 @@ import { ColumnaCsv } from "../utils/csv";
 import { Agrupacion, diasEntre, FiltrosReporte } from "../validators/reporteValidator";
 
 /**
- * Reportes del administrador (RF13): ocupación por franja horaria,
+ * Reportes del administrador: ocupación por franja horaria,
  * rotación por espacio e ingresos por periodo y sede. Cada reporte trae sus
  * filas, un resumen para la pantalla y las columnas para exportarlo a CSV.
  */

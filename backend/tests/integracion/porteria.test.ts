@@ -7,8 +7,8 @@ import * as pagos from "../../src/services/pagoService";
 import * as acceso from "../../src/services/accesoService";
 
 /**
- * Integración de la portería contra PostgreSQL: ingreso (RF06), salida con
- * pago (RF07, RF08), anulación y nuevo cobro (RF09), acceso por sede y las
+ * Integración de la portería contra PostgreSQL: ingreso, salida con
+ * pago, anulación y nuevo cobro, acceso por sede y las
  * consultas del personal.
  */
 before(reiniciarBase);

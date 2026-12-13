@@ -3,6 +3,7 @@ import { api, EstadoCliente, PreferenciasNotificacion } from "../lib/api";
 import { calcularCobro } from "../lib/tarifa";
 import { duracion, nombreTipo, pesos } from "../lib/formato";
 import { escucharAvisos } from "../lib/tiempoReal";
+import { notificarSistema } from "../lib/nativo";
 
 /**
  * Avisos del cliente: tiempo y valor acumulado de su vehículo, aviso al
@@ -35,13 +36,7 @@ export function avisar(titulo: string, texto: string) {
 }
 
 function notificarNavegador(titulo: string, texto: string, prefs: PreferenciasNotificacion | null) {
-  if (!prefs?.navegador || typeof Notification === "undefined" || Notification.permission !== "granted") return;
-  if (document.visibilityState === "visible") return; // con la pestaña a la vista basta el aviso en la página
-  try {
-    new Notification(titulo, { body: texto, icon: "/favicon.svg", tag: titulo });
-  } catch {
-    /* algunos navegadores solo permiten notificaciones desde un service worker */
-  }
+  if (prefs?.navegador) notificarSistema(titulo, texto);
 }
 
 export function Notificador() {
@@ -188,7 +183,7 @@ export function Notificador() {
 
     revisar();
     const id = window.setInterval(revisar, 20000);
-    // RF12: la entrada y la salida se avisan en el momento, sin esperar la revisión periódica.
+    // La entrada y la salida se avisan en el momento, sin esperar la revisión periódica.
     // Solo se revisa con las operaciones que pueden tocar al cliente (no con cada cambio de
     // espacio de cualquier sede), y los avisos seguidos se juntan en una sola consulta.
     let pendiente: number | null = null;

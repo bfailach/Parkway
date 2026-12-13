@@ -2,7 +2,7 @@ import { pool } from "../db/pool";
 import type { FiltrosReporte } from "../validators/reporteValidator";
 
 /**
- * Consultas de los reportes del administrador (RF13). Las fechas se
+ * Consultas de los reportes del administrador. Las fechas se
  * guardan en hora de Bogotá; el periodo va desde las 00:00 de `desde` hasta
  * las 24:00 de `hasta`, sin pasar de la hora actual.
  *
@@ -131,7 +131,7 @@ export interface FilaIngresos {
   id_parqueadero: number;
   sede: string;
   salidas: number;
-  /** Pagos aprobados en el periodo (RF08); los anulados no cuentan. */
+  /** Pagos aprobados en el periodo; los anulados no cuentan. */
   valor: number;
   efectivo: number;
   tarjeta: number;

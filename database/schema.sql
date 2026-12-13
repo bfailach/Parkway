@@ -18,8 +18,8 @@ CREATE EXTENSION IF NOT EXISTS pgcrypto; -- soporte para hash de contraseñas si
 -- ---------------------------------------------------------------------
 -- Limpieza (solo para entornos de desarrollo / recreación del esquema)
 -- ---------------------------------------------------------------------
--- Tablas de las migraciones de Sistemas Distribuidos (se vuelven a crear con
--- migracion_distribuida.sql y migracion_propuesta.sql).
+-- Tablas de las migraciones de la arquitectura distribuida y normativa (se vuelven a crear con
+-- migracion_distribuida.sql y migracion_normativa.sql).
 DROP TABLE IF EXISTS reclamo CASCADE;
 DROP TABLE IF EXISTS evento_outbox CASCADE;
 DROP TABLE IF EXISTS consentimiento_datos CASCADE;
@@ -251,7 +251,7 @@ CREATE TABLE pago (
     estado              VARCHAR(12) NOT NULL DEFAULT 'PENDIENTE'
         CHECK (estado IN ('PENDIENTE', 'APROBADO', 'RECHAZADO', 'ANULADO')),
     fecha_pago          TIMESTAMP NOT NULL DEFAULT now(),
-    -- Anulación (RF09): el pago no se borra; queda ANULADO con su motivo.
+    -- Anulación: el pago no se borra; queda ANULADO con su motivo.
     motivo_anulacion    VARCHAR(300) NULL,
     id_anulado_por      INT NULL REFERENCES usuario (id_usuario),
     fecha_anulacion     TIMESTAMP NULL,
@@ -332,7 +332,7 @@ CREATE TABLE IF NOT EXISTS modelo_pronostico (
 );
 
 -- =====================================================================
--- Actualización en tiempo real (RF12)
+-- Actualización en tiempo real
 -- Cada cambio de estado de un espacio, y cada espacio que se crea o se
 -- quita, avisa por el canal parkway_espacios con el número de la sede.
 -- PostgreSQL entrega el aviso solo cuando la transacción hace COMMIT; si

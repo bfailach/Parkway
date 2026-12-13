@@ -273,7 +273,7 @@ export function Portada({ onIngresar, enSesion }: { onIngresar: () => void; enSe
 
       <footer className="pie">
         <p>Parkway, sistema transaccional para la gestión de parqueaderos.</p>
-        <p>Proyecto de Sistemas Transaccionales, Universidad Manuela Beltrán. Grupo 2: Bryan Failach, Alejandro Castellanos y Brayan Bello.</p>
+        <p>© {new Date().getFullYear()} Parkway. Bogotá, Colombia.</p>
       </footer>
     </div>
   );

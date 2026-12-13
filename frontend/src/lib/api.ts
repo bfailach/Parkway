@@ -3,6 +3,9 @@
  * Adjunta el token de sesión y convierte las respuestas de error en
  * ApiError con el mensaje y los errores por campo que envía el backend.
  */
+import { esAppNativa, urlApi } from "./plataforma";
+import { compartirArchivo } from "./nativo";
+
 export type Rol = "CLIENTE" | "OPERADOR" | "ADMINISTRADOR";
 
 export interface Usuario {
@@ -108,7 +111,7 @@ export interface Operador {
 
 export type EstadoUsuario = "ACTIVO" | "INACTIVO" | "BLOQUEADO";
 
-/** Usuario tal como lo ve el administrador (RF02). */
+/** Usuario tal como lo ve el administrador. */
 export interface UsuarioAdmin {
   id_usuario: number;
   nombre: string;
@@ -256,7 +259,7 @@ export interface Registro {
   valor_estimado?: number | null;
   id_reserva?: number | null;
   sede?: string;
-  // RF08: pago vigente del registro (el aprobado o, si no hay, el último)
+  // Pago vigente del registro (el aprobado o, si no hay, el último)
   id_pago?: number | null;
   comprobante?: string | null;
   metodo_pago?: MetodoPago | null;
@@ -275,7 +278,7 @@ export interface DatosPago {
   referencia?: string;
 }
 
-/** Pago con su comprobante, como lo ve el administrador (RF08 y RF09). */
+/** Pago con su comprobante, como lo ve el administrador. */
 export interface Pago {
   id_pago: number;
   id_registro: number;
@@ -594,7 +597,7 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
 
   let res: Response;
   try {
-    res = await fetch(`/api${path}`, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
+    res = await fetch(urlApi(path), { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
   } catch {
     throw new ApiError(0, "No hay conexión con el servidor. Verifique que el backend esté en ejecución.");
   }
@@ -615,7 +618,7 @@ async function descargar(path: string, nombrePorDefecto: string): Promise<void> 
   const token = sesion.token();
   let res: Response;
   try {
-    res = await fetch(`/api${path}`, { headers: token ? { authorization: `Bearer ${token}` } : {} });
+    res = await fetch(urlApi(path), { headers: token ? { authorization: `Bearer ${token}` } : {} });
   } catch {
     throw new ApiError(0, "No hay conexión con el servidor.");
   }
@@ -625,6 +628,7 @@ async function descargar(path: string, nombrePorDefecto: string): Promise<void> 
     throw new ApiError(res.status, data.error || `Error ${res.status}`, data.detalles || {});
   }
   const nombre = /filename="([^"]+)"/.exec(res.headers.get("content-disposition") ?? "")?.[1] ?? nombrePorDefecto;
+  if (esAppNativa) return compartirArchivo(nombre, await res.text());
   const url = URL.createObjectURL(await res.blob());
   const a = document.createElement("a");
   a.href = url;
@@ -666,7 +670,7 @@ export interface Prediccion {
   alternativa?: { idParqueadero: number; nombre: string; ocupacionEstimada: number } | null;
 }
 
-/** Ocupación esperada en cada una de las próximas 24 horas (RF15, Prophet). */
+/** Ocupación esperada en cada una de las próximas 24 horas (Prophet). */
 export interface HoraPronostico {
   fecha: string;
   hora: string;
@@ -702,7 +706,7 @@ export interface Pronostico {
   } | null;
 }
 
-// Reportes (RF13)
+// Reportes
 export type TipoReporte = "ocupacion" | "rotacion" | "ingresos";
 export interface FiltrosReporte {
   idParqueadero?: number;

@@ -17,7 +17,7 @@ const RESPALDO_MS = 60_000;
 const ESPERA_AVISO_MS = 200;
 
 /**
- * Ejecuta una consulta a la API y la mantiene al día (RF12).
+ * Ejecuta una consulta a la API y la mantiene al día.
  *
  * Si se indica `intervaloMs`, la consulta es "en vivo": se recarga cuando
  * el backend avisa por WebSocket que cambiaron los espacios de la sede.

@@ -1,5 +1,5 @@
 /**
- * Exportación a CSV de los reportes (RF13). Pensada para abrirse con doble
+ * Exportación a CSV de los reportes. Pensada para abrirse con doble
  * clic en Excel configurado en español de Colombia:
  * - UTF-8 con BOM, para que las tildes se vean bien;
  * - punto y coma como separador y coma decimal;

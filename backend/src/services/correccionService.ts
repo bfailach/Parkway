@@ -246,10 +246,10 @@ export async function simularCobro(usuario: UsuarioToken, idRegistro: number, id
 // ---------------------------------------------------------------------
 // D. Reclamos del cliente
 // ---------------------------------------------------------------------
-/** La tabla reclamo llega con migracion_propuesta.sql; sin ella se responde con claridad. */
+/** La tabla reclamo llega con migracion_normativa.sql; sin ella se responde con claridad. */
 function sinMigracion(e: unknown): never {
   if ((e as { code?: string }).code === "42P01") {
-    throw new AppError(503, "Los reclamos requieren la migración migracion_propuesta.sql");
+    throw new AppError(503, "Los reclamos requieren la migración migracion_normativa.sql");
   }
   throw e;
 }

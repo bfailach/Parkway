@@ -6,7 +6,7 @@ import { invalidarSede } from "../distribuido/redis";
 import { CANAL_AVISOS, leerAvisoPersonal } from "./canales";
 
 /**
- * Actualización en tiempo real (RF12).
+ * Actualización en tiempo real.
  *
  * 1. El trigger tr_espacio_tiempo_real (schema.sql) avisa por el canal
  *    parkway_espacios cada vez que una transacción confirmada cambia el
@@ -110,7 +110,7 @@ export function iniciarTiempoReal(server: Server) {
         }
         const sede = n.channel === CANAL ? leerAviso(n.payload) : null;
         if (sede) {
-          // Sistemas distribuidos: borra la caché de la sede en Redis antes
+          // Modo distribuido: borra la caché de la sede en Redis antes
           // de avisar, para que la recarga de las pantallas traiga datos nuevos.
           invalidarSede(sede).finally(() => avisar(sede));
         }

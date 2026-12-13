@@ -15,9 +15,9 @@ import { badRequest, conflict, forbidden, notFound } from "../errors/AppError";
 
 /**
  * Servicio del cliente.
- * - RF04: registrar, consultar y quitar sus vehículos.
- * - RF10: reservar un espacio, consultar y cancelar sus reservas.
- * - RF03: consultar su estado actual y su historial.
+ * - Registrar, consultar y quitar sus vehículos.
+ * - Reservar un espacio, consultar y cancelar sus reservas.
+ * - Consultar su estado actual y su historial.
  *
  * Una reserva aparta el primer espacio libre del tipo de vehículo en la
  * sede elegida. El cliente tiene RESERVA_MINUTOS para llegar; si no llega,
@@ -26,7 +26,7 @@ import { badRequest, conflict, forbidden, notFound } from "../errors/AppError";
 export const RESERVA_MINUTOS = Number(process.env.RESERVA_MINUTOS) || 30;
 
 // ---------------------------------------------------------------------
-// Vehículos (RF04)
+// Vehículos
 // ---------------------------------------------------------------------
 export function misVehiculos(idCliente: number) {
   return vehiculoRepository.listarDelCliente(idCliente);
@@ -84,7 +84,7 @@ export async function quitarVehiculo(idCliente: number, placaTexto: string) {
 }
 
 // ---------------------------------------------------------------------
-// Reservas (RF10)
+// Reservas
 // ---------------------------------------------------------------------
 export async function reservar(idCliente: number, body: Record<string, unknown>) {
   const placa = normalizarPlaca(body.placa);
@@ -103,7 +103,7 @@ export async function reservar(idCliente: number, body: Record<string, unknown>)
 
   await reservaRepository.expirarVencidas();
 
-  // Sistemas distribuidos: el mismo bloqueo por placa que usa el ingreso.
+  // Modo distribuido: el mismo bloqueo por placa que usa el ingreso.
   const reserva = await conCandado(`placa:${placa}`, () => transactionManager.ejecutar(
     idCliente,
     "RESERVA",
@@ -164,7 +164,7 @@ export async function misReservas(idCliente: number) {
 }
 
 // ---------------------------------------------------------------------
-// Estado actual e historial (RF03)
+// Estado actual e historial
 // ---------------------------------------------------------------------
 export async function miEstado(idCliente: number) {
   await reservaRepository.expirarVencidas();

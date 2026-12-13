@@ -2,7 +2,7 @@ import { FORMATO_PLACA, normalizarPlaca, TIPOS_VEHICULO } from "./ingresoValidat
 
 /**
  * Validaciones de los datos que envía el cliente: creación de cuenta
- * (RF01) y registro de vehículos (RF04). Funciones puras, probadas en
+ * y registro de vehículos. Funciones puras, probadas en
  * tests/cliente.test.ts.
  */
 type Resultado<T> = { valido: true; datos: T; errores: Record<string, never> } | { valido: false; errores: Record<string, string> };

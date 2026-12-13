@@ -8,7 +8,7 @@ import * as correccion from "../services/correccionService";
 
 const router = Router();
 
-// Consultas públicas de disponibilidad (RF05): no requieren sesión
+// Consultas públicas de disponibilidad: no requieren sesión
 // GET /api/estacionamiento/disponibilidad?idParqueadero=1&idTipo=1
 router.get("/disponibilidad", c.getDisponibilidad);
 // GET /api/estacionamiento/resumen?idParqueadero=1
@@ -26,9 +26,9 @@ router.get("/espacios", ...personal, c.getEspacios);
 router.get("/totales-dia", ...personal, c.getTotalesDia);
 router.get("/activos", ...personal, c.getActivos);
 router.get("/historial", ...personal, c.getHistorial);
-router.get("/reservas", ...personal, c.getReservas); // RF10: reservas de la sede
-router.post("/ingreso", ...personal, c.postIngreso); // RF06
-router.post("/salida/:idRegistro", ...personal, c.postSalida); // RF07
+router.get("/reservas", ...personal, c.getReservas); // Reservas de la sede
+router.post("/ingreso", ...personal, c.postIngreso);
+router.post("/salida/:idRegistro", ...personal, c.postSalida);
 // Entrada con QR: código firmado de la sede para mostrar en la portería
 router.get("/qr-ingreso", ...personal, asyncHandler<AuthenticatedRequest>(async (req, res) => {
   const origen = `${req.headers["x-forwarded-proto"] ?? req.protocol}://${req.headers["x-forwarded-host"] ?? req.get("host")}`;

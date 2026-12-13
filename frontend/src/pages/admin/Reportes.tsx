@@ -7,7 +7,7 @@ import { duracion, nombreTipo, pesos } from "../../lib/formato";
 import { Selector } from "../../components/Selector";
 
 /**
- * Reportes del administrador (RF13): ocupación por franja horaria,
+ * Reportes del administrador: ocupación por franja horaria,
  * rotación por espacio e ingresos por periodo y sede. Cada uno se ve en
  * pantalla y se descarga en CSV para abrirlo en Excel.
  */

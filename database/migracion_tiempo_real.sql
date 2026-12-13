@@ -1,9 +1,9 @@
--- Agrega el aviso de cambios en tiempo real (RF12) a una base creada antes
+-- Agrega el aviso de cambios en tiempo real a una base creada antes
 -- de esta versión. No borra datos y se puede ejecutar varias veces.
 -- Uso: psql -U postgres -d parkway -f database/migracion_tiempo_real.sql
 
 -- =====================================================================
--- Actualización en tiempo real (RF12)
+-- Actualización en tiempo real
 -- Cada cambio de estado de un espacio, y cada espacio que se crea o se
 -- quita, avisa por el canal parkway_espacios con el número de la sede.
 -- PostgreSQL entrega el aviso solo cuando la transacción hace COMMIT; si

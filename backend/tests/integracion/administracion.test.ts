@@ -12,8 +12,8 @@ import * as cliente from "../../src/services/clienteService";
 import { leerFiltrosReporte } from "../../src/validators/reporteValidator";
 
 /**
- * Integración de la administración: sedes (RF05), usuarios (RF02),
- * reportes (RF13), horario, predicción y pronóstico (RF15).
+ * Integración de la administración: sedes, usuarios,
+ * reportes, horario, predicción y pronóstico.
  */
 before(reiniciarBase);
 after(cerrar);
