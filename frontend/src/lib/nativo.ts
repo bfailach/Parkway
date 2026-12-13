@@ -16,11 +16,16 @@ import { esAppNativa } from "./plataforma";
 // Arranque
 // ---------------------------------------------------------------------
 
-/** Barra de estado del color del tema (oscuro o claro). */
+/**
+ * Barra de estado del color del tema. En Android 15 o superior la app se
+ * dibuja de borde a borde y la barra toma el fondo negro de la ventana, así
+ * que los íconos claros funcionan en los dos temas.
+ */
 function pintarBarraDeEstado() {
   const claro = document.documentElement.dataset.theme === "light";
-  StatusBar.setStyle({ style: claro ? Style.Light : Style.Dark }).catch(() => undefined);
-  StatusBar.setBackgroundColor({ color: claro ? "#f4f5f7" : "#000000" }).catch(() => undefined);
+  StatusBar.setBackgroundColor({ color: claro ? "#f4f5f7" : "#000000" })
+    .then(() => StatusBar.setStyle({ style: claro ? Style.Light : Style.Dark }))
+    .catch(() => StatusBar.setStyle({ style: Style.Dark }).catch(() => undefined));
 }
 
 /** Lleva un enlace de Parkway (por ejemplo, el del QR de la portería) a su pantalla. */

@@ -75,7 +75,7 @@ def disponibilidad():
 
 def consentimiento():
     evaluar("[...document.querySelectorAll('button')].find(b => b.innerText.includes('Autorizo el tratamiento'))?.click()")
-    time.sleep(4)
+    time.sleep(10)
     evaluar("window.scrollTo(0, 0)")
     time.sleep(1)
 
