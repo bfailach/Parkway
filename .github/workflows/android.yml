@@ -1,7 +1,12 @@
 # App de Android.
 # Compila el frontend en modo android, lo empaqueta con Capacitor y genera el
-# APK. Con cada etiqueta v* (por ejemplo v1.2.0) publica una versión en
-# GitHub Releases con el APK firmado y el paquete AAB para Google Play.
+# APK.
+#
+# Publicación automática: la versión sale de "version" en
+# frontend/package.json. Cuando un cambio llega a main con una versión que
+# todavía no tiene etiqueta (por ejemplo 1.1.0 sin v1.1.0), el flujo crea la
+# etiqueta y la versión en GitHub Releases con el APK (y el AAB para Google
+# Play si hay firma). Para publicar una versión nueva basta con subir el número.
 #
 # Firma (opcional, en Settings > Secrets and variables > Actions):
 #   ANDROID_KEYSTORE_BASE64    keystore .jks en base64
@@ -64,9 +69,21 @@ jobs:
 
       - name: Versión
         id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then nombre="${GITHUB_REF_NAME#v}"; else nombre="1.0.${GITHUB_RUN_NUMBER}"; fi
+          base=$(node -p "require('./package.json').version")
+          publicar=false
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            nombre="${GITHUB_REF_NAME#v}"; publicar=true
+          elif [[ "$GITHUB_REF" == refs/heads/main && "$GITHUB_EVENT_NAME" != pull_request ]] \
+               && ! gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v$base" >/dev/null 2>&1; then
+            nombre="$base"; publicar=true
+          else
+            nombre="$base-dev.${GITHUB_RUN_NUMBER}"
+          fi
           echo "nombre=$nombre" >> "$GITHUB_OUTPUT"
+          echo "publicar=$publicar" >> "$GITHUB_OUTPUT"
           echo "Versión $nombre (código $GITHUB_RUN_NUMBER)"
 
       - name: Llave de firma
@@ -101,9 +118,11 @@ jobs:
           if-no-files-found: error
 
       - name: Publicar la versión
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: steps.version.outputs.publicar == 'true'
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: v${{ steps.version.outputs.nombre }}
+          target_commitish: ${{ github.sha }}
           name: Parkway ${{ steps.version.outputs.nombre }}
           files: ${{ runner.temp }}/salida/*
           generate_release_notes: true
