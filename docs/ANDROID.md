@@ -30,11 +30,18 @@ las funciones nativas están en `frontend/src/lib/nativo.ts`.
 
 ## Descargar el APK
 
+La última versión está en
+[GitHub Releases](https://github.com/bfailach/Parkway/releases/latest): abra el
+enlace en el teléfono, descargue el APK y permita instalar apps de esa fuente.
+
 Cada cambio en `frontend/` que llega a `main` compila la app en GitHub
-Actions (flujo **Android**) y deja el APK en los artefactos de esa ejecución.
-Cada etiqueta `v*` publica además una versión en
-[GitHub Releases](https://github.com/bfailach/Parkway/releases) con el APK y
-el paquete AAB para Google Play.
+Actions (flujo **Android**). Si la versión de `frontend/package.json` todavía
+no está publicada, el mismo flujo crea la etiqueta `v<versión>` y la versión
+en GitHub Releases con el APK (y el AAB para Google Play si hay firma). Si ya
+está publicada, el APK de prueba queda en los artefactos de la ejecución.
+
+Para publicar una versión nueva, suba el número en `frontend/package.json`
+(por ejemplo de `1.0.0` a `1.1.0`) y lleve el cambio a `main`.
 
 ## Compilar en el computador
 
@@ -91,16 +98,10 @@ pruebas. Para publicar:
    | `ANDROID_KEY_ALIAS` | `parkway` |
    | `ANDROID_KEY_PASSWORD` | Contraseña de la llave |
 
-3. Publique una versión con una etiqueta:
-
-   ```bash
-   git tag v1.0.0
-   git push origin v1.0.0
-   ```
-
-   El flujo compila el APK y el AAB firmados, con la versión de la etiqueta,
-   y los adjunta a la versión de GitHub Releases. El AAB es el que se sube a
-   Google Play Console.
+3. Suba la versión en `frontend/package.json` y lleve el cambio a `main`.
+   El flujo compila el APK y el AAB firmados con ese número y los adjunta a
+   la versión nueva de GitHub Releases. El AAB es el que se sube a Google
+   Play Console. (Una etiqueta `v*` creada a mano hace lo mismo.)
 
 ## Inicio de sesión con Google en la app
 

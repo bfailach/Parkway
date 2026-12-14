@@ -136,9 +136,10 @@ teléfono y el menú de compartir para los reportes en CSV.
 | --- | --- | --- |
 | ![Portada en Android](docs/capturas/android_01_portada.png) | ![Mi parqueo en Android](docs/capturas/android_02_mi_parqueo.png) | ![Disponibilidad en Android](docs/capturas/android_03_disponibilidad.png) |
 
-GitHub Actions compila el APK con cada cambio del frontend y publica el APK
-firmado y el AAB para Google Play con cada etiqueta `v*`. Para compilarla en
-el computador:
+**Descargar:** [última versión en GitHub Releases](https://github.com/bfailach/Parkway/releases/latest).
+GitHub Actions compila el APK con cada cambio del frontend y, cuando sube la
+versión de `frontend/package.json`, publica una versión nueva con el APK (y el
+AAB para Google Play si hay firma). Para compilarla en el computador:
 
 ```bash
 cd frontend
