@@ -18,8 +18,9 @@ import { esAppNativa } from "./plataforma";
 
 /**
  * Barra de estado del color del tema. En Android 15 o superior la app se
- * dibuja de borde a borde y la barra toma el fondo negro de la ventana, así
- * que los íconos claros funcionan en los dos temas.
+ * dibuja de borde a borde: la barra es transparente, se ve el fondo de la
+ * página y styles.css reserva su espacio (--zona-arriba). Aquí solo cambia el
+ * color de los íconos.
  */
 function pintarBarraDeEstado() {
   const claro = document.documentElement.dataset.theme === "light";
