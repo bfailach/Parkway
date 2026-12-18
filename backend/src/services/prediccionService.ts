@@ -110,14 +110,14 @@ export async function predecirSede(idParqueadero: number, idTipo: number | null 
  * Predicción para el flujo de reserva: si la sede va a estar casi llena,
  * sugiere la sede con menor ocupación esperada para el mismo tipo de vehículo.
  */
-export async function predecirConAlternativa(idParqueadero: number, idTipo: number | null): Promise<Prediccion | null> {
-  const p = await predecirSede(idParqueadero, idTipo);
+export async function predecirConAlternativa(idParqueadero: number, idTipo: number | null, fecha = new Date()): Promise<Prediccion | null> {
+  const p = await predecirSede(idParqueadero, idTipo, fecha);
   if (!p) return null;
   await guardar(p);
   if (p.alerta) {
     const { rows } = await pool.query(`SELECT id_parqueadero, nombre FROM parqueadero WHERE id_parqueadero <> $1`, [idParqueadero]);
     const otras = await Promise.all(
-      rows.map(async (s) => ({ s, p: await predecirSede(s.id_parqueadero, idTipo).catch(() => null) }))
+      rows.map(async (s) => ({ s, p: await predecirSede(s.id_parqueadero, idTipo, fecha).catch(() => null) }))
     );
     const mejor = otras
       .filter((o) => o.p && o.p.ocupacionEstimada < UMBRAL_ALERTA)

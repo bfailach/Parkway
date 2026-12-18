@@ -181,7 +181,8 @@ describe("horario, predicción y pronóstico", () => {
     // Con la sede casi llena, la predicción alerta y sugiere otra sede.
     await uno("UPDATE espacio SET estado = 'FUERA_DE_SERVICIO' WHERE id_parqueadero = $1 AND id_tipo = 1 AND codigo <> 'A-01'", [CHAPINERO]);
     const r = await estacionamiento.registrarIngreso({ placa: "LLN100", idTipo: 1, idParqueadero: CHAPINERO }, OPERADOR1);
-    const llena = await prediccion.predecirConAlternativa(CHAPINERO, 1);
+    // Hora fija (miércoles, 10:00 en Bogotá): la red depende de la hora y de noche no alerta.
+    const llena = await prediccion.predecirConAlternativa(CHAPINERO, 1, new Date("2026-11-18T10:00:00-05:00"));
     assert.equal(llena?.alerta, true);
     assert.equal(llena?.alternativa?.idParqueadero !== CHAPINERO, true);
     await estacionamiento.registrarSalida(r.id_registro, OPERADOR1, { metodo: "EFECTIVO" });
