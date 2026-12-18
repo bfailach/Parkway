@@ -13,6 +13,7 @@ se ven igual en cualquier equipo y GitHub no necesita fuentes web.
 Requiere fontTools, brotli y uharfbuzz (pip install fonttools brotli uharfbuzz).
 """
 
+from base64 import b64encode
 from io import BytesIO
 from pathlib import Path
 
@@ -196,23 +197,18 @@ def svg(ancho, alto, descripcion, piezas):
 # --- Portada -----------------------------------------------------------------
 
 def portada():
+    """La maqueta 3D de la app (docs/imagenes/maqueta.jpg, una captura de la escena sin la interfaz) con el lema."""
     w, h = 1280, 480
-    ancho, alto = 124, 176
-    x = 724
-    arriba = [("A-01", "ocupado", "KLM 482"), ("A-02", "ocupado", "BOG 777"), ("A-03", "libre", None),
-              ("A-04", "ocupado", "FTR 190"), ("A-05", "reservado", "ABC 123")]
-    abajo = [("A-06", "libre", None), ("A-07", "ocupado", "HJD 356"), ("A-08", "ocupado", "RVN 041"),
-             ("A-09", "libre", None), ("A-10", "ocupado", "DSX 618")]
+    maqueta = b64encode((SALIDA / "maqueta.jpg").read_bytes()).decode()
     piezas = [
-        marca(56, 48, 40),
-        texto("PARQUEA SIN", 53, 222, 128, TINTA, CIFRA),
-        texto("DAR VUELTAS", 53, 346, 128, TINTA, CIFRA),
-        texto("Cupos en tiempo real, reservas y cobro exacto", 56, 402, 23, TINTA_2),
-        texto("para los parqueaderos de la ciudad.", 56, 432, 23, TINTA_2),
-        fila_plazas(arriba, x, 0, ancho, alto),
-        # Carril entre las dos filas, con su línea central.
-        f'<path d="M{x} {h / 2}H{w}" stroke="{AMARILLO}" stroke-width="4" stroke-dasharray="34 26"/>',
-        fila_plazas(abajo, x, h - alto, ancho, alto),
+        f'<image href="data:image/jpeg;base64,{maqueta}" width="{w}" height="{h}"/>',
+        # Velo detrás del texto, como en la portada de la app.
+        '<linearGradient id="velo"><stop offset="0" stop-color="#000" stop-opacity="0.85"/>'
+        '<stop offset="0.55" stop-color="#000" stop-opacity="0"/></linearGradient>',
+        f'<rect width="{w}" height="{h}" fill="url(#velo)"/>',
+        marca(56, 48, 44),
+        texto("PARQUEA SIN", 54, 320, 112, TINTA, CIFRA),
+        texto("DAR VUELTAS", 54, 428, 112, TINTA, CIFRA),
     ]
     return svg(w, h, "Parkway: parquea sin dar vueltas", piezas)
 
