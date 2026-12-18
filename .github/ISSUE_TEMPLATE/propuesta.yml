@@ -1,0 +1,21 @@
+name: Propuesta
+description: Una idea para Parkway
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: La idea
+      description: ¿Qué te gustaría que hiciera Parkway?
+    validations:
+      required: true
+  - type: textarea
+    id: motivo
+    attributes:
+      label: Para qué sirve
+      description: ¿A quién ayuda (cliente, operador o administrador) y qué problema resuelve?
+  - type: textarea
+    id: alternativas
+    attributes:
+      label: Alternativas
+      description: Otras formas que hayas pensado, o cómo lo resuelves hoy.

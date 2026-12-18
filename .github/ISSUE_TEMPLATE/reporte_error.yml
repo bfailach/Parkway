@@ -1,0 +1,49 @@
+name: Reporte de error
+description: Algo no funciona como debería
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Este issue es público. No incluyas contraseñas, documentos, correos ni placas reales.
+  - type: textarea
+    id: que
+    attributes:
+      label: ¿Qué pasó?
+      description: Describe el problema y qué esperabas que pasara.
+    validations:
+      required: true
+  - type: textarea
+    id: pasos
+    attributes:
+      label: Pasos para repetirlo
+      placeholder: |
+        1. Entrar como operador
+        2. Abrir Registrar ingreso
+        3. ...
+    validations:
+      required: true
+  - type: dropdown
+    id: rol
+    attributes:
+      label: Rol
+      options: [Visitante, Cliente, Operador, Administrador]
+    validations:
+      required: true
+  - type: dropdown
+    id: donde
+    attributes:
+      label: ¿Dónde ocurre?
+      options: [Navegador en computador, Navegador en celular, App de Android, App instalable (PWA), Backend o instalación]
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Versión
+      description: La de la app de Android, o el commit si lo instalaste tú.
+      placeholder: v1.0.2
+  - type: textarea
+    id: extra
+    attributes:
+      label: ¿Algo más?
+      description: Capturas, mensajes de error, navegador o modelo del teléfono.

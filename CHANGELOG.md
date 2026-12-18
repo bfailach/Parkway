@@ -1,0 +1,56 @@
+# Registro de cambios
+
+Aquí están los cambios importantes de Parkway. El formato sigue
+[Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y las versiones,
+[Semantic Versioning](https://semver.org/lang/es/).
+
+## [Sin publicar]
+
+### Agregado
+
+- Registro de cambios, guía para contribuir y plantillas de issues y pull requests.
+
+### Cambiado
+
+- El README tiene el estilo de la app: portada, demostración animada, funciones por rol y recorrido de una visita. `scripts/readme_arte.py` dibuja las imágenes.
+- La API, las reglas de negocio, el tiempo real y la predicción tienen su propio documento en `docs/`.
+
+## [1.0.2] - 2026-12-17
+
+### Corregido
+
+- Ingreso con Google en la app de Android.
+
+## [1.0.1] - 2026-12-17
+
+### Agregado
+
+- Licencia del proyecto, con todos los derechos reservados.
+
+### Corregido
+
+- La app de Android ya no se superpone con la barra de estado del teléfono.
+
+## [1.0.0] - 2026-12-13
+
+Primera versión publicada, con la app de Android.
+
+### Agregado
+
+- **Cupos en tiempo real** por sede y tipo de vehículo, con plano 3D y 2D, filtro por piso y animación de ingresos y salidas.
+- **Ingreso y salida** por placa o con QR, con asignación automática del espacio y cálculo del cobro.
+- **Pagos** en efectivo, tarjeta o transferencia, con comprobante, anulación y cierre de caja.
+- **Reservas** de 30 minutos dentro del horario de la sede.
+- **Panel del cliente** con sus vehículos, visita en curso, historial, avisos y reclamos de cobro.
+- **Administración** de sedes, tarifas, horarios, operadores y usuarios, con bitácora de transacciones.
+- **Reportes** de ocupación, rotación e ingresos, con exportación a CSV.
+- **Predicción de ocupación** con Prophet y una red neuronal.
+- **Cumplimiento normativo**: topes tarifarios del Decreto 026 de 2026 y autorización de datos de la Ley 1581 de 2012.
+- **App de Android** con Capacitor y aplicación web instalable (PWA).
+- **Modo distribuido** con gateway, réplicas, Redis, RabbitMQ y PostgreSQL con réplica.
+- Inicio de sesión con Google, modo claro y opciones de accesibilidad.
+
+[Sin publicar]: https://github.com/bfailach/Parkway/compare/v1.0.2...HEAD
+[1.0.2]: https://github.com/bfailach/Parkway/compare/v1.0.1...v1.0.2
+[1.0.1]: https://github.com/bfailach/Parkway/compare/v1.0.0...v1.0.1
+[1.0.0]: https://github.com/bfailach/Parkway/releases/tag/v1.0.0
