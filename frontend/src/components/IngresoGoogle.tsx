@@ -100,13 +100,18 @@ export function IngresoGoogle({ onIngresar, texto = "continue_with" }: { onIngre
     setError(null);
     try {
       const { SocialLogin } = await import("@capgo/capacitor-social-login");
-      const r = await SocialLogin.login({ provider: "google", options: { scopes: ["email", "profile"] } });
+      // Sin "scopes": el correo y el perfil ya vienen en el ID token, y pedirlos
+      // aparte hace que el complemento rechace el ingreso en esta app.
+      const r = await SocialLogin.login({ provider: "google", options: {} });
       const idToken = "idToken" in r.result ? r.result.idToken : null;
       if (!idToken) throw new Error("Google no devolvió la credencial. Intenta de nuevo.");
       await enviar(idToken);
     } catch (e) {
       const m = (e as Error).message ?? "";
-      if (!/cancel/i.test(m)) setError(m || "No se pudo iniciar sesión con Google.");
+      if (/OAuth is not configured/i.test(m)) {
+        console.error(m);
+        setError("Esta versión de la app no está autorizada para ingresar con Google. Usa tu correo y contraseña.");
+      } else if (!/cancel/i.test(m)) setError(m || "No se pudo iniciar sesión con Google.");
     }
   }
 
@@ -118,7 +123,10 @@ export function IngresoGoogle({ onIngresar, texto = "continue_with" }: { onIngre
         if (!clientId || !vivo) return;
         if (esAppNativa) {
           const { SocialLogin } = await import("@capgo/capacitor-social-login");
-          await SocialLogin.initialize({ google: { webClientId: clientId, mode: "online" } });
+          await SocialLogin.initialize({
+            // Basta el ID token: no se pide un token de acceso después de elegir la cuenta.
+            google: { webClientId: clientId, mode: "online", skipAuthOnlyAuthorizationAfterSignIn: true },
+          });
           if (vivo) setDisponible(true);
           return;
         }
