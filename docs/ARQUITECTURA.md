@@ -4,6 +4,26 @@ Este manual explica cómo levantar Parkway como sistema distribuido con
 Docker Compose, cómo comprobar que funciona y cómo reproducir las pruebas de
 tolerancia a fallos.
 
+## Mecanismos
+
+![Arquitectura distribuida](diagramas/arquitectura.png)
+
+| Mecanismo | Dónde está | Qué resuelve |
+|---|---|---|
+| API Gateway con balanceo y relevo | `despliegue/gateway/nginx.conf` | Un punto de entrada; si una réplica cae, la otra atiende |
+| Réplicas sin estado | `docker-compose.yml` (`api1`, `api2`) | La sesión viaja en el token; cualquier réplica atiende cualquier petición |
+| Patrón outbox | `backend/src/distribuido/outbox.ts`, `database/migracion_distribuida.sql` | El evento se guarda en la misma transacción del negocio y no se pierde si RabbitMQ cae |
+| Bus de eventos | RabbitMQ, exchange `parkway.eventos` | Comunicación asíncrona y desacoplada entre servicios |
+| Microservicio de eventos | `servicios/eventos` | Consumidor idempotente con cola de mensajes muertos y base propia |
+| Bloqueo distribuido, caché y liderazgo | `backend/src/distribuido/redis.ts` | Serializa operaciones sobre la misma placa entre nodos y reparte las consultas públicas |
+| Circuit breaker | `backend/src/distribuido/circuitBreaker.ts` | Aísla a Redis o RabbitMQ cuando fallan, sin detener el sistema |
+| JWT ES256 y JWKS | `backend/src/distribuido/llaves.ts`, `/.well-known/jwks.json` | Otros servicios verifican los tokens sin conocer ningún secreto |
+| Réplica de PostgreSQL | `despliegue/postgres` | Copia en espera para relevo manual; la API responde 503 mientras la base no está |
+
+Todo se activa con variables de entorno (`REDIS_URL`, `RABBITMQ_URL`,
+`OUTBOX_HABILITADO`, `JWT_PRIVATE_KEY_FILE`). Sin ellas, el backend funciona
+en un solo nodo.
+
 ## 1. Requisitos
 
 | Recurso | Mínimo | Recomendado |
@@ -64,7 +84,6 @@ Variables del backend que activan la parte distribuida (ya vienen en el
 ```bash
 git clone https://github.com/bfailach/Parkway.git
 cd Parkway
-git checkout bryan/arquitectura-distribuida
 
 # 1. Llave privada ES256 para firmar los tokens (una sola vez).
 #    En Windows, ejecútelo desde Git Bash o WSL.

@@ -504,3 +504,9 @@ navegador. `src/components/Instalar.tsx` tiene el botón **Instalar la app**
 (en iPhone, las instrucciones de Safari) y la franja de **sin conexión**. En
 la app instalada, la barra del sistema toma el color del tema y el contenido
 respeta la muesca y la barra de gestos del celular.
+
+Sin conexión, una franja lo avisa y todo se actualiza solo cuando vuelve.
+
+| Instalar desde la portada | Sin conexión |
+| --- | --- |
+| ![Instalar la app](capturas/53_pwa_instalar.jpg) | ![Sin conexión](capturas/54_pwa_sin_conexion.jpg) |
