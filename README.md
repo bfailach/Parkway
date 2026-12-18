@@ -633,3 +633,11 @@ curl -X POST http://localhost:3000/api/estacionamiento/ingreso \
   ocho semanas de operación.
 - Notificaciones push desde el servidor para la app de Android.
 - App de iOS con el mismo proyecto de Capacitor.
+
+## Licencia
+
+Copyright © 2026 Bryan Failach y colaboradores. Todos los derechos reservados.
+
+El código es público para consulta, pero no es de código abierto: usarlo,
+copiarlo, modificarlo o distribuirlo requiere autorización por escrito. Las
+condiciones completas están en [LICENSE](LICENSE).
