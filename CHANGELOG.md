@@ -8,7 +8,7 @@ Aquí están los cambios importantes de Parkway. El formato sigue
 
 ### Agregado
 
-- Recuperación de contraseña con un código por correo o por celular. Al cambiarla se cierran las demás sesiones.
+- Recuperación de contraseña con un código por correo. Al cambiarla se cierran las demás sesiones.
 - Registro de cambios, guía para contribuir y plantillas de issues y pull requests.
 
 ### Cambiado
