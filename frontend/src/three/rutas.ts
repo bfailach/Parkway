@@ -1,5 +1,5 @@
 import { createContext, MutableRefObject, useContext, useEffect, useMemo, useRef } from "react";
-import { useFrame } from "@react-three/fiber";
+import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { ALTURA_PISO, Distribucion, Plaza } from "./layout";
 
@@ -171,6 +171,7 @@ export function useRecorrido(ruta: Ruta | null, ref: MutableRefObject<THREE.Obje
   const v = useRef(0);
   const terminado = useRef(false);
   const trafico = useTrafico();
+  const { invalidate } = useThree();
   const espera = useRef(0);
   const registrado = useRef<THREE.Object3D | null>(null);
   useEffect(() => () => {
@@ -183,10 +184,14 @@ export function useRecorrido(ruta: Ruta | null, ref: MutableRefObject<THREE.Obje
     espera.current = 0;
   }, [ruta]);
 
+  // Con el dibujo bajo demanda hay que pedir el primer cuadro.
+  useEffect(() => invalidate(), [ruta, invalidate]);
+
   useFrame((_, dtReal) => {
     const obj = ref.current;
     if (!obj || !ruta || terminado.current) return;
     const dt = Math.min(dtReal, 0.1);
+    invalidate();
     trafico?.current.add(obj);
     registrado.current = obj;
     const faltaFinal = ruta.largo - s.current;

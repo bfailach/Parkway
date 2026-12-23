@@ -1,5 +1,6 @@
 import { createContext, useContext } from "react";
 import * as THREE from "three";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { PaletaEscena, usePaleta } from "./tema";
 
 /**
@@ -49,7 +50,8 @@ export function materialEscena(p: PaletaEscena, n: NombreMaterial, fantasma = fa
   let m = cache.get(clave);
   if (m) return m;
   const c = color(p, n);
-  const rugosidad = n === "vidrioNucleo" ? 0.2 : n.startsWith("asfalto") ? 0.95 : 0.8;
+  // Asfalto sellado y liso: toma un brillo suave de las luces de estudio.
+  const rugosidad = n === "vidrioNucleo" ? 0.12 : n.startsWith("asfalto") ? (p.claro ? 0.6 : 0.42) : n === "nucleo" ? 0.45 : 0.72;
   const estandar = new THREE.MeshStandardMaterial({ color: c, roughness: rugosidad, metalness: 0 });
   if (n === "linea" || n === "flecha") {
     estandar.emissive = new THREE.Color(c);
@@ -83,6 +85,23 @@ export function materialFantasmaVehiculo(p: PaletaEscena) {
     cache.set(clave, m);
   }
   return m;
+}
+
+export interface Caja {
+  tam: [number, number, number];
+  pos: [number, number, number];
+  giro?: number;
+}
+const cajaBase = new THREE.BoxGeometry(1, 1, 1);
+
+/** Une muchas cajas en una sola malla, para dibujarlas de una vez. */
+export function fundirCajas(cajas: Caja[]): THREE.BufferGeometry {
+  if (!cajas.length) return new THREE.BufferGeometry();
+  const m = new THREE.Matrix4();
+  const q = new THREE.Quaternion();
+  const eje = new THREE.Vector3(0, 1, 0);
+  const piezas = cajas.map((c) => cajaBase.clone().applyMatrix4(m.compose(new THREE.Vector3(...c.pos), q.setFromAxisAngle(eje, c.giro ?? 0), new THREE.Vector3(...c.tam))));
+  return mergeGeometries(piezas)!;
 }
 
 /** Contexto de cada piso: si está atenuado por el filtro de pisos. */

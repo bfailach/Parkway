@@ -12,6 +12,8 @@ export interface PaletaEscena {
   /** Color del degradado del fondo, arriba y abajo. */
   fondoArriba: string;
   fondoAbajo: string;
+  /** Bruma detrás de la maqueta. */
+  bruma: string;
   baseArriba: string;
   baseLado: string;
   anden: string;
@@ -46,6 +48,7 @@ export const PALETA_CLARA: PaletaEscena = {
   fondo: "#ebe7df",
   fondoArriba: "#f4f1eb",
   fondoAbajo: "#dcd6cb",
+  bruma: "#fbf9f5",
   baseArriba: "#cfc8ba",
   baseLado: "#b7b0a2",
   anden: "#cfc9bd",
@@ -59,17 +62,17 @@ export const PALETA_CLARA: PaletaEscena = {
   peligroAmarillo: "#f2c230",
   nucleo: "#f5f3ef",
   vidrioNucleo: "#3a4350",
-  pasto: "#a3bf88",
+  pasto: "#86a86c",
   vidrio: "#26303c",
   llanta: "#1d2024",
   rin: "#d4d9df",
   interior: "#2a2e33",
   sombra: 0.32,
-  testigoBrillo: 0.9,
+  testigoBrillo: 1.3,
   cieloArriba: "#ffffff",
   cieloAbajo: "#b9b1a2",
-  luzAmbiente: 1.05,
-  luzSol: 2.3,
+  luzAmbiente: 0.9,
+  luzSol: 1.9,
   colorSol: "#fff3e0",
   intensidadSombra: 0.55,
   entorno: 0.9,
@@ -80,6 +83,7 @@ export const PALETA_OSCURA: PaletaEscena = {
   fondo: "#0c0f14",
   fondoArriba: "#151a22",
   fondoAbajo: "#07090c",
+  bruma: "#1d2b47",
   baseArriba: "#2b3038",
   baseLado: "#1a1d23",
   anden: "#33383f",

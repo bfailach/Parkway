@@ -1,12 +1,11 @@
-import { Component, MutableRefObject, ReactNode, Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { Component, lazy, MutableRefObject, ReactNode, RefObject, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { Environment, Lightformer, OrbitControls } from "@react-three/drei";
-import { Bloom, EffectComposer, N8AO } from "@react-three/postprocessing";
 import * as THREE from "three";
-import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
+import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { alturaPiso, distribuir, Distribucion, EspacioPlano, Plaza } from "./layout";
 import { Maqueta } from "./Estructura";
 import { Plazas } from "./Plazas";
+import { crearEntorno } from "./entorno";
 import { Vehiculo } from "./Vehiculo";
 import { ControlEscena, PLACA_HISTORIA, plazaAsignada, capacidades3D } from "./control";
 import { PALETA_CLARA, PALETA_OSCURA, PaletaEscena, TemaEscena, usePaleta } from "./tema";
@@ -24,28 +23,41 @@ import { anotarError } from "../lib/diagnostico";
  *   abre la barrera, el sistema le asigna una plaza libre y estaciona.
  * - vivo: vista aérea de la sede con los cupos libres resaltados.
  * - panel: el usuario gira la cámara y elige plazas (personal y clientes).
+ *
+ * En el panel solo se dibuja cuando algo cambia (un giro, un vehículo que se
+ * mueve); en los demás modos la cámara vuela y se dibuja siempre, salvo que
+ * la escena no se vea.
  */
 export type { ControlEscena, ModoEscena } from "./control";
+
+const Efectos = lazy(() => import("./Efectos"));
 
 const sstep = (a: number, b: number, x: number) => {
   const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
   return t * t * (3 - 2 * t);
 };
 
-/** Fondo liso con un degradado vertical suave, sin entorno. */
+/** Fondo liso con una bruma suave detrás de la maqueta, sin entorno. */
 function Fondo() {
   const p = usePaleta();
   const { scene } = useThree();
   useEffect(() => {
     const c = document.createElement("canvas");
-    c.width = 2;
-    c.height = 256;
+    c.width = 512;
+    c.height = 320;
     const g = c.getContext("2d")!;
-    const grad = g.createLinearGradient(0, 0, 0, 256);
-    grad.addColorStop(0, p.fondoArriba);
-    grad.addColorStop(1, p.fondoAbajo);
-    g.fillStyle = grad;
-    g.fillRect(0, 0, 2, 256);
+    const base = g.createLinearGradient(0, 0, 0, 320);
+    base.addColorStop(0, p.fondoArriba);
+    base.addColorStop(1, p.fondoAbajo);
+    g.fillStyle = base;
+    g.fillRect(0, 0, 512, 320);
+    // Bruma detrás de la maqueta
+    g.setTransform(1.7, 0, 0, 1, 256, 150);
+    const bruma = g.createRadialGradient(0, 0, 0, 0, 0, 190);
+    bruma.addColorStop(0, p.bruma);
+    bruma.addColorStop(1, "rgba(0,0,0,0)".replace("0,0,0", p.claro ? "255,255,255" : "10,14,24"));
+    g.fillStyle = bruma;
+    g.fillRect(-256, -200, 512, 500);
     const t = new THREE.CanvasTexture(c);
     t.colorSpace = THREE.SRGBColorSpace;
     scene.background = t;
@@ -58,8 +70,9 @@ function Fondo() {
 }
 
 /** Luz de estudio: un sol suave con sombras difusas y luz de relleno. */
-function Luces({ d }: { d: Distribucion }) {
+function Luces({ d, pisoVisible }: { d: Distribucion; pisoVisible?: number | null }) {
   const p = usePaleta();
+  const { gl, scene, invalidate } = useThree();
   const sol = useRef<THREE.DirectionalLight>(null);
   const [cx, , cz] = d.centro;
   const e = d.extension;
@@ -75,6 +88,34 @@ function Luces({ d }: { d: Distribucion }) {
     cam.far = e * 4;
     cam.updateProjectionMatrix();
   }, [cx, cz, e]);
+  // Reflejos de estudio en la pintura y el asfalto, sin descargar imágenes.
+  useEffect(() => {
+    const k = p.entorno;
+    const e = crearEntorno(
+      gl,
+      [
+        { pos: [0, 12, -2], tam: [30, 5], fuerza: 3.4 * k },
+        { pos: [-14, 4.5, 6], tam: [22, 2.2], fuerza: 3 * k },
+        { pos: [14, 4.5, -6], tam: [22, 2.2], fuerza: 2.4 * k, color: p.claro ? "#ffffff" : "#8fb2ff" },
+        { pos: [4, 3.5, 14], tam: [18, 1.6], fuerza: 2.2 * k },
+      ],
+      p.claro ? "#55524d" : "#0b0e14",
+      0.03
+    );
+    scene.environment = e.texture;
+    invalidate();
+    return () => {
+      scene.environment = null;
+      e.dispose();
+    };
+  }, [gl, scene, p, invalidate]);
+  // Nada de lo que da sombra se mueve: se calcula al cambiar la maqueta y no
+  // en cada cuadro.
+  useLayoutEffect(() => {
+    gl.shadowMap.autoUpdate = false;
+    gl.shadowMap.needsUpdate = true;
+    invalidate();
+  }, [gl, d, p, pisoVisible, invalidate]);
   return (
     <>
       <hemisphereLight args={[p.cieloArriba, p.cieloAbajo, p.luzAmbiente]} />
@@ -90,12 +131,6 @@ function Luces({ d }: { d: Distribucion }) {
         shadow-radius={6}
       />
       <directionalLight position={[cx + e * 0.6, e * 0.5, cz - e * 0.6]} intensity={p.luzSol * 0.28} color={p.claro ? "#ffffff" : "#7ea2ff"} />
-      {/* Reflejos suaves de estudio en la pintura, sin descargar imágenes */}
-      <Environment resolution={64} frames={1}>
-        <Lightformer form="rect" intensity={2 * p.entorno} position={[0, 12, 0]} rotation-x={Math.PI / 2} scale={[30, 8, 1]} />
-        <Lightformer form="rect" intensity={1 * p.entorno} position={[-14, 4, 6]} rotation-y={Math.PI / 2} scale={[20, 3, 1]} />
-        <Lightformer form="rect" intensity={1 * p.entorno} position={[14, 4, -6]} rotation-y={-Math.PI / 2} scale={[20, 3, 1]} />
-      </Environment>
     </>
   );
 }
@@ -202,7 +237,7 @@ function Rig({ control, plazas, dist }: { control: MutableRefObject<ControlEscen
   return (
     <>
       <group ref={carro}>
-        <Vehiculo tipo="AUTOMOVIL" color="#2f6fd6" marca="Toyota" placa={PLACA_HISTORIA} luces />
+        <Vehiculo tipo="AUTOMOVIL" color="#2f6fd6" marca="Mazda" placa={PLACA_HISTORIA} luces cerca />
       </group>
       {objetivo && <ResaltarPlaza plaza={objetivo} control={control} />}
     </>
@@ -231,39 +266,89 @@ function ResaltarPlaza({ plaza, control }: { plaza: Plaza; control: MutableRefOb
 
 /** Cámara del panel: se puede girar; al elegir un piso, mira a su altura. */
 function CamaraPanel({ d, pisoVisible }: { d: Distribucion; pisoVisible?: number | null }) {
-  const controles = useRef<OrbitControlsImpl>(null);
-  const { camera } = useThree();
+  const { camera, gl, invalidate } = useThree();
+  const controles = useRef<OrbitControls | null>(null);
   const [cx, cy, cz] = d.centro;
   const E = d.extension;
   const yObjetivo = pisoVisible != null && d.pisos > 1 ? alturaPiso(pisoVisible) + 0.5 : cy * 0.6;
 
   useEffect(() => {
+    const c = new OrbitControls(camera, gl.domElement);
+    c.enableDamping = true;
+    c.maxPolarAngle = Math.PI / 2.2;
+    c.minDistance = 8;
+    const alCambiar = () => invalidate();
+    c.addEventListener("change", alCambiar);
+    controles.current = c;
+    return () => {
+      c.removeEventListener("change", alCambiar);
+      c.dispose();
+      controles.current = null;
+    };
+  }, [camera, gl, invalidate]);
+
+  useEffect(() => {
     camera.position.set(cx - E * 0.5, cy + E * 0.78, cz + E * 0.92);
     camera.lookAt(cx, cy * 0.6, cz);
-    controles.current?.target.set(cx, cy * 0.6, cz);
-  }, [cx, cy, cz, E, camera]);
+    if (controles.current) {
+      controles.current.maxDistance = E * 2.4 + 20;
+      controles.current.target.set(cx, cy * 0.6, cz);
+    }
+    invalidate();
+  }, [cx, cy, cz, E, camera, invalidate]);
+  useEffect(() => invalidate(), [yObjetivo, invalidate]);
 
   useFrame((_, dt) => {
     const c = controles.current;
     if (!c) return;
     const dy = yObjetivo - c.target.y;
     if (Math.abs(dy) > 0.01) {
-      const paso = dy * Math.min(1, dt * 4);
+      const paso = dy * Math.min(1, Math.min(dt, 0.1) * 4);
       c.target.y += paso;
       camera.position.y += paso;
-      c.update();
+      invalidate();
     }
+    // Mientras quede impulso, `update` avisa el cambio y pide otro cuadro.
+    c.update();
   });
+  return null;
+}
 
-  return (
-    <OrbitControls
-      ref={controles}
-      enableDamping
-      maxPolarAngle={Math.PI / 2.2}
-      minDistance={8}
-      maxDistance={E * 2.4 + 20}
-    />
-  );
+/** Etiqueta de la plaza bajo el mouse: HTML de la página, ubicado desde la escena. */
+function UbicarEtiqueta({ plaza, etiqueta }: { plaza: Plaza | null; etiqueta: RefObject<HTMLDivElement> }) {
+  const { camera, size, invalidate } = useThree();
+  const v = useMemo(() => new THREE.Vector3(), []);
+  useEffect(() => invalidate(), [plaza, invalidate]);
+  useFrame(() => {
+    const e = etiqueta.current;
+    if (!e || !plaza) return;
+    v.set(plaza.x, plaza.y + (plaza.tipo === "AUTOMOVIL" ? 2.2 : 1.6), plaza.z).project(camera);
+    e.style.transform = `translate(${((v.x + 1) / 2) * size.width}px, ${((1 - v.y) / 2) * size.height}px) translate(-50%, -100%)`;
+  });
+  return null;
+}
+
+/**
+ * Vigila la fluidez cuando la escena se dibuja sin parar. Si el equipo no
+ * alcanza, primero baja la resolución y después quita los efectos.
+ */
+function Calidad({ alBajar }: { alBajar: () => void }) {
+  const { setDpr, gl, frameloop } = useThree();
+  const e = useRef({ suma: 0, n: 0, nivel: 0 });
+  useFrame((_, dt) => {
+    const q = e.current;
+    if (frameloop !== "always" || dt > 0.25 || q.nivel > 2) return;
+    q.suma += dt;
+    q.n += 1;
+    if (q.n < 50) return;
+    const medio = q.suma / q.n;
+    q.suma = q.n = 0;
+    if (medio < 1 / 38) return;
+    q.nivel += 1;
+    if (q.nivel === 2) alBajar();
+    else setDpr(Math.max(0.8, gl.getPixelRatio() * 0.75));
+  });
+  return null;
 }
 
 function Contenido({
@@ -273,6 +358,9 @@ function Contenido({
   resaltarId,
   pisoVisible,
   onSeleccionar,
+  etiqueta,
+  alApuntar,
+  apuntada,
 }: {
   espacios: EspacioPlano[];
   control: MutableRefObject<ControlEscena>;
@@ -280,7 +368,11 @@ function Contenido({
   resaltarId?: number | null;
   pisoVisible?: number | null;
   onSeleccionar?: (p: Plaza) => void;
+  etiqueta: RefObject<HTMLDivElement>;
+  alApuntar: (p: Plaza | null) => void;
+  apuntada: Plaza | null;
 }) {
+  const [efectos, setEfectos] = useState(EFECTOS);
   const dist = useMemo(() => distribuir(espacios), [espacios]);
   const modo = control.current.modo;
   const paleta = usePaleta();
@@ -289,7 +381,7 @@ function Contenido({
   return (
     <TraficoContexto.Provider value={registro}>
       <Fondo />
-      <Luces d={dist} />
+      <Luces d={dist} pisoVisible={pisoVisible} />
       <Maqueta d={dist} pisoVisible={pisoVisible} />
       <Plazas
         dist={dist}
@@ -298,16 +390,17 @@ function Contenido({
         interactiva={modo === "panel"}
         pisoVisible={pisoVisible}
         onSeleccionar={onSeleccionar}
+        onApuntar={alApuntar}
       />
       {modo !== "panel" && <Rig control={control} plazas={dist.plazas} dist={dist} />}
       {modo === "panel" && <CamaraPanel d={dist} pisoVisible={pisoVisible} />}
-      {/* Oclusión ambiental: el sombreado suave entre piezas que hace que se vea como maqueta. */}
-      {/* Solo si el dispositivo tiene texturas de punto flotante; si no, la escena se ve sin estos efectos. */}
-      {EFECTOS && (
-        <EffectComposer multisampling={0} enableNormalPass={false}>
-          <N8AO halfRes aoRadius={2.2} distanceFalloff={1} intensity={paleta.claro ? 2.6 : 2} color={paleta.claro ? "#3d362c" : "#000000"} />
-          {paleta.claro ? <></> : <Bloom intensity={0.45} luminanceThreshold={0.8} luminanceSmoothing={0.2} mipmapBlur />}
-        </EffectComposer>
+      {modo === "panel" && <UbicarEtiqueta plaza={apuntada} etiqueta={etiqueta} />}
+      <Calidad alBajar={() => setEfectos(false)} />
+      {/* Solo si el equipo tiene texturas de punto flotante; mientras cargan, la escena ya se ve. */}
+      {efectos && (
+        <Suspense fallback={null}>
+          <Efectos claro={paleta.claro} />
+        </Suspense>
       )}
     </TraficoContexto.Provider>
   );
@@ -322,6 +415,8 @@ export interface EscenaProps {
   /** Piso que se ve completo; los demás quedan translúcidos. null = todos. */
   pisoVisible?: number | null;
   onSeleccionar?: (p: Plaza) => void;
+  /** Deja de dibujar mientras otra vista la tapa. */
+  pausada?: boolean;
   className?: string;
 }
 
@@ -354,7 +449,7 @@ function esperarFuentes() {
   return fuentesListas;
 }
 
-export default function Escena({ espacios, control, resaltarTipo, resaltarId, pisoVisible, onSeleccionar, className }: EscenaProps) {
+export default function Escena({ espacios, control, resaltarTipo, resaltarId, pisoVisible, onSeleccionar, pausada = false, className }: EscenaProps) {
   const [listo, setListo] = useState(false);
   // Si el navegador apaga el contexto 3D (por ejemplo, por falta de memoria
   // gráfica), se crea uno nuevo; tras tres intentos se deja de insistir.
@@ -368,13 +463,26 @@ export default function Escena({ espacios, control, resaltarTipo, resaltarId, pi
       vivo = false;
     };
   }, []);
+  // Fuera de la pantalla no se dibuja nada.
+  const caja = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(true);
+  useEffect(() => {
+    if (!listo || !caja.current || !("IntersectionObserver" in window)) return;
+    const o = new IntersectionObserver(([e]) => setVisible(e.isIntersecting), { rootMargin: "80px" });
+    o.observe(caja.current);
+    return () => o.disconnect();
+  }, [listo]);
+  const etiqueta = useRef<HTMLDivElement>(null);
+  const [apuntada, setApuntada] = useState<Plaza | null>(null);
+  const enPanel = control.current.modo === "panel";
   if (!listo) return <div className={className} />;
   return (
     <RespaldoEscena className={className}>
-    <div className={className} aria-hidden={control.current.modo !== "panel"}>
+    <div ref={caja} className={className} aria-hidden={!enPanel}>
       <Canvas
         key={intento}
         shadows="soft"
+        frameloop={!visible || pausada ? "never" : enPanel ? "demand" : "always"}
         onCreated={({ gl }) => {
           gl.domElement.addEventListener(
             "webglcontextlost",
@@ -399,10 +507,23 @@ export default function Escena({ espacios, control, resaltarTipo, resaltarId, pi
               resaltarId={resaltarId}
               pisoVisible={pisoVisible}
               onSeleccionar={onSeleccionar}
+              etiqueta={etiqueta}
+              alApuntar={setApuntada}
+              apuntada={apuntada}
             />
           </Suspense>
         </TemaEscena.Provider>
       </Canvas>
+      {enPanel && apuntada && (
+        <div ref={etiqueta} className="etiqueta-3d">
+          <strong>{apuntada.codigo}</strong>
+          <span>
+            {apuntada.estado === "RESERVADO"
+              ? `Reservado${apuntada.placa ? ` para ${apuntada.placa}` : ""}`
+              : apuntada.placa ?? (apuntada.estado === "LIBRE" ? "Libre" : apuntada.estado === "FUERA_DE_SERVICIO" ? "Fuera de servicio" : "Ocupado")}
+          </span>
+        </div>
+      )}
     </div>
     </RespaldoEscena>
   );

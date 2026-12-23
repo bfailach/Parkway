@@ -259,6 +259,7 @@ export interface Registro {
   valor_estimado?: number | null;
   id_reserva?: number | null;
   sede?: string;
+  id_parqueadero?: number;
   // Pago vigente del registro (el aprobado o, si no hay, el último)
   id_pago?: number | null;
   comprobante?: string | null;

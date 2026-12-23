@@ -35,6 +35,7 @@
   --fantasma-hover: rgba(255, 255, 255, 0.16);
   --velo: 0, 0, 0;                      /* color de los degradados sobre el 3D */
   --fondo-3d: #07080b;
+  --tinta-escena: rgba(242, 244, 245, 0.8);   /* texto secundario sobre el 3D */
   --error-texto: #ff8a95;
   --error-fondo: rgba(255, 77, 94, 0.14);
   --error-alerta: #ffb3ba;
@@ -105,6 +106,7 @@
   --fantasma-hover: rgba(13, 17, 23, 0.12);
   --velo: 244, 245, 247;
   --fondo-3d: #e9ecf0;
+  --tinta-escena: rgba(13, 17, 23, 0.78);
   --error-texto: #b3202f;
   --error-fondo: rgba(212, 42, 60, 0.09);
   --error-alerta: #9d1a28;
@@ -553,9 +555,10 @@ a { color: inherit; }
 .visor-ayuda { position: absolute; left: 16px; bottom: 14px; font-size: 0.875rem; color: var(--tinta-2); background: color-mix(in srgb, var(--negro) 72%, transparent); padding: 6px 10px; border-radius: var(--radio); pointer-events: none; }
 .visor-aviso { position: absolute; right: 16px; top: 14px; background: var(--superficie-2); padding: 8px 12px; border-radius: var(--radio); font-weight: 600; }
 .etiqueta-3d {
+  position: absolute; left: 0; top: 0; z-index: 3;
   display: grid; gap: 2px; text-align: center; white-space: nowrap; pointer-events: none;
   background: #000; color: #fff; padding: 6px 10px; border-radius: var(--radio);
-  font-size: 0.875rem; transform: translateY(-50%);
+  font-size: 0.875rem;
 }
 .etiqueta-3d strong { font-family: var(--display); font-size: 1.25rem; font-weight: 800; line-height: 1; }
 
@@ -719,6 +722,64 @@ button.plaza-boton { cursor: pointer; }
 .tarjeta-dentro-datos .tiquete-datos dt { color: var(--tinta-2); }
 .tarjeta-dentro-valor { display: grid; justify-items: end; text-align: right; }
 .tarjeta-dentro-valor strong { font-family: var(--display); font-weight: 900; font-size: 4.5rem; line-height: 1; font-variant-numeric: tabular-nums; }
+
+/* Vista de cerca del vehículo: la escena 3D con sus datos encima */
+.vista-vehiculo { position: absolute; inset: 0; overflow: hidden; background: var(--fondo-3d); }
+.vista-vehiculo[hidden] { display: none; }
+.vista-lienzo { position: absolute; inset: 0; opacity: 0; transition: opacity 0.45s var(--curva); }
+.vista-lista .vista-lienzo { opacity: 1; }
+.vista-lienzo:focus-visible { outline: 3px solid var(--acento-hover); outline-offset: -3px; }
+.vista-dato {
+  position: absolute; left: 0; top: 5%; display: grid; padding-left: 14px; white-space: nowrap; pointer-events: none;
+  opacity: 0; transition: opacity 0.45s 0.25s var(--curva);
+}
+.vista-lista .vista-dato { opacity: 1; }
+.vista-dato[hidden] { display: none; }
+.vista-dato i { position: absolute; left: 0; top: 4px; width: 1px; background: color-mix(in srgb, var(--tinta) 55%, transparent); }
+.vista-dato span { color: var(--tinta-escena); }
+.vista-dato strong { font-family: var(--display); font-weight: 800; font-size: 2.5rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.vista-dato[data-lado="atras"] > :not(i) { justify-self: start; transform: translateX(calc(-100% - 28px)); }
+
+/* Mi parqueo: vehículo dentro, de borde a borde */
+.vehiculo-dentro { margin: 0 calc(50% - 50vw) 28px; }
+.vehiculo-escena { position: relative; height: clamp(440px, 56.25vw, max(440px, 100svh - 220px)); background: var(--fondo-3d); overflow: hidden; }
+.vehiculo-espacio { position: absolute; left: var(--margen); bottom: 24px; display: grid; pointer-events: none; }
+.vehiculo-espacio > span { color: var(--tinta-escena); }
+.vehiculo-espacio strong { font-family: var(--display); font-weight: 900; font-size: 6.5rem; line-height: 0.9; }
+.vehiculo-espacio .vehiculo-sede { color: var(--tinta); font-weight: 600; }
+.vehiculo-cambiar { position: absolute; right: var(--margen); bottom: 24px; min-height: 48px; }
+.vehiculo-datos { display: flex; flex-wrap: wrap; gap: 18px 56px; margin: 0; padding: 24px var(--margen) 0; }
+.vehiculo-datos dt { color: var(--tinta-2); font-size: 0.9375rem; }
+.vehiculo-datos dd { margin: 0; font-weight: 600; font-size: 1.125rem; }
+.vehiculo-datos p { flex: 1 1 300px; max-width: 46ch; margin: 0; font-size: 0.9375rem; }
+/* El título va sobre la escena */
+.pagina-vehiculo { position: relative; }
+.pagina-vehiculo > .pagina-cabeza { position: absolute; z-index: 2; inset: 28px calc(50% - 50vw + var(--margen)) auto; align-items: flex-start; pointer-events: none; }
+.pagina-vehiculo > .pagina-cabeza > * { pointer-events: auto; }
+.pagina-vehiculo > .pagina-cabeza .pagina-sub { color: var(--tinta-escena); }
+
+/* Panel del personal: la vista del vehículo cubre el plano */
+.vista-sobre { z-index: 4; }
+.vista-volver { position: absolute; left: 14px; top: 14px; }
+.visor-cerca .vista-dato strong { font-size: 2.125rem; }
+.visor-cerca .visor-ayuda { z-index: 5; }
+@media (max-width: 900px) {
+  .vehiculo-escena { height: 440px; }
+  .vehiculo-espacio strong { font-size: 4.75rem; }
+  .vehiculo-espacio, .vehiculo-cambiar { bottom: 16px; }
+  .vista-dato { top: 16px; }
+  .vista-dato strong { font-size: 2rem; }
+  .pagina-vehiculo > .pagina-cabeza { position: static; pointer-events: auto; margin-bottom: 18px; }
+  .pagina-vehiculo > .pagina-cabeza .pagina-sub { color: var(--tinta-2); }
+  .vehiculo-datos { gap: 14px 32px; }
+  /* La ficha va debajo del vehículo */
+  .visor-cerca { height: auto; min-height: 0; overflow: visible; }
+  .visor-cerca > .visor-3d-lienzo { bottom: auto; height: 380px; visibility: hidden; }
+  .visor-cerca .vista-sobre { position: relative; inset: auto; height: 380px; border-radius: var(--radio) var(--radio) 0 0; }
+  .visor-cerca .vista-dato { top: 74px; }
+  .visor-cerca .visor-ayuda { display: none; }
+  .visor-cerca .ficha-flotante { position: static; width: 100%; box-shadow: none; border-radius: 0 0 var(--radio) var(--radio); }
+}
 
 /* Formulario de reserva */
 .bloque-reserva { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 40px; background: var(--superficie); border-radius: var(--radio); padding: 32px; margin-bottom: 24px; }

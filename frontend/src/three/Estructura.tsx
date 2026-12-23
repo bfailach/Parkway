@@ -1,9 +1,10 @@
-import { useMemo, useRef } from "react";
-import { useFrame } from "@react-three/fiber";
-import { RoundedBox } from "@react-three/drei";
+import { useEffect, useMemo, useRef } from "react";
+import { useFrame, useThree } from "@react-three/fiber";
+import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import * as THREE from "three";
 import { ALTURA_PISO, alturaPiso, Distribucion, GROSOR_LOSA, Rampa } from "./layout";
-import { materialPeligro, PisoContexto, useMat, usePiso } from "./materiales";
+import { Caja, fundirCajas, materialPeligro, PisoContexto, useMat, usePiso } from "./materiales";
 import { usePaleta } from "./tema";
 import { useTrafico } from "./rutas";
 
@@ -15,6 +16,19 @@ import { useTrafico } from "./rutas";
  */
 
 const MARGEN_HUECO = 0.1;
+
+/** Malla que se calcula cuando cambian sus datos y libera la anterior. */
+function useGeometria(crear: () => THREE.BufferGeometry, deps: unknown[]) {
+  const g = useMemo(crear, deps); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => g.dispose(), [g]);
+  return g;
+}
+
+/** Caja con los bordes redondeados. */
+function RoundedBox({ args, radius, smoothness, ...malla }: { args: [number, number, number]; radius: number; smoothness: number } & Omit<JSX.IntrinsicElements["mesh"], "args">) {
+  const g = useGeometria(() => new RoundedBoxGeometry(args[0], args[1], args[2], smoothness, radius), [args[0], args[1], args[2], radius, smoothness]);
+  return <mesh geometry={g} {...malla} />;
+}
 
 // ---------------------------------------------------------------------
 // Formas de las losas
@@ -102,59 +116,54 @@ function Senales({ d, piso }: { d: Distribucion; piso: number }) {
     flechas.push({ x: d.minX + 5, z: zc + 1.4, h: ESTE }, { x: d.maxX - 5, z: zc - 1.4, h: OESTE });
     if (d.largo > 34) flechas.push({ x: (d.minX + d.maxX) / 2, z: zc + 1.4, h: ESTE }, { x: (d.minX + d.maxX) / 2 - 4, z: zc - 1.4, h: OESTE });
   });
-  return (
-    <group>
-      {flechas.map((f, i) => (
-        <Flecha key={i} x={f.x} y={y} z={f.z} hacia={f.h} />
-      ))}
-    </group>
+  const material = useMat("flecha");
+  const g = useGeometria(
+    () => mergeGeometries(flechas.map((f) => geoFlecha.clone().rotateY(f.h).translate(f.x, y + 0.012, f.z)))!,
+    [d, piso]
   );
+  return <mesh geometry={g} material={material} />;
 }
 
 // ---------------------------------------------------------------------
 // Columnas y barandas
 // ---------------------------------------------------------------------
-function Columna({ x, y, z, alto }: { x: number; y: number; z: number; alto: number }) {
+/** Columnas de un piso: el fuste y la base con franjas de peligro. */
+function Columnas({ puntos, y, alto }: { puntos: [number, number][]; y: number; alto: number }) {
   const concreto = useMat("concreto");
   const p = usePaleta();
   const { fantasma } = usePiso();
+  const fustes = useGeometria(() => fundirCajas(puntos.map(([x, z]) => ({ tam: [0.6, alto, 0.6], pos: [x, y + alto / 2, z] }))), [puntos, y, alto]);
+  const bases = useGeometria(() => fundirCajas(puntos.map(([x, z]) => ({ tam: [0.64, 1.1, 0.64], pos: [x, y + 0.55, z] }))), [puntos, y]);
   return (
-    <group position={[x, y, z]}>
-      <mesh position={[0, alto / 2, 0]} material={concreto} castShadow={!fantasma} receiveShadow>
-        <boxGeometry args={[0.6, alto, 0.6]} />
-      </mesh>
-      <mesh position={[0, 0.55, 0]} material={materialPeligro(p, fantasma)}>
-        <boxGeometry args={[0.64, 1.1, 0.64]} />
-      </mesh>
+    <group>
+      <mesh geometry={fustes} material={concreto} castShadow={!fantasma} receiveShadow />
+      <mesh geometry={bases} material={materialPeligro(p, fantasma)} />
     </group>
   );
 }
 
-/** Baranda de concreto entre dos puntos: postes, viga superior y bordillo. */
-function Baranda({ a, b, y }: { a: [number, number]; b: [number, number]; y: number }) {
+type Tramo = [[number, number], [number, number]];
+
+/** Barandas de concreto entre pares de puntos: postes, viga superior y bordillo. */
+function Barandas({ tramos, y }: { tramos: Tramo[]; y: number }) {
   const concreto = useMat("concreto");
   const { fantasma } = usePiso();
-  const dx = b[0] - a[0];
-  const dz = b[1] - a[1];
-  const largo = Math.hypot(dx, dz);
-  if (largo < 0.5) return null;
-  const angulo = Math.atan2(-dz, dx);
-  const postes = Math.max(1, Math.round(largo / 5.5));
-  return (
-    <group position={[a[0], y, a[1]]} rotation={[0, angulo, 0]}>
-      <mesh position={[largo / 2, 1.05, 0]} material={concreto} castShadow={!fantasma}>
-        <boxGeometry args={[largo, 0.32, 0.32]} />
-      </mesh>
-      <mesh position={[largo / 2, 0.12, 0]} material={concreto} castShadow={!fantasma}>
-        <boxGeometry args={[largo, 0.24, 0.3]} />
-      </mesh>
-      {Array.from({ length: postes + 1 }, (_, i) => (
-        <mesh key={i} position={[(largo * i) / postes, 0.6, 0]} material={concreto} castShadow={!fantasma}>
-          <boxGeometry args={[0.3, 1.0, 0.3]} />
-        </mesh>
-      ))}
-    </group>
-  );
+  const g = useGeometria(() => {
+    const cajas: Caja[] = [];
+    tramos.forEach(([a, b]) => {
+      const dx = b[0] - a[0];
+      const dz = b[1] - a[1];
+      const largo = Math.hypot(dx, dz);
+      if (largo < 0.5) return;
+      const giro = Math.atan2(-dz, dx);
+      const en = (f: number, alto: number): [number, number, number] => [a[0] + dx * f, y + alto, a[1] + dz * f];
+      cajas.push({ tam: [largo, 0.32, 0.32], pos: en(0.5, 1.05), giro }, { tam: [largo, 0.24, 0.3], pos: en(0.5, 0.12), giro });
+      const postes = Math.max(1, Math.round(largo / 5.5));
+      for (let i = 0; i <= postes; i++) cajas.push({ tam: [0.3, 1, 0.3], pos: en(i / postes, 0.6), giro });
+    });
+    return fundirCajas(cajas);
+  }, [JSON.stringify(tramos), y]);
+  return <mesh geometry={g} material={concreto} castShadow={!fantasma} />;
 }
 
 function puntosColumnas(d: Distribucion) {
@@ -186,14 +195,14 @@ function Piso({ d, piso }: { d: Distribucion; piso: number }) {
   const concreto = useMat("concreto");
   const { fantasma } = usePiso();
   const y = alturaPiso(piso);
-  const losa = useMemo(() => geometriaLosa(d, piso, piso === 1 ? 0.06 : GROSOR_LOSA), [d, piso]);
-  const superficie = useMemo(() => geometriaSuperficie(d, piso), [d, piso]);
+  const losa = useGeometria(() => geometriaLosa(d, piso, piso === 1 ? 0.06 : GROSOR_LOSA), [d, piso]);
+  const superficie = useGeometria(() => geometriaSuperficie(d, piso), [d, piso]);
   const columnas = useMemo(() => puntosColumnas(d), [d]);
   const r = d.rampa;
   const hayArriba = piso < d.pisos;
 
   // Barandas de los pisos altos, abiertas hacia la rampa.
-  const barandas: [[number, number], [number, number]][] = [];
+  const barandas: Tramo[] = [];
   if (piso > 1) {
     const zs = d.zSurAlto;
     barandas.push([[d.x0, d.zNorte], [d.x1, d.zNorte]], [[d.x1, d.zNorte], [d.x1, zs]]);
@@ -212,10 +221,8 @@ function Piso({ d, piso }: { d: Distribucion; piso: number }) {
       <mesh geometry={losa} material={piso === 1 ? asfalto : concreto} position={[0, y - (piso === 1 ? 0.06 : GROSOR_LOSA), 0]} receiveShadow castShadow={piso > 1 && !fantasma} />
       {piso > 1 && <mesh geometry={superficie} material={asfalto} position={[0, y + 0.004, 0]} receiveShadow />}
       <Senales d={d} piso={piso} />
-      {hayArriba && columnas.map(([x, z], i) => <Columna key={i} x={x} y={y} z={z} alto={ALTURA_PISO - GROSOR_LOSA} />)}
-      {barandas.map(([a, b], i) => (
-        <Baranda key={i} a={a} b={b} y={y} />
-      ))}
+      {hayArriba && columnas.length > 0 && <Columnas puntos={columnas} y={y} alto={ALTURA_PISO - GROSOR_LOSA} />}
+      {barandas.length > 0 && <Barandas tramos={barandas} y={y} />}
       {piso === 1 && d.pisos === 1 && (
         // Parqueadero a nivel: bordillo bajo alrededor.
         <group>
@@ -390,6 +397,7 @@ function Talanquera({ x, z, haciaOeste, carril, d }: { x: number; z: number; hac
   const brazo = useRef<THREE.Group>(null);
   const apertura = useRef(0);
   const trafico = useTrafico();
+  const { invalidate } = useThree();
   const largo = 3.7;
   useFrame((_, dt) => {
     let cerca = false;
@@ -397,7 +405,10 @@ function Talanquera({ x, z, haciaOeste, carril, d }: { x: number; z: number; hac
       const p = o.position;
       if (p.y < 1 && Math.abs(p.x - carril) < 2.6 && Math.abs(p.z - d.barreraZ) < 6.5) cerca = true;
     });
-    apertura.current += ((cerca ? 1 : 0) - apertura.current) * Math.min(1, dt * 3.5);
+    const falta = (cerca ? 1 : 0) - apertura.current;
+    if (Math.abs(falta) < 0.001) return;
+    apertura.current += falta * Math.min(1, Math.min(dt, 0.1) * 3.5);
+    invalidate();
     if (brazo.current) brazo.current.rotation.z = (haciaOeste ? -1 : 1) * apertura.current * 1.35;
   });
   const s = haciaOeste ? -1 : 1;
@@ -406,7 +417,7 @@ function Talanquera({ x, z, haciaOeste, carril, d }: { x: number; z: number; hac
       <RoundedBox args={[0.5, 1.1, 0.5]} radius={0.08} smoothness={2} position={[0, 0.55, 0]} material={amarillo} castShadow />
       <group ref={brazo} position={[0, 1.0, 0]}>
         {Array.from({ length: 6 }, (_, i) => (
-          <mesh key={i} position={[s * (0.35 + (i + 0.5) * (largo / 6)), 0, 0]} material={i % 2 ? blanco : rojo} castShadow>
+          <mesh key={i} position={[s * (0.35 + (i + 0.5) * (largo / 6)), 0, 0]} material={i % 2 ? blanco : rojo}>
             <boxGeometry args={[largo / 6, 0.12, 0.12]} />
           </mesh>
         ))}
