@@ -405,3 +405,25 @@
   /* Portada: la barra de arriba es sólida, el texto que sube no se cruza con el logo */
   .portada-barra { background: rgb(var(--velo)); padding-bottom: 12px; }
 }
+
+/* ---------- Mi parqueo con letra grande en el celular ---------- */
+/* La letra puede crecer por las opciones de Parkway o por las del navegador.
+   Las cifras ya son grandes: crecen solo hasta donde caben en su tarjeta. Si
+   aun así no caben, las tarjetas pasan una debajo de la otra. */
+@media (max-width: 560px) {
+  .pagina-parqueo .pagina-cabeza { flex-wrap: wrap; }
+  .pagina-parqueo .pagina-cabeza > :first-child { flex: 1 1 auto; min-width: max-content; }
+  .parqueo-acciones { flex-wrap: wrap; max-width: 100%; }
+
+  .parqueo-vista-cabeza { flex-wrap: wrap; }
+  .parqueo-vista-cabeza .placa-md { font-size: min(var(--letra-titulo), 28px); }
+
+  .parqueo-datos { container-type: inline-size; }
+  .parqueo-datos:has(.parqueo-espacio) { display: flex; flex-wrap: wrap; align-items: stretch; }
+  .parqueo-datos > .parqueo-espacio { flex: 1.1 1 40%; min-width: min-content; }
+  .parqueo-datos > :is(.parqueo-cifras, .parqueo-cuenta) { flex: 1 1 40%; min-width: min-content; }
+  .parqueo-datos > .parqueo-resto { flex: 1 1 100%; min-width: 0; }
+  .parqueo-datos .cifra-grande { font-size: min(4rem, 19cqi); white-space: nowrap; }
+  .parqueo-cifras dd { font-size: min(var(--letra-titulo), 9cqi); }
+  .parqueo-cuenta .cuenta-numero { font-size: min(var(--cifra-media), 17cqi); white-space: nowrap; }
+}
