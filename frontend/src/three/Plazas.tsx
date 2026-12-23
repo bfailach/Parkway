@@ -21,13 +21,13 @@ import { movimientoReducido } from "../lib/apariencia";
 
 const COLOR_ESTADO: Record<string, string> = {
   LIBRE: "#3ddc97",
-  OCUPADO: "#ff4d5e",
+  OCUPADO: "#8c96a1",
   RESERVADO: "#4b90f5",
   FUERA_DE_SERVICIO: "#7b838c",
 };
 const COLOR_ESTADO_CLARO: Record<string, string> = {
   LIBRE: "#14a56c",
-  OCUPADO: "#e0384a",
+  OCUPADO: "#6b7480",
   RESERVADO: "#2f6fe0",
   FUERA_DE_SERVICIO: "#9aa2ab",
 };

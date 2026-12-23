@@ -1,4 +1,6 @@
 import { FormEvent, useState } from "react";
+import { FiltrosPlegables } from "../components/FiltrosPlegables";
+import { Tabla } from "../components/Tabla";
 import { api } from "../lib/api";
 import { useConsulta } from "../lib/useConsulta";
 import { fechaCorta } from "../lib/formato";
@@ -119,6 +121,7 @@ export function Bitacora() {
         </div>
       </header>
 
+      <FiltrosPlegables>
       <form className="filtros filtros-bitacora" onSubmit={aplicar}>
         <div className="campo">
           <span className="campo-rotulo">Usuario</span>
@@ -182,6 +185,7 @@ export function Bitacora() {
           <button type="button" className="boton boton-texto" onClick={() => filtrar(inicial)}>Quitar filtros</button>
         )}
       </form>
+      </FiltrosPlegables>
 
       {(filtros.idEntidad || filtros.idUsuario) && (
         <p className="filtros-activos">
@@ -211,7 +215,7 @@ export function Bitacora() {
       {bitacora.datos && filas.length === 0 ? (
         <div className="vacio"><p>No hay operaciones con estos filtros.</p></div>
       ) : (
-        <div className="tabla-contenedor" tabIndex={0}>
+        <Tabla>
           <table className="tabla">
             <thead>
               <tr>
@@ -265,7 +269,7 @@ export function Bitacora() {
               ))}
             </tbody>
           </table>
-        </div>
+        </Tabla>
       )}
     </div>
   );

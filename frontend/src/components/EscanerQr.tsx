@@ -39,7 +39,7 @@ async function leerConJsQr(lienzo: HTMLCanvasElement): Promise<string | null> {
   return jsQR(img.data, img.width, img.height, { inversionAttempts: "dontInvert" })?.data ?? null;
 }
 
-export function EscanerQr({ className = "boton boton-primario" }: { className?: string }) {
+export function EscanerQr({ className = "boton boton-secundario" }: { className?: string }) {
   const [abierto, setAbierto] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
@@ -150,14 +150,14 @@ export function EscanerQr({ className = "boton boton-primario" }: { className?: 
 
   return (
     <>
-      <button type="button" className={className} onClick={() => setAbierto(true)}>
+      <button type="button" className={className} aria-label="Escanear QR de entrada" onClick={() => setAbierto(true)}>
         <svg className="icono-boton" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
           <path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2" />
           <rect x="7" y="7" width="4" height="4" />
           <rect x="13" y="13" width="4" height="4" />
           <path d="M13 7h4v2M7 15v2h2" />
         </svg>
-        <span>Escanear QR<span className="solo-ancho"> de entrada</span></span>
+        <span><span className="solo-ancho">Escanear </span>QR<span className="solo-ancho"> de entrada</span></span>
       </button>
       <Dialogo
         abierto={abierto}

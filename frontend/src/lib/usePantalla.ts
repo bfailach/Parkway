@@ -13,8 +13,14 @@ export function useConsultaCss(consulta: string) {
   return v;
 }
 
+/** Desde este ancho el menú va a la izquierda; por debajo, abajo como en una app. */
+export const PANTALLA_CON_MENU = "(min-width: 1000px)";
+
 /**
  * Pantalla donde cada sección del panel cabe completa, sin desplazar la
  * página (ajuste.css usa la misma medida).
  */
 export const PANTALLA_AMPLIA = "(min-width: 1000px) and (min-height: 600px)";
+
+/** Celular: tablas en tarjetas, filtros plegados y ventanas desde abajo. */
+export const PANTALLA_CELULAR = "(max-width: 560px)";

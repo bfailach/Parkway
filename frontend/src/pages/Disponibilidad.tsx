@@ -1,12 +1,12 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { api, EspacioMapa, Parqueadero, Registro } from "../lib/api";
 import { useConsulta } from "../lib/useConsulta";
-import { duracion, horaCorta, nombreTipo, pesos, pluralTipo } from "../lib/formato";
+import { duracion, horaCorta, nombreTipo, pesos } from "../lib/formato";
 import { leerApariencia } from "../lib/apariencia";
 import { Placa } from "../components/Placa";
 import { VistaVehiculo } from "../components/VistaVehiculo";
 import { MapaEspacios } from "../components/MapaEspacios";
-import { Odometro } from "../components/Odometro";
+import { Cupo } from "../components/Cupo";
 import { PrediccionOcupacion } from "../components/PrediccionOcupacion";
 import { PronosticoDia } from "../components/PronosticoDia";
 import { SalidaDialogo } from "../components/SalidaDialogo";
@@ -75,8 +75,8 @@ export function Disponibilidad({ sede, esPersonal }: { sede: Parqueadero; esPers
     <div className="pagina pagina-disponibilidad">
       <header className="pagina-cabeza">
         <div>
-          <h1 className="pagina-titulo">{sede.nombre}</h1>
-          <p className="pagina-sub">{sede.direccion}</p>
+          <h1 className="pagina-titulo">{esPersonal ? "Disponibilidad" : "Cupos por sede"}</h1>
+          <p className="pagina-sub">{sede.nombre}, {sede.direccion}</p>
         </div>
         {r && (
           <p className="actualizado">
@@ -91,31 +91,9 @@ export function Disponibilidad({ sede, esPersonal }: { sede: Parqueadero; esPers
       <div className="disponibilidad-resumen">
       {r && (
         <section className="cupos" aria-label="Cupos libres por tipo de vehículo">
-          {r.porTipo.map((t) => {
-            const util = t.total - t.fuera_de_servicio;
-            const pct = util ? Math.round((t.ocupados / util) * 100) : 0;
-            const nivel = t.libres === 0 ? "lleno" : pct >= 80 ? "alto" : "normal";
-            const activo = tipo === t.id_tipo;
-            return (
-              <button
-                key={t.id_tipo}
-                className={`cupo cupo-${nivel} ${activo ? "cupo-activo" : ""}`}
-                aria-pressed={activo}
-                onClick={() => setTipo(activo ? null : t.id_tipo)}
-                title={activo ? "Mostrar todos los tipos" : `Resaltar ${pluralTipo(t.tipo).toLowerCase()} libres en el plano`}
-              >
-                <span className="cupo-tipo">{pluralTipo(t.tipo)}</span>
-                <Odometro valor={t.libres} className="cupo-libres" />
-                <span className="cupo-detalle">
-                  {t.libres === 0 ? "Sin cupos" : t.libres === 1 ? "cupo libre" : "cupos libres"} de {util}
-                  {t.reservados > 0 && <span className="cupo-reservados">{t.reservados} {t.reservados === 1 ? "reservado" : "reservados"}</span>}
-                </span>
-                <span className="cupo-barra" role="img" aria-label={`${pct} % ocupado`}>
-                  <span style={{ transform: `scaleX(${pct / 100})` }} />
-                </span>
-              </button>
-            );
-          })}
+          {r.porTipo.map((t) => (
+            <Cupo key={t.id_tipo} t={t} activo={tipo === t.id_tipo} onElegir={() => setTipo(tipo === t.id_tipo ? null : t.id_tipo)} />
+          ))}
         </section>
       )}
 

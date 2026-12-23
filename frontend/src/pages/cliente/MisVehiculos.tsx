@@ -12,13 +12,13 @@ export function MisVehiculos({ tipos }: { tipos: TipoVehiculo[] }) {
 
   return (
     <div className="pagina pagina-dividida">
+      <header className="pagina-cabeza">
+        <div>
+          <h1 className="pagina-titulo">Mis vehículos</h1>
+          <p className="pagina-sub">Solo puedes reservar con los vehículos registrados en tu cuenta.</p>
+        </div>
+      </header>
       <div>
-        <header className="pagina-cabeza">
-          <div>
-            <h1 className="pagina-titulo">Mis vehículos</h1>
-            <p className="pagina-sub">Solo puedes reservar con los vehículos registrados en tu cuenta.</p>
-          </div>
-        </header>
         {vehiculos.error && <p className="alerta alerta-error" role="alert">{vehiculos.error}</p>}
         {vehiculos.datos && lista.length === 0 ? (
           <div className="vacio"><p>Aún no tienes vehículos. Agrega la placa con el formulario.</p></div>

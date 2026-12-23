@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { FiltrosPlegables } from "../../components/FiltrosPlegables";
+import { Tabla } from "../../components/Tabla";
 import {
   api, FiltrosReporte, Parqueadero, ReporteIngresos, ReporteOcupacion, ReporteRotacion, TipoReporte, TipoVehiculo,
 } from "../../lib/api";
@@ -77,11 +79,17 @@ export function Reportes({ sedes, tipos }: { sedes: Parqueadero[]; tipos: TipoVe
           <h1 className="pagina-titulo">Reportes</h1>
           <p className="pagina-sub">Cómo se usan las sedes y cuánto producen. Cada reporte se descarga en CSV para Excel.</p>
         </div>
+        <div className="conmutador" role="tablist" aria-label="Reportes">
+          {PESTANAS.map((p) => (
+            <button key={p.id} role="tab" aria-selected={pestana === p.id} onClick={() => setPestana(p.id)}>{p.nombre}</button>
+          ))}
+        </div>
         <button className="boton boton-primario" onClick={descargar} disabled={descargando || !reporte.datos}>
           {descargando ? "Descargando..." : "Descargar CSV"}
         </button>
       </header>
 
+      <FiltrosPlegables>
       <div className="filtros-historial filtros-reporte">
         <div className="filtros">
           <div className="campo">
@@ -130,14 +138,7 @@ export function Reportes({ sedes, tipos }: { sedes: Parqueadero[]; tipos: TipoVe
           ))}
         </div>
       </div>
-
-      <nav className="pestanas-reporte" aria-label="Reportes">
-        {PESTANAS.map((p) => (
-          <button key={p.id} className="nav-item" aria-current={pestana === p.id ? "page" : undefined} onClick={() => setPestana(p.id)}>
-            {p.nombre}
-          </button>
-        ))}
-      </nav>
+      </FiltrosPlegables>
 
       <p className="tenue resumen-bitacora">{sedeNombre}, del {filtros.desde.split("-").reverse().join("/")} al {filtros.hasta.split("-").reverse().join("/")}.</p>
       {errorDescarga && <p className="alerta alerta-error" role="alert">{errorDescarga}</p>}
@@ -236,7 +237,7 @@ function VistaOcupacion({ r }: { r: ReporteOcupacion }) {
           formato={(v) => pct(v, 1)}
         />
       </section>
-      <div className="tabla-contenedor" tabIndex={0}>
+      <Tabla tarjetas={false}>
         <table className="tabla">
           <thead>
             <tr>
@@ -261,7 +262,7 @@ function VistaOcupacion({ r }: { r: ReporteOcupacion }) {
             ))}
           </tbody>
         </table>
-      </div>
+      </Tabla>
       </div>
     </>
   );
@@ -282,7 +283,7 @@ function VistaRotacion({ r }: { r: ReporteRotacion }) {
           { rotulo: "Espacios sin uso", valor: `${s.sinUso} de ${s.espacios}`, nota: s.sinUso ? "candidatos a revisar" : undefined },
         ]}
       />
-      <div className="tabla-contenedor" tabIndex={0}>
+      <Tabla tarjetas={false}>
         <table className="tabla">
           <thead>
             <tr>
@@ -309,7 +310,7 @@ function VistaRotacion({ r }: { r: ReporteRotacion }) {
             ))}
           </tbody>
         </table>
-      </div>
+      </Tabla>
       {filas.length > 50 && (
         <button className="boton boton-texto" onClick={() => setTodos(!todos)}>
           {todos ? "Ver solo los 50 primeros" : `Ver los ${filas.length} espacios`}
@@ -356,7 +357,7 @@ function VistaIngresos({ r }: { r: ReporteIngresos }) {
           ))}
         </dl>
       )}
-      <div className="tabla-contenedor" tabIndex={0}>
+      <Tabla tarjetas={false}>
         <table className="tabla">
           <thead>
             <tr>
@@ -387,7 +388,7 @@ function VistaIngresos({ r }: { r: ReporteIngresos }) {
             ))}
           </tbody>
         </table>
-      </div>
+      </Tabla>
       </div>
     </>
   );

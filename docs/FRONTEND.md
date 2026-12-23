@@ -61,19 +61,17 @@ solo se crea con la autorización de datos personales (Ley 1581 de 2012).
 
 ## Pantallas del cliente
 
-Pestañas: Mi parqueo, Mis vehículos, Cupos por sede, Mi historial y
+Secciones: Mi parqueo, Mis vehículos, Cupos por sede, Mi historial y
 Notificaciones.
 
-- **Mi parqueo.** Si tiene una reserva, muestra el espacio, la cuenta
-  regresiva de 30 minutos y el plano 3D con su plaza parpadeando en azul. Si
-  su vehículo está dentro, lo muestra de cerca en su espacio, con el tiempo y
-  el valor acumulado unidos a la carrocería (se actualizan cada segundo). Se
-  gira arrastrando o con las flechas del teclado, y **Ver en el edificio**
-  cambia al plano 3D con su plaza resaltada. Con una reserva se ve en su
-  espacio reservado, y sin nada activo se ve el vehículo elegido para reservar. Si no tiene nada activo, muestra
-  el formulario para reservar con el horario de la sede. Si la sede está
-  cerrada o cierra antes de que venza la reserva, el botón se desactiva y el
-  backend también rechaza la reserva.
+- **Mi parqueo.** El vehículo en 3D ocupa la mayor parte y a su lado (debajo,
+  en el celular) van sus datos, con el mismo diseño en los tres casos. Dentro:
+  el espacio, el tiempo y el valor acumulado, que se actualizan cada segundo.
+  Con reserva: el espacio y la cuenta regresiva de 30 minutos. Sin nada
+  activo: el formulario para reservar, con el horario de la sede. **Edificio**
+  cambia al plano con su plaza resaltada, y el vehículo se gira arrastrando o
+  con las flechas del teclado. Si la sede está cerrada o cierra antes de que
+  venza la reserva, el botón se desactiva y el backend también la rechaza.
 - **Mis vehículos.** Agrega placas con la validación por tipo. Marca y color
   se eligen de una lista con la opción "Otro" al final; las marcas cambian
   según sea carro o moto. Las bicicletas no tienen placa ni marca: al
@@ -489,7 +487,8 @@ frontend/src/
 │   ├── formato.ts          # Pesos, horas, duraciones y formatos de placa
 │   ├── apariencia.ts       # Tema y opciones de accesibilidad
 │   └── ruta.ts             # Rutas por hash (#/, #/ingresar, #/panel)
-└── styles.css              # Estilos y variables de color
+├── ajuste.css              # Marco: menú, barra inferior y ajuste a la pantalla
+└── styles.css              # Identidad: variables y piezas comunes (docs/DISENO.md)
 ```
 
 ## Diseño y accesibilidad
@@ -501,13 +500,10 @@ quedan visibles. Si el contenido no cabe, por ejemplo con la letra muy grande,
 la sección se desplaza completa. `lib/usePantalla.ts` usa la misma medida para
 decidir si el formulario de reserva va al lado del vehículo o en una ventana.
 
-- **Temas:** oscuro (por defecto) y claro, con un botón en el encabezado.
-- **Colores:** fondo negro, azul `#2f7bea` para botones, enlaces y foco, y
-  amarillo `#f5c518` solo para placas. En los planos, verde es libre, rojo
-  ocupado y azul reservado.
-- **Tipografía:** Big Shoulders Display para títulos, inspirada en los rótulos
-  de parqueadero, y Barlow para el texto. Las dos se incluyen en el proyecto,
-  así que la interfaz funciona sin internet.
+- **Temas:** oscuro (por defecto) y claro, con un botón en el menú (en Más, en el celular).
+- **Identidad:** colores, letra, medidas y reglas en [DISENO.md](DISENO.md).
+  Las dos familias de letra se incluyen en el proyecto, así que la interfaz
+  funciona sin internet.
 - **Listas de selección propias** que siempre se abren hacia abajo y se
   manejan con teclado (flechas, Enter, Escape y letra inicial).
 - **Accesibilidad:** foco visible, etiquetas en todos los campos, mensajes de
@@ -523,7 +519,8 @@ decidir si el formulario de reserva va al lado del vehículo o en una ventana.
 interfaz como app nativa. `src/lib/plataforma.ts` dice si la página corre en
 la app (`esAppNativa`) y arma las URL de la API y del WebSocket con
 `VITE_API_URL`. `src/lib/nativo.ts` agrupa lo que cambia en el teléfono: la
-barra de estado sigue al tema, el botón atrás cierra ventanas y vuelve, los
+barra de estado sigue al tema, el botón atrás cierra ventanas, vuelve a
+la primera sección del panel y desde ahí minimiza la app, los
 avisos salen como notificaciones de Android, los CSV se comparten con el menú
 del sistema y los enlaces del QR abren la app. El inicio de sesión con Google
 usa el selector de cuentas de Android. Los detalles están en

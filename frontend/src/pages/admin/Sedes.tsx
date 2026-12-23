@@ -1,4 +1,5 @@
 import { FormEvent, lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { Tabla } from "../../components/Tabla";
 import { api, ApiError, DatosSede, EspacioMapa, Horario, Operador, SedeAdmin, TipoVehiculo } from "../../lib/api";
 import { useConsulta } from "../../lib/useConsulta";
 import { NOMBRE_DIA, nombreTipo, pesos, pluralTipo, resumenHorario } from "../../lib/formato";
@@ -421,7 +422,7 @@ function EditorSede({ id, tipos, operadores, onSalir }: { id: number | null; tip
             </div>
             {err("pisos") && <p className="campo-error">{err("pisos")}</p>}
             {err("espacios") && <p className="campo-error">{err("espacios")}</p>}
-            <div className="tabla-contenedor" tabIndex={0}>
+            <Tabla tarjetas={false}>
               <table className="tabla tabla-editor">
                 <caption className="visualmente-oculto">Espacios por piso</caption>
                 <thead>
@@ -457,8 +458,8 @@ function EditorSede({ id, tipos, operadores, onSalir }: { id: number | null; tip
                   ))}
                 </tbody>
               </table>
-            </div>
-            <div className="tabla-contenedor tabla-tarifas" tabIndex={0}>
+            </Tabla>
+            <Tabla tarjetas={false} className="tabla-tarifas">
               <table className="tabla tabla-editor">
                 <caption className="visualmente-oculto">Tarifas de la sede</caption>
                 <thead>
@@ -504,7 +505,7 @@ function EditorSede({ id, tipos, operadores, onSalir }: { id: number | null; tip
                   })}
                 </tbody>
               </table>
-            </div>
+            </Tabla>
             {/* Decreto 026 de 2026: topes por minuto según la certificación de la sede. */}
             <label className="casilla casilla-sello">
               <input type="checkbox" checked={f.selloOro} onChange={(e) => set({ selloOro: e.target.checked })} />
