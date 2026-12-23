@@ -4,6 +4,7 @@ import { useConsulta } from "../lib/useConsulta";
 import { duracion, horaCorta, nombreTipo, pesos, pluralTipo } from "../lib/formato";
 import { leerApariencia } from "../lib/apariencia";
 import { Placa } from "../components/Placa";
+import { VistaVehiculo } from "../components/VistaVehiculo";
 import { MapaEspacios } from "../components/MapaEspacios";
 import { Odometro } from "../components/Odometro";
 import { PrediccionOcupacion } from "../components/PrediccionOcupacion";
@@ -56,6 +57,16 @@ export function Disponibilidad({ sede, esPersonal }: { sede: Parqueadero; esPers
   const espaciosDelPiso = piso == null ? mapa.datos ?? [] : (mapa.datos ?? []).filter((e) => (e.piso ?? 1) === piso);
   const seleccion = (mapa.datos ?? []).find((e) => e.id_espacio === idSeleccion) ?? null;
   const seleccionar = (id: number) => setIdSeleccion((actual) => (actual === id ? null : id));
+
+  // En el plano 3D, el personal ve de cerca el vehículo de la plaza que elige.
+  const [sinCerca, setSinCerca] = useState(false);
+  const [activo, setActivo] = useState<Registro | null>(null);
+  const cerca = esPersonal && !sinCerca && vista === "3d" && seleccion?.estado === "OCUPADO" && !!seleccion.placa ? seleccion : null;
+  // Queda montada al volver al edificio: la siguiente se abre al instante.
+  const ultima = useRef<EspacioMapa | null>(null);
+  if (cerca) ultima.current = cerca;
+  const angosta = useAngosta();
+  const datosCerca = cerca && activo?.id_registro === cerca.id_registro ? activo : null;
 
   const r = resumen.datos;
 
@@ -142,7 +153,7 @@ export function Disponibilidad({ sede, esPersonal }: { sede: Parqueadero; esPers
         </div>
 
         {vista === "3d" && mapa.datos && (
-          <div className="visor-3d">
+          <div className={`visor-3d ${cerca ? "visor-cerca" : ""}`}>
             <Suspense fallback={<div className="visor-cargando">Cargando plano 3D...</div>}>
               <Escena
                 key={sede.id_parqueadero}
@@ -153,15 +164,36 @@ export function Disponibilidad({ sede, esPersonal }: { sede: Parqueadero; esPers
                 resaltarId={idSeleccion}
                 pisoVisible={piso}
                 onSeleccionar={(p: Plaza) => seleccionar(p.id_espacio)}
+                pausada={!!cerca}
               />
             </Suspense>
+            {ultima.current && (
+              <VistaVehiculo
+                className="vista-sobre"
+                oculta={!cerca}
+                tipo={ultima.current.tipo}
+                marca={ultima.current.marca}
+                color={ultima.current.color}
+                placa={ultima.current.placa}
+                espacio={ultima.current.codigo}
+                semilla={ultima.current.id_espacio}
+                tiempo={datosCerca?.minutos_transcurridos != null ? duracion(datosCerca.minutos_transcurridos) : null}
+                valor={datosCerca ? pesos(datosCerca.valor_estimado) : null}
+                margenDerecho={angosta ? 0 : 314}
+                alFallar={() => setSinCerca(true)}
+              >
+                <button className="boton boton-secundario vista-volver" onClick={() => setIdSeleccion(null)}>Volver al edificio</button>
+              </VistaVehiculo>
+            )}
             <p className="visor-ayuda">
-              {esPersonal
+              {cerca
+                ? "Arrastra para girar el vehículo."
+                : esPersonal
                 ? "Arrastra para girar, rueda para acercar. Haz clic en una plaza para ver el vehículo."
                 : "Arrastra para girar, rueda para acercar. Las plazas con luz verde están libres."}
             </p>
             {seleccion && (
-              <DetalleEspacio espacio={seleccion} sede={sede} esPersonal={esPersonal} onCerrar={() => setIdSeleccion(null)} onSalida={setRegistro} flotante />
+              <DetalleEspacio espacio={seleccion} sede={sede} esPersonal={esPersonal} onCerrar={() => setIdSeleccion(null)} onSalida={setRegistro} alCargar={setActivo} sinCobro={!!cerca} flotante />
             )}
           </div>
         )}
@@ -190,6 +222,19 @@ export function Disponibilidad({ sede, esPersonal }: { sede: Parqueadero; esPers
   );
 }
 
+/** Pantalla angosta: la ficha va debajo de la escena y no encima. */
+function useAngosta() {
+  const consulta = "(max-width: 900px)";
+  const [v, setV] = useState(() => window.matchMedia(consulta).matches);
+  useEffect(() => {
+    const m = window.matchMedia(consulta);
+    const f = () => setV(m.matches);
+    m.addEventListener("change", f);
+    return () => m.removeEventListener("change", f);
+  }, []);
+  return v;
+}
+
 const ESTADO: Record<EspacioMapa["estado"], string> = {
   LIBRE: "Libre",
   OCUPADO: "Ocupado",
@@ -208,6 +253,8 @@ function DetalleEspacio({
   esPersonal,
   onCerrar,
   onSalida,
+  alCargar,
+  sinCobro = false,
   flotante = false,
 }: {
   espacio: EspacioMapa;
@@ -215,6 +262,10 @@ function DetalleEspacio({
   esPersonal: boolean;
   onCerrar: () => void;
   onSalida: (r: Registro) => void;
+  /** Avisa los datos de la visita cuando llegan. */
+  alCargar?: (r: Registro | null) => void;
+  /** El tiempo y el valor ya se ven sobre el vehículo. */
+  sinCobro?: boolean;
   flotante?: boolean;
 }) {
   const [registro, setRegistro] = useState<Registro | null>(null);
@@ -227,7 +278,12 @@ function DetalleEspacio({
     let vigente = true;
     api
       .activos(sede.id_parqueadero, e.placa)
-      .then((lista) => vigente && setRegistro(lista.find((r) => r.id_registro === e.id_registro) ?? null))
+      .then((lista) => {
+        if (!vigente) return;
+        const visita = lista.find((r) => r.id_registro === e.id_registro) ?? null;
+        setRegistro(visita);
+        alCargar?.(visita);
+      })
       .catch((x) => vigente && setError(x.message));
     return () => {
       vigente = false;
@@ -254,8 +310,8 @@ function DetalleEspacio({
             <div><dt>Vehículo</dt><dd>{vehiculo}</dd></div>
             {esPersonal && <div><dt>Dueño</dt><dd>{e.cliente ?? "Visitante sin cuenta"}</dd></div>}
             {esPersonal && e.fecha_ingreso && <div><dt>Ingresó</dt><dd>{horaCorta(e.fecha_ingreso)}</dd></div>}
-            {registro && <div><dt>Tiempo</dt><dd>{duracion(registro.minutos_transcurridos)}</dd></div>}
-            {registro && <div><dt>Valor hasta ahora</dt><dd>{pesos(registro.valor_estimado)}</dd></div>}
+            {registro && !sinCobro && <div><dt>Tiempo</dt><dd>{duracion(registro.minutos_transcurridos)}</dd></div>}
+            {registro && !sinCobro && <div><dt>Valor hasta ahora</dt><dd>{pesos(registro.valor_estimado)}</dd></div>}
           </dl>
           {error && <p className="alerta alerta-error">{error}</p>}
           {esPersonal && (

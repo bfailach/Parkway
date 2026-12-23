@@ -1,10 +1,11 @@
 import { FormEvent, lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
-import { api, ApiError, Parqueadero, Reserva, VehiculoCliente } from "../../lib/api";
+import { api, ApiError, EstadoCliente, Parqueadero, Reserva, VehiculoCliente } from "../../lib/api";
 import { PrediccionOcupacion } from "../../components/PrediccionOcupacion";
 import { useConsulta } from "../../lib/useConsulta";
 import { calcularCobro } from "../../lib/tarifa";
 import { duracion, horaCorta, nombreTipo, pesos, resumenHorario } from "../../lib/formato";
 import { useApariencia } from "../../lib/apariencia";
+import { VistaVehiculo } from "../../components/VistaVehiculo";
 import { MapaEspacios } from "../../components/MapaEspacios";
 import { Placa } from "../../components/Placa";
 import { crearControl, soportaWebGL } from "../../three/control";
@@ -56,12 +57,21 @@ export function MiParqueo({
   const e = estado.datos;
   const disponibles = (vehiculos.datos ?? []).filter((v) => !v.dentro && !v.con_reserva);
 
+  // Vista 3D del vehículo, salvo que el navegador no pueda o el cliente prefiera el plano 2D.
+  const { plano2d } = useApariencia();
+  const [sin3d, setSin3d] = useState(false);
+  const con3d = useMemo(soportaWebGL, []) && !plano2d && !sin3d;
+  // Si lo único activo es un vehículo dentro, el título va sobre la escena.
+  const tituloEncima = con3d && !!e && e.dentro.length > 0 && e.reservas.length === 0 && !estado.error;
+
   return (
-    <div className="pagina">
+    <div className={`pagina ${tituloEncima ? "pagina-vehiculo" : ""}`}>
       <header className="pagina-cabeza">
         <div>
           <h1 className="pagina-titulo">Mi parqueo</h1>
-          <p className="pagina-sub">Tus reservas y tus vehículos dentro del parqueadero, en tiempo real.</p>
+          <p className="pagina-sub">
+            {tituloEncima ? "Arrastra para girar la vista." : "Tus reservas y tus vehículos dentro del parqueadero, en tiempo real."}
+          </p>
         </div>
         {/* Entrada con QR sin salir de Parkway */}
         <EscanerQr />
@@ -73,34 +83,16 @@ export function MiParqueo({
         <ReservaActiva key={r.id_reserva} reserva={r} ahora={ahora} minutos={e.minutosReserva} onCambio={recargar} />
       ))}
 
-      {e?.dentro.map((r) => {
-        const min = Math.max(1, Math.ceil((ahora - new Date(r.fecha_ingreso).getTime()) / 60000));
-        const cobro = r.valor_hora != null ? calcularCobro(min, r) : null;
-        return (
-          <section key={r.id_registro} className="tarjeta-dentro" aria-label={`Vehículo ${r.placa} dentro del parqueadero`}>
-            <div className="tarjeta-dentro-espacio">
-              <span className="tenue">Tu vehículo está en</span>
-              <strong>{r.codigo_espacio}</strong>
-              <span>{r.sede}</span>
-            </div>
-            <div className="tarjeta-dentro-datos">
-              <Placa placa={r.placa} tamano="md" />
-              <dl className="tiquete-datos">
-                <div><dt>Ingresó</dt><dd>{horaCorta(r.fecha_ingreso)}</dd></div>
-                <div><dt>Tiempo</dt><dd>{duracion(min)}</dd></div>
-                {/* Transparencia: el tipo con el que se registró define la tarifa */}
-                <div><dt>Registrado como</dt><dd>{nombreTipo(r.tipo)}</dd></div>
-              </dl>
-            </div>
-            <div className="tarjeta-dentro-valor">
-              <span className="tenue">Valor hasta ahora</span>
-              <strong>{pesos(cobro?.total ?? null)}</strong>
-              <span className="tenue">Tarifa de {nombreTipo(r.tipo).toLowerCase()}: {pesos(r.valor_hora)} la hora, {pesos(r.valor_fraccion)} cada 15 min</span>
-              <span className="tenue nota">¿El tipo o la placa no son los de tu vehículo? Díselo al operador antes de salir para que lo corrija.</span>
-            </div>
-          </section>
-        );
-      })}
+      {e?.dentro.map((r) => (
+        <VehiculoDentro
+          key={r.id_registro}
+          registro={r}
+          piso={vehiculos.datos?.find((v) => v.placa === r.placa)?.piso ?? null}
+          ahora={ahora}
+          con3d={con3d}
+          alFallar3d={() => setSin3d(true)}
+        />
+      ))}
 
       {vehiculos.datos && vehiculos.datos.length === 0 ? (
         <div className="vacio vacio-accion">
@@ -123,6 +115,108 @@ export function MiParqueo({
         <div className="vacio"><p>Tus vehículos no están disponibles para reservar en este momento.</p></div>
       )}
     </div>
+  );
+}
+
+/** Vehículo dentro del parqueadero: dónde está, cuánto lleva y cuánto va a pagar. */
+function VehiculoDentro({
+  registro: r,
+  piso,
+  ahora,
+  con3d,
+  alFallar3d,
+}: {
+  registro: EstadoCliente["dentro"][number];
+  piso: number | null;
+  ahora: number;
+  con3d: boolean;
+  alFallar3d: () => void;
+}) {
+  const [enEdificio, setEnEdificio] = useState(false);
+  const min = Math.max(1, Math.ceil((ahora - new Date(r.fecha_ingreso).getTime()) / 60000));
+  const cobro = r.valor_hora != null ? calcularCobro(min, r) : null;
+  const tarifa = `${pesos(r.valor_hora)} la hora, ${pesos(r.valor_fraccion)} cada 15 min`;
+  const nota = "¿El tipo o la placa no son los de tu vehículo? Díselo al operador antes de salir para que lo corrija.";
+
+  if (con3d) {
+    return (
+      <section className="vehiculo-dentro" aria-label={`Vehículo ${r.placa} dentro del parqueadero`}>
+        <div className="vehiculo-escena">
+          <VistaVehiculo
+            tipo={r.tipo}
+            marca={r.marca}
+            color={r.color}
+            placa={r.placa}
+            espacio={r.codigo_espacio}
+            semilla={r.id_registro}
+            tiempo={duracion(min)}
+            valor={pesos(cobro?.total ?? null)}
+            oculta={enEdificio}
+            alFallar={alFallar3d}
+          />
+          {enEdificio && r.id_parqueadero != null && <EnEdificio idSede={r.id_parqueadero} codigo={r.codigo_espacio} />}
+          <div className="vehiculo-espacio">
+            <span>Tu vehículo está en</span>
+            <strong>{r.codigo_espacio}</strong>
+            <span className="vehiculo-sede">{r.sede}{piso != null ? `, piso ${piso}` : ""}</span>
+          </div>
+          <button className="boton boton-primario vehiculo-cambiar" onClick={() => setEnEdificio((v) => !v)}>
+            {enEdificio ? "Ver mi vehículo" : "Ver en el edificio"}
+          </button>
+        </div>
+        <dl className="vehiculo-datos">
+          <div><dt>Placa</dt><dd>{r.placa}</dd></div>
+          <div><dt>Ingresó</dt><dd>{horaCorta(r.fecha_ingreso)}</dd></div>
+          {/* Transparencia: el tipo con el que se registró define la tarifa */}
+          <div><dt>Registrado como</dt><dd>{nombreTipo(r.tipo)}</dd></div>
+          <div><dt>Tarifa</dt><dd>{tarifa}</dd></div>
+          <p className="tenue">{nota}</p>
+        </dl>
+      </section>
+    );
+  }
+
+  return (
+    <section className="tarjeta-dentro" aria-label={`Vehículo ${r.placa} dentro del parqueadero`}>
+      <div className="tarjeta-dentro-espacio">
+        <span className="tenue">Tu vehículo está en</span>
+        <strong>{r.codigo_espacio}</strong>
+        <span>{r.sede}</span>
+      </div>
+      <div className="tarjeta-dentro-datos">
+        <Placa placa={r.placa} tamano="md" />
+        <dl className="tiquete-datos">
+          <div><dt>Ingresó</dt><dd>{horaCorta(r.fecha_ingreso)}</dd></div>
+          <div><dt>Tiempo</dt><dd>{duracion(min)}</dd></div>
+          <div><dt>Registrado como</dt><dd>{nombreTipo(r.tipo)}</dd></div>
+        </dl>
+      </div>
+      <div className="tarjeta-dentro-valor">
+        <span className="tenue">Valor hasta ahora</span>
+        <strong>{pesos(cobro?.total ?? null)}</strong>
+        <span className="tenue">Tarifa de {nombreTipo(r.tipo).toLowerCase()}: {tarifa}</span>
+        <span className="tenue nota">{nota}</span>
+      </div>
+    </section>
+  );
+}
+
+/** El plano 3D de la sede con el espacio del cliente resaltado. */
+function EnEdificio({ idSede, codigo }: { idSede: number; codigo: string }) {
+  const control = useRef(crearControl("panel"));
+  const plano = useConsulta(() => api.plano(idSede), [idSede], 10000, { sede: idSede });
+  const mio = plano.datos?.find((x) => x.codigo === codigo);
+  if (!plano.datos) return <div className="visor-cargando">Cargando plano 3D...</div>;
+  return (
+    <Suspense fallback={<div className="visor-cargando">Cargando plano 3D...</div>}>
+      <Escena
+        className="visor-3d-lienzo"
+        espacios={plano.datos}
+        control={control}
+        resaltarId={mio?.id_espacio ?? null}
+        pisoVisible={contarPisos(plano.datos) > 1 ? mio?.piso ?? null : null}
+      />
+    </Suspense>
   );
 }
 

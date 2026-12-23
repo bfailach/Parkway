@@ -1,17 +1,18 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import { useFrame } from "@react-three/fiber";
-import { Html } from "@react-three/drei";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { ThreeEvent, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { colorVehiculo, Distribucion, Plaza } from "./layout";
-import { Vehiculo } from "./Vehiculo";
-import { colorDeNombre } from "./modelos";
+import { Estacionado, Estacionados, Vehiculo } from "./Vehiculo";
+import { colorDeNombre } from "./colores";
 import { usePaleta } from "./tema";
-import { PisoContexto, useMat, usePiso } from "./materiales";
+import { fundirCajas, materialEscena } from "./materiales";
 import { rutaEntrada, rutaSalida, useRecorrido } from "./rutas";
+import { movimientoReducido } from "../lib/apariencia";
 
 /**
  * Plazas de la maqueta: líneas amarillas, testigo de estado al fondo de
- * cada plaza y el vehículo si está ocupada.
+ * cada plaza y el vehículo si está ocupada. Lo que se repite se dibuja
+ * junto: una malla de líneas por piso y una instancia por testigo.
  *
  * Cuando una plaza pasa a ocupada (el operador registró el ingreso), el
  * vehículo aparece en el borde de la maqueta y hace todo el recorrido hasta
@@ -32,186 +33,95 @@ const COLOR_ESTADO_CLARO: Record<string, string> = {
 };
 
 const colorDe = (p: Plaza) => colorDeNombre(p.color) ?? colorVehiculo(p.id_espacio);
-const rotacionEnPlaza = (p: Plaza): [number, number, number] => [0, p.fila === 1 ? Math.PI : 0, 0];
+const giroEnPlaza = (p: Plaza) => (p.fila === 1 ? Math.PI : 0);
 
-/** Vehículo estacionado; si acaba de llegar, recorre la maqueta hasta la plaza. */
-function VehiculoEnPlaza({ plaza, dist, llega }: { plaza: Plaza; dist: Distribucion; llega: boolean }) {
-  const ref = useRef<THREE.Group>(null);
-  const { fantasma } = usePiso();
-  const [enCamino, setEnCamino] = useState(llega);
-  // La ruta se calcula una sola vez, al montarse: las consultas siguientes
-  // ya no traen la plaza como recién ocupada.
-  const [ruta] = useState(() => (llega ? rutaEntrada(dist, plaza) : null));
-  useRecorrido(enCamino ? ruta : null, ref, () => setEnCamino(false));
-  return (
-    <Vehiculo
-      key={fantasma ? "f" : "n"}
-      ref={ref}
-      tipo={plaza.tipo}
-      color={colorDe(plaza)}
-      marca={plaza.marca}
-      placa={plaza.placa}
-      luces={enCamino}
-      fantasma={fantasma}
-      position={enCamino && ruta ? [ruta.tramos[0].curva.points[0].x, 0, ruta.tramos[0].curva.points[0].z] : [plaza.x, plaza.y, plaza.z]}
-      rotation={enCamino ? [0, Math.PI, 0] : rotacionEnPlaza(plaza)}
-    />
-  );
+interface Movimiento {
+  clave: string;
+  plaza: Plaza;
+  llega: boolean;
 }
 
-/** Vehículo que deja la plaza y se va por la barrera. */
-function VehiculoSaliendo({ plaza, dist, alTerminar }: { plaza: Plaza; dist: Distribucion; alTerminar: () => void }) {
+/** Vehículo que recorre la maqueta: hacia su plaza o hacia la salida. */
+function EnCamino({ m, dist, fantasma, alTerminar }: { m: Movimiento; dist: Distribucion; fantasma: boolean; alTerminar: (clave: string) => void }) {
   const ref = useRef<THREE.Group>(null);
-  const { fantasma } = usePiso();
-  const [ruta] = useState(() => rutaSalida(dist, plaza));
-  useRecorrido(ruta, ref, alTerminar);
+  // La ruta se calcula una sola vez, al montarse.
+  const [ruta] = useState(() => (m.llega ? rutaEntrada(dist, m.plaza) : rutaSalida(dist, m.plaza)));
+  useRecorrido(ruta, ref, () => alTerminar(m.clave));
+  const inicio = ruta.tramos[0].curva.points[0];
   return (
     <Vehiculo
-      key={fantasma ? "f" : "n"}
       ref={ref}
-      tipo={plaza.tipo}
-      color={colorDe(plaza)}
-      marca={plaza.marca}
+      tipo={m.plaza.tipo}
+      color={colorDe(m.plaza)}
+      marca={m.plaza.marca}
+      placa={m.llega ? m.plaza.placa : null}
       luces
       fantasma={fantasma}
-      position={[plaza.x, plaza.y, plaza.z]}
-      rotation={rotacionEnPlaza(plaza)}
+      position={m.llega ? [inicio.x, 0, inicio.z] : [m.plaza.x, m.plaza.y, m.plaza.z]}
+      rotation={m.llega ? [0, Math.PI, 0] : [0, giroEnPlaza(m.plaza), 0]}
     />
   );
 }
 
-function UnaPlaza({
-  plaza,
-  dist,
-  primeraCarga,
-  resaltada,
-  atenuada,
-  interactiva,
-  onSeleccionar,
-}: {
-  plaza: Plaza;
-  dist: Distribucion;
-  primeraCarga: boolean;
-  resaltada: boolean;
-  atenuada: boolean;
-  interactiva: boolean;
-  onSeleccionar?: (p: Plaza) => void;
-}) {
-  const paleta = usePaleta();
-  const { fantasma } = usePiso();
-  const linea = useMat("linea");
-  const cono = useMat("cono");
-  const blanco = useMat("blanco");
-  const [hover, setHover] = useState(false);
-  const [saliendo, setSaliendo] = useState<Plaza | null>(null);
-  const anterior = useRef<Plaza>(plaza);
-  const testigo = useRef<THREE.MeshStandardMaterial>(null);
-  // Se calcula durante el render: el vehículo lee este valor al montarse.
-  const llegaAhora = anterior.current.estado !== "OCUPADO" && plaza.estado === "OCUPADO" && !primeraCarga;
+/** Líneas y conos de un piso, y sus vehículos estacionados. */
+function PisoPlazas({ plazas, fantasma, enCamino }: { plazas: Plaza[]; fantasma: boolean; enCamino: Set<number> }) {
+  const p = usePaleta();
+  const lineas = useMemo(() => {
+    const vistas = new Set<string>();
+    const cajas: Parameters<typeof fundirCajas>[0] = [];
+    plazas.forEach((q) =>
+      [q.x - q.ancho / 2, q.x + q.ancho / 2].forEach((x) => {
+        // Dos plazas vecinas comparten la línea.
+        const clave = `${x.toFixed(2)},${q.z.toFixed(2)},${q.fondo}`;
+        if (vistas.has(clave)) return;
+        vistas.add(clave);
+        cajas.push({ tam: [0.12, 0.02, q.fondo], pos: [x, q.y + 0.012, q.z] });
+      })
+    );
+    return fundirCajas(cajas);
+  }, [plazas]);
+  useEffect(() => () => lineas.dispose(), [lineas]);
 
-  useEffect(() => {
-    // Sale el vehículo que estaba (con su placa, marca y color).
-    if (anterior.current.estado === "OCUPADO" && plaza.estado !== "OCUPADO" && !primeraCarga) setSaliendo(anterior.current);
-    anterior.current = plaza;
-  }, [plaza, primeraCarga]);
-
-  useFrame(({ clock }) => {
-    const m = testigo.current;
-    if (!m) return;
-    const base = (atenuada ? 0.12 : plaza.estado === "LIBRE" ? 1.5 : 0.8) * paleta.testigoBrillo;
-    const pulso = resaltada ? 1 + Math.sin(clock.elapsedTime * 5) * 0.8 : 1;
-    m.emissiveIntensity = base * pulso * (hover ? 1.6 : 1);
-  });
-
-  const color = (paleta.claro ? COLOR_ESTADO_CLARO : COLOR_ESTADO)[plaza.estado];
-  const fondoZ = plaza.z + (plaza.fila === 1 ? -plaza.fondo / 2 : plaza.fondo / 2);
-  const lados = [plaza.x - plaza.ancho / 2, plaza.x + plaza.ancho / 2];
-  const y = plaza.y;
-  const activa = interactiva && !fantasma;
+  const firma = plazas.map((q) => (q.estado === "OCUPADO" && !enCamino.has(q.id_espacio) ? `${q.id_espacio}${q.placa ?? ""}${q.marca ?? ""}${q.color ?? ""}` : "")).join("|");
+  const estacionados = useMemo<Estacionado[]>(
+    () =>
+      plazas
+        .filter((q) => q.estado === "OCUPADO" && !enCamino.has(q.id_espacio))
+        .map((q) => ({ id: q.id_espacio, tipo: q.tipo, marca: q.marca, color: colorDe(q), placa: q.placa, posicion: [q.x, q.y, q.z], giro: giroEnPlaza(q) })),
+    [firma, plazas[0]?.x, plazas.length] // eslint-disable-line react-hooks/exhaustive-deps
+  );
 
   return (
     <group>
-      {/* líneas laterales */}
-      {lados.map((x) => (
-        <mesh key={x} position={[x, y + 0.012, plaza.z]} material={linea}>
-          <boxGeometry args={[0.12, 0.02, plaza.fondo]} />
-        </mesh>
-      ))}
-      {/* testigo de estado al fondo de la plaza */}
-      {!fantasma && (
-        <mesh position={[plaza.x, y + 0.03, fondoZ + (plaza.fila === 1 ? 0.24 : -0.24)]}>
-          <boxGeometry args={[plaza.ancho - 0.7, 0.04, 0.14]} />
-          <meshStandardMaterial ref={testigo} color={color} emissive={color} emissiveIntensity={2} toneMapped={false} />
-        </mesh>
-      )}
-      {/* zona clicable */}
-      {activa && (
-        <mesh
-          position={[plaza.x, y + 0.02, plaza.z]}
-          rotation={[-Math.PI / 2, 0, 0]}
-          onPointerOver={(e) => {
-            e.stopPropagation();
-            setHover(true);
-            document.body.style.cursor = "pointer";
-          }}
-          onPointerOut={() => {
-            setHover(false);
-            document.body.style.cursor = "";
-          }}
-          onClick={
-            onSeleccionar
-              ? (e) => {
-                  e.stopPropagation();
-                  onSeleccionar(plaza);
-                }
-              : undefined
-          }
-        >
-          <planeGeometry args={[plaza.ancho - 0.12, plaza.fondo]} />
-          <meshBasicMaterial color={color} transparent opacity={hover ? 0.22 : resaltada ? 0.14 : 0.0} depthWrite={false} />
-        </mesh>
-      )}
-      {!activa && resaltada && !fantasma && (
-        <mesh position={[plaza.x, y + 0.02, plaza.z]} rotation={[-Math.PI / 2, 0, 0]}>
-          <planeGeometry args={[plaza.ancho - 0.12, plaza.fondo]} />
-          <meshBasicMaterial color={color} transparent opacity={0.16} depthWrite={false} />
-        </mesh>
-      )}
-
-      {plaza.estado === "OCUPADO" && (
-        <VehiculoEnPlaza key={`v${plaza.id_registro ?? ""}${plaza.placa ?? ""}`} plaza={plaza} dist={dist} llega={llegaAhora} />
-      )}
-      {saliendo && <VehiculoSaliendo plaza={{ ...plaza, ...saliendo, x: plaza.x, y: plaza.y, z: plaza.z }} dist={dist} alTerminar={() => setSaliendo(null)} />}
-      {plaza.estado === "FUERA_DE_SERVICIO" && (
-        <group position={[plaza.x, y, plaza.z]}>
+      <mesh geometry={lineas} material={materialEscena(p, "linea", fantasma)} />
+      <Estacionados lista={estacionados} fantasma={fantasma} />
+      {plazas.filter((q) => q.estado === "FUERA_DE_SERVICIO").map((q) => (
+        <group key={q.id_espacio} position={[q.x, q.y, q.z]}>
           {[-0.6, 0.6].map((dz) => (
             <group key={dz} position={[0, 0, dz]}>
-              <mesh position={[0, 0.36, 0]} material={cono}>
+              <mesh position={[0, 0.36, 0]} material={materialEscena(p, "cono", fantasma)}>
                 <coneGeometry args={[0.22, 0.72, 14]} />
               </mesh>
-              <mesh position={[0, 0.4, 0]} material={blanco}>
+              <mesh position={[0, 0.4, 0]} material={materialEscena(p, "blanco", fantasma)}>
                 <cylinderGeometry args={[0.135, 0.165, 0.1, 14]} />
               </mesh>
             </group>
           ))}
         </group>
-      )}
-
-      {activa && hover && (
-        <Html position={[plaza.x, y + (plaza.tipo === "AUTOMOVIL" ? 2.2 : 1.6), plaza.z]} center distanceFactor={18} zIndexRange={[20, 0]}>
-          <div className="etiqueta-3d">
-            <strong>{plaza.codigo}</strong>
-            <span>
-              {plaza.estado === "RESERVADO"
-                ? `Reservado${plaza.placa ? ` para ${plaza.placa}` : ""}`
-                : plaza.placa ?? (plaza.estado === "LIBRE" ? "Libre" : plaza.estado === "FUERA_DE_SERVICIO" ? "Fuera de servicio" : "Ocupado")}
-            </span>
-          </div>
-        </Html>
-      )}
+      ))}
     </group>
   );
 }
+
+const cajaTestigo = new THREE.BoxGeometry(1, 0.04, 0.14);
+const planoPlaza = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
+const M = new THREE.Matrix4();
+const Q = new THREE.Quaternion();
+const V = new THREE.Vector3();
+const S = new THREE.Vector3();
+const C = new THREE.Color();
+const materialTestigo = new THREE.MeshBasicMaterial({ toneMapped: false });
+const materialZona = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.18, depthWrite: false });
 
 export function Plazas({
   dist,
@@ -220,6 +130,7 @@ export function Plazas({
   interactiva = false,
   pisoVisible,
   onSeleccionar,
+  onApuntar,
 }: {
   dist: Distribucion;
   resaltarTipo?: number | null;
@@ -227,31 +138,158 @@ export function Plazas({
   interactiva?: boolean;
   pisoVisible?: number | null;
   onSeleccionar?: (p: Plaza) => void;
+  /** La plaza bajo el mouse, para su etiqueta. */
+  onApuntar?: (p: Plaza | null) => void;
 }) {
-  const [primeraCarga, setPrimeraCarga] = useState(true);
-  const firma = useMemo(() => dist.plazas.map((p) => p.id_espacio).join(","), [dist.plazas]);
-  useEffect(() => {
-    setPrimeraCarga(true);
-    const t = window.setTimeout(() => setPrimeraCarga(false), 300);
-    return () => window.clearTimeout(t);
-  }, [firma]);
+  const paleta = usePaleta();
+  const { invalidate } = useThree();
   const filtrado = pisoVisible != null && dist.pisos > 1;
+  const fantasma = useCallback((q: Plaza) => filtrado && q.piso !== pisoVisible, [filtrado, pisoVisible]);
 
+  // Compara con los datos anteriores para saber quién llegó y quién salió.
+  // Se hace al dibujar: así el que llega nunca aparece ya estacionado.
+  const [previa, setPrevia] = useState(dist);
+  const [movimientos, setMovimientos] = useState<Movimiento[]>([]);
+  if (previa !== dist) {
+    setPrevia(dist);
+    const antes = new Map(previa.plazas.map((q) => [q.id_espacio, q]));
+    const misma = previa.plazas.length === dist.plazas.length && dist.plazas.every((q) => antes.has(q.id_espacio));
+    const nuevos: Movimiento[] = [];
+    if (misma) {
+      dist.plazas.forEach((q) => {
+        const a = antes.get(q.id_espacio)!;
+        const clave = `${q.id_espacio}-${q.id_registro ?? a.id_registro ?? ""}-${q.placa ?? a.placa ?? ""}`;
+        if (a.estado !== "OCUPADO" && q.estado === "OCUPADO") nuevos.push({ clave: `e${clave}`, plaza: q, llega: true });
+        // Sale el vehículo que estaba, con su placa, marca y color.
+        else if (a.estado === "OCUPADO" && q.estado !== "OCUPADO") nuevos.push({ clave: `s${clave}`, plaza: { ...a, x: q.x, y: q.y, z: q.z }, llega: false });
+      });
+    }
+    if (!misma) setMovimientos([]);
+    else if (nuevos.length) {
+      const ids = new Set(nuevos.map((n) => n.plaza.id_espacio));
+      setMovimientos((m) => [...m.filter((x) => !ids.has(x.plaza.id_espacio) || !x.llega), ...nuevos]);
+    }
+  }
+  const terminar = useCallback((clave: string) => setMovimientos((m) => m.filter((x) => x.clave !== clave)), []);
+  const enCamino = useMemo(() => new Set(movimientos.filter((m) => m.llega).map((m) => m.plaza.id_espacio)), [movimientos]);
+
+  const porPiso = useMemo(() => {
+    const r = new Map<number, Plaza[]>();
+    dist.plazas.forEach((q) => r.set(q.piso, [...(r.get(q.piso) ?? []), q]));
+    return [...r];
+  }, [dist]);
+
+  // Testigos de estado y zonas resaltadas
+  const testigos = useRef<THREE.InstancedMesh>(null);
+  const zonas = useRef<THREE.InstancedMesh>(null);
+  const [apuntada, setApuntada] = useState<number | null>(null);
+  const resaltada = useCallback(
+    (q: Plaza) => q.id_espacio === resaltarId || (resaltarTipo != null && q.id_tipo === resaltarTipo && q.estado === "LIBRE"),
+    [resaltarId, resaltarTipo]
+  );
+  const colores = paleta.claro ? COLOR_ESTADO_CLARO : COLOR_ESTADO;
+  const hayPulso = useMemo(() => !movimientoReducido() && dist.plazas.some((q) => resaltada(q) && !fantasma(q)), [dist, resaltada, fantasma]);
+
+  const pintar = useCallback(
+    (t: number | null) => {
+      const m = testigos.current;
+      if (!m) return;
+      dist.plazas.forEach((q, i) => {
+        const marcada = resaltada(q);
+        if (t != null && !marcada) return;
+        const atenuada = resaltarTipo != null && q.id_tipo !== resaltarTipo;
+        const base = (atenuada ? 0.3 : q.estado === "LIBRE" ? 1.7 : 1.05) * paleta.testigoBrillo;
+        const pulso = marcada && t != null ? 1 + Math.sin(t * 5) * 0.6 : 1;
+        m.setColorAt(i, C.set(colores[q.estado]).multiplyScalar(base * pulso * (q.id_espacio === apuntada ? 1.6 : 1)));
+      });
+      if (m.instanceColor) m.instanceColor.needsUpdate = true;
+    },
+    [dist, resaltada, resaltarTipo, paleta, colores, apuntada]
+  );
+
+  useLayoutEffect(() => {
+    const a = testigos.current;
+    const b = zonas.current;
+    if (!a || !b) return;
+    Q.identity();
+    dist.plazas.forEach((q, i) => {
+      const oculta = fantasma(q);
+      const zFondo = q.z + (q.fila === 1 ? -q.fondo / 2 + 0.24 : q.fondo / 2 - 0.24);
+      a.setMatrixAt(i, M.compose(V.set(q.x, q.y + 0.03, zFondo), Q, S.set(oculta ? 0 : q.ancho - 0.7, 1, 1)));
+      b.setMatrixAt(i, M.compose(V.set(q.x, q.y + 0.022, q.z), Q, S.set(oculta ? 0 : q.ancho - 0.12, 1, q.fondo)));
+    });
+    a.instanceMatrix.needsUpdate = b.instanceMatrix.needsUpdate = true;
+    a.computeBoundingSphere();
+    b.computeBoundingSphere();
+    invalidate();
+  }, [dist, fantasma, invalidate]);
+  useLayoutEffect(() => {
+    pintar(null);
+    invalidate();
+  }, [pintar, invalidate]);
+
+  useFrame(({ clock }) => {
+    if (!hayPulso) return;
+    pintar(clock.elapsedTime);
+    invalidate();
+  });
+
+  const apuntar = (e: ThreeEvent<PointerEvent> | null) => {
+    const q = e?.instanceId != null ? dist.plazas[e.instanceId] : null;
+    if (e) e.stopPropagation();
+    if ((q?.id_espacio ?? null) === apuntada) return;
+    setApuntada(q?.id_espacio ?? null);
+    onApuntar?.(q);
+    document.body.style.cursor = q ? "pointer" : "";
+  };
+  useEffect(() => () => void (document.body.style.cursor = ""), []);
+
+  const iluminadas = dist.plazas.filter((q) => !fantasma(q) && (resaltada(q) || q.id_espacio === apuntada));
+  const n = dist.plazas.length;
   return (
     <group>
-      {dist.plazas.map((p) => (
-        <PisoContexto.Provider key={p.id_espacio} value={{ fantasma: filtrado && p.piso !== pisoVisible }}>
-          <UnaPlaza
-            plaza={p}
-            dist={dist}
-            primeraCarga={primeraCarga}
-            resaltada={p.id_espacio === resaltarId || (resaltarTipo != null && p.id_tipo === resaltarTipo && p.estado === "LIBRE")}
-            atenuada={resaltarTipo != null && p.id_tipo !== resaltarTipo}
-            interactiva={interactiva}
-            onSeleccionar={onSeleccionar}
-          />
-        </PisoContexto.Provider>
+      {porPiso.map(([piso, plazas]) => (
+        <PisoPlazas key={piso} plazas={plazas} fantasma={filtrado && piso !== pisoVisible} enCamino={enCamino} />
+      ))}
+      <instancedMesh key={`t${n}`} ref={testigos} args={[cajaTestigo, materialTestigo, n]} />
+      {/* Zonas clicables: no se dibujan, solo reciben el mouse */}
+      <instancedMesh
+        key={`z${n}`}
+        ref={zonas}
+        args={[planoPlaza, materialZona, n]}
+        visible={false}
+        {...(interactiva && {
+          onPointerMove: apuntar,
+          onPointerOut: () => apuntar(null),
+          onClick: (e: ThreeEvent<MouseEvent>) => {
+            if (e.instanceId == null || e.delta > 6) return;
+            e.stopPropagation();
+            onSeleccionar?.(dist.plazas[e.instanceId]);
+          },
+        })}
+      />
+      {iluminadas.length > 0 && <Zonas plazas={iluminadas} colores={colores} />}
+      {movimientos.map((m) => (
+        <EnCamino key={m.clave} m={m} dist={dist} fantasma={fantasma(m.plaza)} alTerminar={terminar} />
       ))}
     </group>
   );
+}
+
+/** Relleno de color sobre las plazas resaltadas. */
+function Zonas({ plazas, colores }: { plazas: Plaza[]; colores: Record<string, string> }) {
+  const ref = useRef<THREE.InstancedMesh>(null);
+  useLayoutEffect(() => {
+    const m = ref.current;
+    if (!m) return;
+    Q.identity();
+    plazas.forEach((q, i) => {
+      m.setMatrixAt(i, M.compose(V.set(q.x, q.y + 0.022, q.z), Q, S.set(q.ancho - 0.12, 1, q.fondo)));
+      m.setColorAt(i, C.set(colores[q.estado]));
+    });
+    m.instanceMatrix.needsUpdate = true;
+    if (m.instanceColor) m.instanceColor.needsUpdate = true;
+    m.computeBoundingSphere();
+  });
+  return <instancedMesh key={plazas.length} ref={ref} args={[planoPlaza, materialZona, plazas.length]} raycast={() => null} />;
 }

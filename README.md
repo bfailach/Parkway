@@ -320,7 +320,7 @@ Parkway/
 | Capa | Herramientas |
 | --- | --- |
 | Interfaz | React 18, TypeScript, Vite, PWA |
-| 3D | Three.js, React Three Fiber, Drei y postprocesado |
+| 3D | Three.js, React Three Fiber y postprocesado |
 | Android | Capacitor 9 |
 | API | Node.js, Express, WebSocket, JWT, bcrypt |
 | Datos | PostgreSQL, Redis y RabbitMQ (modo distribuido) |

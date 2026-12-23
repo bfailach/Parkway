@@ -5,17 +5,12 @@ import * as THREE from "three";
  * sombra difusa de los vehículos. No se descargan imágenes.
  */
 
-const cachePlacas = new Map<string, THREE.CanvasTexture>();
-
-export function texturaPlaca(placa: string): THREE.CanvasTexture {
+/** Dibuja una placa de Bogotá en (x, y), con el ancho dado. */
+export function dibujarPlaca(g: CanvasRenderingContext2D, placa: string, x: number, y: number, ancho: number) {
   const clave = placa.toUpperCase();
-  const existente = cachePlacas.get(clave);
-  if (existente) return existente;
-
-  const c = document.createElement("canvas");
-  c.width = 256;
-  c.height = 128;
-  const g = c.getContext("2d")!;
+  g.save();
+  g.translate(x, y);
+  g.scale(ancho / 256, ancho / 256);
   g.fillStyle = "#f5c518";
   g.fillRect(0, 0, 256, 128);
   g.lineWidth = 10;
@@ -34,11 +29,24 @@ export function texturaPlaca(placa: string): THREE.CanvasTexture {
   g.fillText(texto, 128, 56);
   g.font = `700 17px "Big Shoulders Display", "Arial Narrow", sans-serif`;
   g.fillText("B O G O T Á  D . C .", 128, 108);
+  g.restore();
+}
+
+const cachePlacas = new Map<string, THREE.CanvasTexture>();
+
+export function texturaPlaca(placa: string, ancho = 256): THREE.CanvasTexture {
+  const existente = cachePlacas.get(`${placa}-${ancho}`);
+  if (existente) return existente;
+
+  const c = document.createElement("canvas");
+  c.width = ancho;
+  c.height = ancho / 2;
+  dibujarPlaca(c.getContext("2d")!, placa, 0, 0, ancho);
 
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
-  t.anisotropy = 4;
-  cachePlacas.set(clave, t);
+  t.anisotropy = 8;
+  cachePlacas.set(`${placa}-${ancho}`, t);
   return t;
 }
 

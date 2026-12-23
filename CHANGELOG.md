@@ -8,11 +8,14 @@ Aquí están los cambios importantes de Parkway. El formato sigue
 
 ### Agregado
 
+- Vista 3D del vehículo: el cliente ve su carro, moto o bicicleta en su espacio, con el tiempo y el valor, y el personal lo ve al elegir una plaza ocupada en el plano 3D.
 - Recuperación de contraseña con un código por correo. Al cambiarla se cierran las demás sesiones.
 - Registro de cambios, guía para contribuir y plantillas de issues y pull requests.
 
 ### Cambiado
 
+- La maqueta 3D tiene pintura, vidrios y reflejos más reales, y vehículos nuevos sin marca.
+- El 3D descarga menos, dibuja unas diez veces menos piezas por cuadro y no gasta batería cuando nada se mueve.
 - El README tiene el estilo de la app: portada, demostración animada, funciones por rol y recorrido de una visita. `scripts/readme_arte.py` dibuja las imágenes.
 - La API, las reglas de negocio, el tiempo real y la predicción tienen su propio documento en `docs/`.
 
