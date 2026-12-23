@@ -52,7 +52,7 @@ export function RedNeuronal({ sede }: { sede: Parqueadero }) {
   };
 
   return (
-    <div className="pagina">
+    <div className="pagina pagina-red">
       <header className="pagina-cabeza">
         <div>
           <h1 className="pagina-titulo">Red neuronal</h1>

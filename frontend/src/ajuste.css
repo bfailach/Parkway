@@ -1,0 +1,325 @@
+/* =====================================================================
+   Todo a la vista
+   En un computador, cada sección del panel cabe en la ventana. Las listas
+   largas se desplazan dentro de su recuadro, con el encabezado fijo; el
+   título, los filtros y los botones quedan siempre visibles. Si el contenido
+   no cabe (letra muy grande, ventana baja), la sección se desplaza completa.
+   La medida es la misma de lib/usePantalla.ts.
+   ===================================================================== */
+.solo-angosto { display: none; }
+.parqueo-acciones { display: flex; flex-wrap: wrap; gap: 8px; }
+.parqueo-activos { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.parqueo-activos .boton { padding: 8px 14px; gap: 8px; }
+.parqueo-activos small { font-weight: 400; opacity: 0.85; }
+.parqueo-activos [aria-pressed="true"], .parqueo-activos [aria-pressed="true"]:hover:not(:disabled) { background: var(--relleno); color: #fff; }
+.pagina-vehiculo > .parqueo-activos { position: absolute; z-index: 2; left: 0; top: 118px; }
+/* El formulario de reserva dentro de una ventana: sin fondo ni título propios */
+.dialogo .bloque-reserva { display: block; padding: 0; margin: 0; background: none; }
+.dialogo .bloque-reserva-texto { margin-bottom: 14px; }
+.dialogo .bloque-reserva-texto .bloque-titulo { display: none; }
+.dialogo .bloque-reserva-texto p { margin: 0; max-width: none; }
+
+@media (min-width: 1000px) and (min-height: 600px) {
+  .app { height: 100dvh; min-height: 0; display: flex; flex-direction: column; }
+  .barra { flex: none; padding-top: calc(8px + var(--zona-arriba)); padding-bottom: 6px; }
+  .navegacion { flex: none; }
+  .nav-item { padding: 9px 14px 8px; }
+  .contenido {
+    flex: 1 1 0; min-height: 0; width: 100%; max-width: 1480px; overflow-y: auto; scrollbar-gutter: auto;
+    display: flex; flex-direction: column; padding-top: 18px; padding-bottom: calc(18px + var(--zona-abajo));
+  }
+  .contenido > * { flex: none; }
+  .contenido > .pagina { flex: 1 1 0; min-height: 430px; display: flex; flex-direction: column; }
+  .contenido > .pagina > * { flex: none; }
+  .pagina-cabeza { margin-bottom: 14px; align-items: center; }
+  .pagina-titulo { font-size: clamp(2rem, 5.4vh, 3.25rem); }
+  .pagina-sub { margin-top: 2px; font-size: 0.9375rem; }
+  .bloque { margin-top: 14px; }
+
+  /* Listas largas: se desplazan dentro de su recuadro */
+  .contenido > .pagina > .tabla-contenedor,
+  .parte > .tabla-contenedor, .pagina-reservas .tabla-contenedor, .reporte-cuerpo > .tabla-contenedor { flex: 0 1 auto; min-height: 150px; overflow: auto; overscroll-behavior: contain; }
+  .contenido .tabla thead th { position: sticky; top: 0; z-index: 1; }
+  .contenido .tabla tfoot th, .contenido .tabla tfoot td { position: sticky; bottom: 0; }
+  .contenido .tabla-editor thead th { position: static; }
+  .contenido .tabla th, .contenido .tabla td { padding-top: 9px; padding-bottom: 9px; }
+  .contenido > .pagina > .parte { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
+
+  /* Filtros en menos alto */
+  .filtros-historial { padding: 12px 16px; margin-bottom: 12px; gap: 10px; }
+  .filtros { margin-bottom: 12px; gap: 10px 14px; }
+  .filtros .campo { gap: 4px; }
+  .filtros .campo input, .filtros .campo select, .filtros .selector-boton { padding-top: 9px; padding-bottom: 9px; }
+  .filtros .boton { padding: 10px 18px; }
+  .hoy { margin-top: 8px; }
+  .hoy dd { font-size: 1.625rem; }
+  .resumen-historial { margin: 0 0 10px; }
+  .caja { margin-bottom: 12px; }
+  .caja > div { padding: 9px 14px; }
+  .indicadores { margin-bottom: 0; }
+  .indicadores > div { padding: 8px 14px; }
+  .indicadores dd { font-size: 1.5rem; }
+  .contenido > .pagina > .reclamos { flex: 0 1 auto; min-height: 64px; max-height: 28vh; overflow-y: auto; margin-block: 0 12px; }
+
+  /* Mi parqueo */
+  .contenido:has(> .pagina-vehiculo) { max-width: none; padding: 0; }
+  .contenido:has(> .pagina-vehiculo) > :not(.pagina) { margin: 14px var(--margen); }
+  .pagina-vehiculo > .pagina-cabeza { inset: 22px var(--margen) auto; }
+  .pagina-vehiculo > .parqueo-activos { left: var(--margen); }
+  .pagina-vehiculo.con-formulario > .pagina-cabeza { right: 444px; }
+  .contenido > .pagina-vehiculo > .vehiculo-dentro { flex: 1 1 0; min-height: 0; margin: 0; display: flex; flex-direction: column; }
+  .vehiculo-dentro > .vehiculo-escena { flex: 1 1 0; min-height: 300px; height: auto; }
+  .vehiculo-datos { flex: none; padding: 14px var(--margen); gap: 8px 48px; }
+  .vehiculo-datos dd { font-size: 1.0625rem; }
+  .vehiculo-espacio strong { font-size: clamp(4rem, 13vh, 6.5rem); }
+  .vehiculo-formulario {
+    position: absolute; z-index: 3; top: 14px; right: 14px; bottom: 14px; width: 406px; display: flex; flex-direction: column;
+    overflow-y: auto; overscroll-behavior: contain; background: color-mix(in srgb, var(--superficie) 94%, transparent); border-radius: var(--radio);
+  }
+  .vehiculo-formulario .bloque-reserva { display: flex; flex-direction: column; gap: 10px; flex: 1; background: none; margin: 0; padding: 18px 20px; }
+  .vehiculo-formulario .bloque-reserva-texto p { margin-top: 2px; max-width: none; font-size: 0.9375rem; }
+  .vehiculo-formulario .bloque-titulo { font-size: 1.625rem; }
+  .vehiculo-formulario .form-reserva { flex: 1; display: flex; flex-direction: column; max-width: none; }
+  .vehiculo-formulario .form-reserva > .boton { margin-top: auto; padding: 12px 20px; }
+  .vehiculo-formulario .campo { margin-bottom: 10px; gap: 4px; }
+  .vehiculo-formulario .segmento span { padding: 7px 12px; min-width: 104px; }
+  .vehiculo-formulario .selector-boton { padding-block: 9px; }
+  .vehiculo-formulario .horario-reserva { margin-bottom: 8px; padding: 7px 10px; font-size: 0.9375rem; }
+  .vehiculo-formulario .form-reserva-cupos { margin-bottom: 6px; }
+  .vehiculo-formulario .prediccion { margin: 0 0 10px; padding: 8px 12px; gap: 4px; }
+  .contenido > .pagina > .reserva-activa { flex: 1 1 0; min-height: 0; margin: 0; grid-template-columns: minmax(300px, 360px) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+  .reserva-tarjeta { overflow-y: auto; padding: 18px 22px; gap: 4px; }
+  .reserva-codigo { font-size: clamp(4rem, 13vh, 7rem); }
+  .reserva-visor { min-height: 0; }
+  .reserva-visor-2d { overflow: auto; }
+
+  /* Disponibilidad: el resumen a la izquierda y el plano llena el resto */
+  .contenido > .pagina-disponibilidad { display: grid; grid-template-columns: 300px minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); column-gap: 16px; }
+  .pagina-disponibilidad > .pagina-cabeza, .pagina-disponibilidad > .alerta { grid-column: 1 / -1; }
+  .disponibilidad-resumen { min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+  .disponibilidad-resumen > * { flex: none; }
+  .disponibilidad-resumen .cupos { grid-template-columns: 1fr; }
+  .disponibilidad-resumen .cupo { padding: 10px 16px 11px; grid-template-areas: "num tipo" "num det" "barra barra"; grid-template-rows: 1fr 1fr; align-items: center; row-gap: 0; }
+  .disponibilidad-resumen .cupo-tipo { align-self: end; color: var(--tinta); }
+  .disponibilidad-resumen .cupo-detalle { align-self: start; font-size: 0.9375rem; line-height: 1.25; }
+  .disponibilidad-resumen .prediccion-valor { white-space: nowrap; }
+  .disponibilidad-resumen .cupo-libres { font-size: clamp(2.5rem, 7.4vh, 4.5rem); }
+  .disponibilidad-resumen .cupo-detalle { padding-bottom: 0; }
+  .disponibilidad-resumen .cupo-barra { margin-top: 6px; }
+  .disponibilidad-resumen .prediccion { margin: 0; }
+  .disponibilidad-resumen .hoy { display: grid; gap: 0; margin: 2px 0 0; }
+  .disponibilidad-resumen .hoy div { justify-content: space-between; }
+  .disponibilidad-resumen .hoy dd { font-size: 1.375rem; }
+  .disponibilidad-plano { min-height: 0; margin: 0; display: flex; flex-direction: column; }
+  .disponibilidad-plano > .bloque-cabeza { flex: none; margin-bottom: 8px; flex-wrap: nowrap; }
+  .disponibilidad-plano > .bloque-cabeza .bloque-titulo { font-size: 1.5rem; white-space: nowrap; }
+  .disponibilidad-plano .bloque-controles { flex-wrap: nowrap; }
+  .disponibilidad-plano > .visor-3d { flex: 1 1 0; height: auto; min-height: 280px; }
+  .disponibilidad-plano > .plano-con-detalle, .disponibilidad-plano > .pronostico { flex: 0 1 auto; min-height: 0; overflow-y: auto; margin: 0; }
+  .disponibilidad-plano .pronostico-grafico { max-height: calc(100dvh - 440px); min-height: 150px; }
+  .ficha-flotante { max-height: calc(100% - 28px); overflow-y: auto; gap: 9px; padding: 14px 18px 16px; }
+
+  /* Registrar ingreso: el formulario en dos columnas y el tiquete al lado */
+  .contenido > .pagina-dividida { display: grid; gap: 28px; }
+  .contenido > .pagina-ingreso { grid-template-columns: minmax(0, 1fr) 340px; }
+  .pagina-ingreso > .formulario { max-width: none; }
+  .ingreso-columnas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; margin-top: 14px; }
+  .pagina-ingreso .campo { margin-bottom: 14px; }
+  .pagina-ingreso .campo-placa .placa-entrada input { font-size: 4rem; }
+  .panel-tiquete { position: static; max-height: 100%; min-height: 0; }
+  .panel-tiquete .vacio { min-height: 0; height: min(360px, 50vh); }
+  .panel-tiquete .tiquete { padding: 18px 22px; }
+  .panel-tiquete .tiquete-espacio { padding: 8px 0 4px; }
+  .panel-tiquete .tiquete-espacio-codigo { font-size: 5rem; }
+  .panel-tiquete .tiquete-placa { padding-bottom: 12px; }
+  .panel-tiquete .tiquete-datos { margin-top: 10px; gap: 3px; }
+
+  /* Mis vehículos */
+  .contenido > .pagina-dividida:not(.pagina-ingreso) > .panel-form { padding: 20px 24px; }
+  .contenido > .pagina-dividida:not(.pagina-ingreso) .campo { margin-bottom: 14px; }
+
+  /* Notificaciones y privacidad, lado a lado */
+  .contenido > .pagina-notificaciones { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(320px, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 0 14px; align-items: start; }
+  .pagina-notificaciones > .pagina-cabeza { grid-column: 1 / -1; }
+  .pagina-notificaciones > .panel-form { max-width: none; margin: 0; padding: 16px 22px; }
+  .pagina-notificaciones .grupo-avisos { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); column-gap: 22px; align-items: start; }
+  .pagina-notificaciones .grupo-avisos .campo { grid-column: span 2; margin: 8px 0 14px; }
+  .pagina-notificaciones .grupo-avisos .campo-rotulo { min-height: 2.8em; display: flex; flex-wrap: wrap; align-content: end; gap: 0 4px; line-height: 1.35; }
+  .pagina-notificaciones .grupo-avisos .interruptor { grid-column: span 3; height: 100%; }
+
+  /* Reservas del personal: las dos listas comparten el alto */
+  .contenido > .pagina-reservas > .bloque { flex: 0 1 auto; min-height: 130px; display: flex; flex-direction: column; }
+  .pagina-reservas > .bloque > .bloque-titulo { flex: none; font-size: 1.375rem; margin-bottom: 6px; }
+  .pagina-reservas .tabla-contenedor { min-height: 90px; }
+  .pagina-reservas .vacio { min-height: 0; padding: 22px; }
+
+  /* Reportes: el gráfico y la tabla, lado a lado */
+  .pestanas-reporte { margin-bottom: 6px; }
+  .filtros-historial:not(.filtros-reporte) { grid-template-columns: auto 1fr; align-items: center; }
+  .filtros-historial:not(.filtros-reporte) > .filtros { grid-column: 1 / -1; }
+  .filtros-reporte .filtros .campo { min-width: 118px; flex: 1 1 118px; }
+  .filtros-reporte .segmentos { flex-wrap: nowrap; }
+  .pagina-reportes > .resumen-bitacora { margin: -38px 0 14px auto; font-size: 0.9375rem; line-height: 24px; }
+  .reporte-cuerpo:has(.reporte-sedes) .barras svg { max-height: calc(100dvh - 560px); min-height: 84px; }
+  .reporte-cuerpo > .reporte-sedes { margin: 4px 0 0; }
+  .reporte-cuerpo > .reporte-sedes dd { font-size: 1.25rem; line-height: 1.2; }
+  .reporte-cuerpo > .reporte-sedes .nota { font-size: 0.8125rem; }
+  .reparto-metodos { margin: 2px 0 0; font-size: 0.875rem; }
+  .pagina-reportes .filtros-historial { grid-template-columns: 1fr auto; align-items: end; }
+  .contenido > .pagina > .reporte-cuerpo { flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); grid-template-rows: auto minmax(0, 1fr); gap: 0 18px; margin-top: 10px; }
+  .reporte-cuerpo > .bloque { grid-column: 1; margin: 0; }
+  .reporte-cuerpo > .bloque .bloque-titulo { font-size: 1.375rem; }
+  .reporte-cuerpo > .reporte-sedes { grid-column: 1; align-content: start; }
+  .reporte-cuerpo > .tabla-contenedor { grid-column: 2; grid-row: 1 / -1; max-height: 100%; min-height: 0; align-self: start; }
+  .reporte-cuerpo .barras svg { max-height: calc(100dvh - 510px); min-height: 110px; }
+  .reporte-cuerpo .tabla th, .reporte-cuerpo .tabla td { padding: 7px 10px; }
+  .reporte-cuerpo .tabla thead th { white-space: normal; vertical-align: bottom; }
+
+  /* Red neuronal */
+  .red-metricas { margin-bottom: 6px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .red-metrica { padding: 8px 14px; gap: 1px; }
+  .red-metrica strong { font-size: 1.5rem; }
+  .contenido > .pagina-red > .red-cuerpo { flex: 1 1 0; min-height: 0; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); grid-template-rows: minmax(0, 1fr); align-items: stretch; }
+  .red-diagrama { display: flex; flex-direction: column; min-height: 0; overflow: hidden; padding: 12px 18px; }
+  .red-diagrama .red-svg { flex: 1 1 0; min-height: 160px; }
+  .red-diagrama > p { flex: none; }
+  .red-simulador { min-height: 0; overflow-y: auto; padding: 12px 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 2px 28px; align-content: start; }
+  .red-simulador > .red-resultado, .red-simulador > .red-origen, .red-simulador > .campo:not(.red-deslizador), .red-simulador > .red-acciones, .red-simulador > .red-vector, .red-simulador > .alerta { grid-column: 1 / -1; }
+  .red-simulador > .campo:not(.red-deslizador) { margin: 4px 0; order: -1; }
+  .red-simulador > .red-resultado, .red-simulador > .red-origen { order: -2; }
+  .red-simulador .red-y { font-size: 2.75rem; }
+  .red-simulador .red-deslizador { margin: 6px 0; gap: 2px; }
+  .red-simulador .red-acciones { margin-top: 6px; }
+  .red-simulador .red-vector { margin: 2px 0; }
+  .red-simulador .red-resultado .tenue { flex-basis: auto; }
+  .red-simulador .segmento span { padding: 5px 12px; }
+  .red-simulador .red-origen { margin: 0; }
+  .red-simulador .red-festivo { margin: 0; padding: 6px 0; border: 0; }
+  .red-simulador .boton { padding: 9px 16px; }
+}
+
+/* Portátil con la ventana baja o angosta */
+@media (min-width: 1000px) and (min-height: 600px) and (max-height: 719px), (min-width: 1000px) and (max-width: 1239px) and (min-height: 600px) {
+  .contenido { padding-top: 12px; padding-bottom: 12px; }
+  .pagina-cabeza { margin-bottom: 10px; }
+  .reserva-tarjeta { padding: 12px 20px; gap: 2px; }
+  .reserva-codigo { font-size: 4.25rem; }
+  .reserva-tarjeta .placa-md { font-size: 2.25rem; min-width: 160px; }
+  .cuenta-regresiva { margin-top: 4px; gap: 0; }
+  .cuenta-numero { font-size: 2.75rem; }
+  .reserva-nota { font-size: 0.875rem; line-height: 1.3; margin: 6px 0 0; }
+  .vehiculo-formulario { top: 10px; right: 10px; bottom: 10px; }
+  .vehiculo-formulario .bloque-reserva { padding: 12px 18px 14px; gap: 6px; }
+  .vehiculo-formulario .bloque-reserva-texto p { font-size: 0.875rem; line-height: 1.3; }
+  .vehiculo-formulario .campo { margin-bottom: 7px; gap: 2px; }
+  .vehiculo-formulario .prediccion-rotulo small { display: none; }
+  .pagina-red .red-leyenda { display: none; }
+  .red-simulador .red-y { font-size: 2.25rem; }
+  .red-simulador .red-vector { display: none; }
+  .red-simulador .red-deslizador { margin: 3px 0; }
+  .red-simulador .segmento span { padding: 3px 12px; }
+  .red-simulador > .red-acciones { grid-column: 2; align-self: center; margin: 0; flex-wrap: nowrap; gap: 6px; }
+  .red-simulador .red-acciones .boton { padding: 7px 10px; font-size: 0.8125rem; line-height: 1.2; }
+  .red-metrica strong { font-size: 1.25rem; }
+  .disponibilidad-resumen .cupo { padding: 6px 14px 8px; }
+  .disponibilidad-resumen .prediccion { padding: 8px 12px; gap: 4px; }
+  .disponibilidad-resumen .prediccion-rotulo small { display: none; }
+  .disponibilidad-resumen .prediccion-rotulo { font-size: 0.9375rem; line-height: 1.25; }
+  .disponibilidad-resumen .hoy dd { font-size: 1.25rem; line-height: 1.25; }
+  .reporte-cuerpo:not(:has(.reporte-sedes)) .barras svg { max-height: calc(100dvh - 505px); }
+}
+
+@media (min-width: 1000px) and (max-width: 1239px) {
+  .disponibilidad-plano #titulo-mapa { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .disponibilidad-plano .bloque-controles { width: 100%; }
+  .disponibilidad-plano .buscador-vehiculo { flex: 1 1 0; min-width: 0; }
+  .disponibilidad-plano .buscador-vehiculo input { width: 100%; }
+  .disponibilidad-plano .conmutador button { padding-inline: 11px; white-space: nowrap; }
+  .disponibilidad-plano .conmutador .solo-ancho { display: none; }
+}
+
+/* Celular y tableta */
+@media (max-width: 999px) {
+  /* Mi parqueo llena la pantalla: la escena toma el alto que sobra */
+  .app:has(.pagina-parqueo) { min-height: 100svh; display: flex; flex-direction: column; }
+  .app:has(.pagina-parqueo) > .contenido { flex: 1 1 auto; width: 100%; display: flex; flex-direction: column; padding-top: 12px; padding-bottom: calc(14px + var(--zona-abajo)); }
+  .contenido > .pagina-parqueo { flex: 1 1 auto; display: flex; flex-direction: column; }
+  .pagina-parqueo > .pagina-cabeza { margin-bottom: 12px; align-items: center; }
+  .pagina-parqueo > .vehiculo-dentro { flex: 1 1 auto; margin-bottom: 0; display: flex; flex-direction: column; }
+  .pagina-parqueo .vehiculo-escena { flex: 1 1 300px; height: auto; min-height: 300px; }
+  .pagina-parqueo .vehiculo-datos { flex: none; padding-top: 12px; gap: 6px 26px; }
+  .pagina-parqueo .vehiculo-datos dt { font-size: 0.875rem; }
+  .pagina-parqueo .vehiculo-datos dd { font-size: 1rem; }
+  .pagina-parqueo .vehiculo-datos p { font-size: 0.8125rem; line-height: 1.35; max-width: none; }
+  .pagina-parqueo .vehiculo-opciones { flex: none; padding-top: 12px; }
+  .pagina-parqueo > .reserva-activa { flex: 1 1 auto; margin: 0; grid-template-rows: auto minmax(260px, 1fr); }
+  .pagina-parqueo .reserva-visor { height: auto; min-height: 280px; }
+  .pagina-vehiculo > .parqueo-activos { position: static; }
+}
+@media (max-width: 560px) {
+  .solo-ancho { display: none; }
+  .solo-angosto { display: inline; }
+  /* Una sola fila: ícono, sede, controles y salir */
+  .barra { flex-wrap: nowrap; gap: 8px; padding-top: calc(10px + var(--zona-arriba)); padding-bottom: 8px; }
+  .barra .marca { flex: none; font-size: 0; gap: 0; }
+  .barra .selector-sede { flex: 1 1 0; min-width: 0; }
+  .barra .selector-sede .selector-boton { padding-inline: 10px; font-size: 0.9375rem; }
+  .barra .selector-sede .selector-boton > :first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .barra .usuario { gap: 6px; }
+  .barra .controles { gap: 4px; }
+  .barra .boton-barra { padding-inline: 10px; }
+  .contenido { padding-top: 16px; padding-bottom: calc(28px + var(--zona-abajo)); }
+  .pagina-cabeza { margin-bottom: 14px; gap: 6px 12px; }
+  .pagina-titulo { font-size: 2.25rem; }
+  .pagina-sub { font-size: 0.9375rem; line-height: 1.35; margin-top: 2px; }
+
+  /* Disponibilidad: los tres cupos en una fila y el plano enseguida */
+  .pagina-disponibilidad .cupos { grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); }
+  .pagina-disponibilidad .cupo { grid-template-columns: 1fr; grid-template-areas: "tipo" "num" "det" "barra"; padding: 10px 12px; align-items: start; }
+  .pagina-disponibilidad .cupo-tipo { font-size: 0.875rem; }
+  .pagina-disponibilidad .cupo-libres { font-size: 2.75rem; }
+  .pagina-disponibilidad .cupo-detalle { font-size: 0.8125rem; line-height: 1.25; padding: 0; }
+  .pagina-disponibilidad .cupo-barra { margin-top: 8px; }
+  .pagina-disponibilidad .prediccion { margin: 6px 0; padding: 9px 12px; gap: 4px; }
+  .pagina-disponibilidad .hoy { margin: 6px 0 0; display: grid; grid-template-columns: 1fr 1fr 1.3fr; gap: 6px; font-size: 0.8125rem; }
+  .pagina-disponibilidad .hoy div { display: grid; gap: 0; }
+  .pagina-disponibilidad .hoy dd { font-size: 1.125rem; }
+  .disponibilidad-plano { margin-top: 12px; }
+  .disponibilidad-plano .bloque-cabeza { margin-bottom: 8px; gap: 8px; }
+  .disponibilidad-plano #titulo-mapa { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .disponibilidad-plano .bloque-controles { gap: 6px; }
+  .disponibilidad-plano .conmutador button { padding: 7px 10px; font-size: 0.875rem; }
+  .disponibilidad-plano > .visor-3d:not(.visor-cerca) { height: clamp(260px, 100svh - 470px, 60vh); min-height: 260px; }
+
+  /* Registrar ingreso en una pantalla; el tiquete aparece al registrar */
+  .pagina-ingreso { gap: 20px; }
+  .pagina-ingreso .campo { margin-bottom: 12px; gap: 4px; }
+  .pagina-ingreso .segmentos { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 6px; }
+  .pagina-ingreso .segmento span { min-width: 0; padding: 8px 10px; font-size: 0.9375rem; }
+  .pagina-ingreso .campo .placa-entrada input { font-size: 3rem; }
+  .pagina-ingreso .fila-campos { grid-template-columns: 1fr 1fr; gap: 0 10px; }
+  .panel-tiquete:has(> .vacio) { display: none; }
+
+  /* Mis vehículos: cada uno en una fila */
+  .vehiculo-fila { grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; padding: 12px; }
+  .vehiculo-fila .placa-md { font-size: 1.375rem; min-width: 0; padding: 5px 10px 3px; }
+  .vehiculo-fila .placa-md .placa-ciudad { font-size: 0.5rem; }
+  .pagina-dividida { gap: 20px; }
+  .panel-form { padding: 18px 16px; }
+  .panel-form .campo { margin-bottom: 14px; }
+
+  .pagina-parqueo .pagina-sub { display: none; }
+  .pagina-parqueo .vehiculo-escena { min-height: 270px; }
+  .vehiculo-espacio .vehiculo-sede { max-width: calc(100vw - 232px); line-height: 1.25; }
+  .pagina-parqueo .pagina-titulo { font-size: 2.25rem; }
+  .pagina-parqueo .parqueo-acciones .boton { padding: 10px 14px; font-size: 0.9375rem; }
+  /* La reserva, en dos columnas dentro de la tarjeta */
+  .pagina-parqueo .reserva-tarjeta { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 14px; padding: 14px 16px; }
+  .pagina-parqueo .reserva-codigo { font-size: 3.5rem; grid-column: 1; }
+  .pagina-parqueo .reserva-sede { margin: 0; font-size: 1rem; grid-column: 1; }
+  .pagina-parqueo .reserva-tarjeta > .placa { grid-column: 2; grid-row: 1 / 4; font-size: 1.875rem; min-width: 0; padding-inline: 12px; }
+  .pagina-parqueo .cuenta-regresiva { grid-column: 1 / -1; margin-top: 6px; }
+  .pagina-parqueo .cuenta-numero { font-size: 2.25rem; }
+  .pagina-parqueo .reserva-tarjeta > .reserva-nota { grid-column: 1 / -1; margin: 4px 0 0; font-size: 0.8125rem; }
+  .pagina-parqueo .reserva-tarjeta > .boton, .pagina-parqueo .reserva-tarjeta > .reserva-acciones, .pagina-parqueo .reserva-tarjeta > .alerta { grid-column: 1 / -1; justify-self: start; }
+}

@@ -71,7 +71,7 @@ export function Reportes({ sedes, tipos }: { sedes: Parqueadero[]; tipos: TipoVe
   const sedeNombre = filtros.idParqueadero ? sedes.find((s) => s.id_parqueadero === filtros.idParqueadero)?.nombre : "Todas las sedes";
 
   return (
-    <div className="pagina">
+    <div className="pagina pagina-reportes">
       <header className="pagina-cabeza">
         <div>
           <h1 className="pagina-titulo">Reportes</h1>
@@ -223,6 +223,7 @@ function VistaOcupacion({ r }: { r: ReporteOcupacion }) {
           { rotulo: "Vehículos que llegaron", valor: num(s.llegadas, 0) },
         ]}
       />
+      <div className="reporte-cuerpo">
       <section className="bloque">
         <h2 className="bloque-titulo">Ocupación promedio por hora</h2>
         <Barras
@@ -260,6 +261,7 @@ function VistaOcupacion({ r }: { r: ReporteOcupacion }) {
             ))}
           </tbody>
         </table>
+      </div>
       </div>
     </>
   );
@@ -334,6 +336,7 @@ function VistaIngresos({ r }: { r: ReporteIngresos }) {
           { rotulo: "Mejor periodo", valor: s.mejorPeriodo ? pesos(s.mejorPeriodo.valor) : "—", nota: s.mejorPeriodo?.nombre },
         ]}
       />
+      <div className="reporte-cuerpo">
       <section className="bloque">
         <h2 className="bloque-titulo">Recaudo por periodo</h2>
         <Barras
@@ -384,6 +387,7 @@ function VistaIngresos({ r }: { r: ReporteIngresos }) {
             ))}
           </tbody>
         </table>
+      </div>
       </div>
     </>
   );

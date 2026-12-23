@@ -765,9 +765,9 @@ button.plaza-boton { cursor: pointer; }
 
 /* Panel del personal: la vista del vehículo cubre el plano */
 .vista-sobre { z-index: 4; }
-.vista-volver { position: absolute; left: 14px; top: 14px; }
+.vista-volver { position: absolute; left: 14px; bottom: 14px; }
 .visor-cerca .vista-dato strong { font-size: 2.125rem; }
-.visor-cerca .visor-ayuda { z-index: 5; }
+.visor-cerca .visor-ayuda { display: none; }
 @media (max-width: 900px) {
   .vehiculo-escena { height: 440px; }
   .vehiculo-espacio strong { font-size: 4.75rem; }
@@ -782,8 +782,6 @@ button.plaza-boton { cursor: pointer; }
   .visor-cerca { height: auto; min-height: 0; overflow: visible; }
   .visor-cerca > .visor-3d-lienzo { bottom: auto; height: 380px; visibility: hidden; }
   .visor-cerca .vista-sobre { position: relative; inset: auto; height: 380px; border-radius: var(--radio) var(--radio) 0 0; }
-  .visor-cerca .vista-dato { top: 74px; }
-  .visor-cerca .visor-ayuda { display: none; }
   .visor-cerca .ficha-flotante { position: static; width: 100%; box-shadow: none; border-radius: 0 0 var(--radio) var(--radio); }
 }
 
@@ -1254,7 +1252,7 @@ body { padding-left: var(--zona-izquierda); padding-right: var(--zona-derecha); 
 .prediccion-fila { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; }
 .prediccion-rotulo { display: grid; font-weight: 600; }
 .prediccion-rotulo small { font-weight: 400; color: var(--tinta-3); font-size: 0.75rem; }
-.prediccion-valor { font-family: var(--display); font-size: 2rem; line-height: 1; font-weight: 800; color: var(--libre); }
+.prediccion-valor { white-space: nowrap; font-family: var(--display); font-size: 2rem; line-height: 1; font-weight: 800; color: var(--libre); }
 .prediccion-alta .prediccion-valor { color: var(--alerta); }
 .prediccion-critica { background: var(--error-fondo); }
 .prediccion-critica .prediccion-valor { color: var(--ocupado); }

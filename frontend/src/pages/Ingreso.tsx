@@ -176,7 +176,7 @@ export function Ingreso({
   const claveDatos = `${idTipo}-${envios}-${guardado?.placa ?? ""}-${generarCodigo}`;
 
   return (
-    <div className="pagina pagina-dividida">
+    <div className="pagina pagina-dividida pagina-ingreso">
       <form className="formulario" onSubmit={enviar} noValidate>
         <header className="pagina-cabeza">
           <div>
@@ -190,6 +190,8 @@ export function Ingreso({
 
         {mensaje && <p className="alerta alerta-error" role="alert">{mensaje}</p>}
 
+        <div className="ingreso-columnas">
+        <div>
         <fieldset className="campo">
           <legend className="campo-rotulo">Tipo de vehículo</legend>
           <div className="segmentos">
@@ -267,6 +269,8 @@ export function Ingreso({
           </p>
         )}
 
+        </div>
+        <div>
         <div className={esBicicleta ? "" : "fila-campos"}>
           {!esBicicleta && (
             <CampoOpciones
@@ -317,6 +321,8 @@ export function Ingreso({
         <button className="boton boton-primario boton-ancho" disabled={enviando}>
           {enviando ? "Registrando..." : esBicicleta && generarCodigo ? "Generar código y registrar" : "Registrar ingreso"}
         </button>
+        </div>
+        </div>
       </form>
 
       <aside className="panel-tiquete" aria-live="polite">

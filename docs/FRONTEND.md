@@ -91,6 +91,8 @@ Notificaciones.
 
 ![Vista del vehículo](capturas/67_vista_vehiculo.jpg)
 
+![Reservar al lado del vehículo](capturas/69_parqueo_reservar.jpg)
+
 ![Vista del vehículo en el celular, en modo oscuro y claro](capturas/68_vista_celular.jpg)
 
 | Reserva activa | Mis vehículos | Cupos por sede |
@@ -491,6 +493,13 @@ frontend/src/
 ```
 
 ## Diseño y accesibilidad
+
+**Todo a la vista.** En pantallas de al menos 1000 × 600 px, cada sección del
+panel cabe en la ventana (`ajuste.css`). Las listas largas se desplazan dentro
+de su recuadro con el encabezado fijo, y el título, los filtros y los botones
+quedan visibles. Si el contenido no cabe, por ejemplo con la letra muy grande,
+la sección se desplaza completa. `lib/usePantalla.ts` usa la misma medida para
+decidir si el formulario de reserva va al lado del vehículo o en una ventana.
 
 - **Temas:** oscuro (por defecto) y claro, con un botón en el encabezado.
 - **Colores:** fondo negro, azul `#2f7bea` para botones, enlaces y foco, y
