@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Tabla } from "../../components/Tabla";
 import { api, ApiError, Reclamo } from "../../lib/api";
 import { useConsulta } from "../../lib/useConsulta";
-import { duracion, fechaCorta, horaCorta, pesos } from "../../lib/formato";
+import { duracion, fechaCorta, pesos } from "../../lib/formato";
 import { Placa } from "../../components/Placa";
 import { CeldaPago } from "../../components/CeldaPago";
 import { Dialogo } from "../../components/Dialogo";
@@ -58,9 +58,7 @@ export function MiHistorial() {
                 <tr>
                   <th scope="col">Placa</th>
                   <th scope="col">Sede</th>
-                  <th scope="col">Espacio</th>
-                  <th scope="col">Ingreso</th>
-                  <th scope="col">Salida</th>
+                  <th scope="col">Fecha</th>
                   <th scope="col">Permanencia</th>
                   <th scope="col">Pago</th>
                   <th scope="col" className="num">Valor</th>
@@ -71,10 +69,8 @@ export function MiHistorial() {
                 {lista.map((r) => (
                   <tr key={r.id_registro}>
                     <td><Placa placa={r.placa} /></td>
-                    <td>{r.sede}{r.id_reserva ? <span className="chip chip-reserva chip-sm">Con reserva</span> : null}</td>
-                    <td className="codigo">{r.codigo_espacio}</td>
+                    <td>{r.sede} · <span className="sin-corte">{r.codigo_espacio}</span></td>
                     <td>{fechaCorta(r.fecha_ingreso)}</td>
-                    <td>{horaCorta(r.fecha_salida)}</td>
                     <td>{duracion(r.minutos)}</td>
                     <td><CeldaPago r={r} /></td>
                     <td className="num">{pesos(r.valor_calculado)}</td>
@@ -97,7 +93,7 @@ export function MiHistorial() {
               {lista.length > 0 && (
                 <tfoot>
                   <tr>
-                    <th scope="row" colSpan={7}>{lista.length} {lista.length === 1 ? "visita" : "visitas"}</th>
+                    <th scope="row" colSpan={5}>{lista.length} {lista.length === 1 ? "visita" : "visitas"}</th>
                     <td className="num">{pesos(total)}</td>
                     <td />
                   </tr>

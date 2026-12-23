@@ -13,10 +13,10 @@ import { Selector } from "../../components/Selector";
  * rotación por espacio e ingresos por periodo y sede. Cada uno se ve en
  * pantalla y se descarga en CSV para abrirlo en Excel.
  */
-const PESTANAS: { id: TipoReporte; nombre: string }[] = [
-  { id: "ocupacion", nombre: "Ocupación por franja" },
-  { id: "rotacion", nombre: "Rotación por espacio" },
-  { id: "ingresos", nombre: "Ingresos por periodo" },
+const PESTANAS: { id: TipoReporte; nombre: string; corto: string }[] = [
+  { id: "ocupacion", nombre: "Ocupación por franja", corto: "Ocupación" },
+  { id: "rotacion", nombre: "Rotación por espacio", corto: "Rotación" },
+  { id: "ingresos", nombre: "Ingresos por periodo", corto: "Ingresos" },
 ];
 
 const pct = (v: number | null | undefined, decimales = 0) =>
@@ -81,7 +81,7 @@ export function Reportes({ sedes, tipos }: { sedes: Parqueadero[]; tipos: TipoVe
         </div>
         <div className="conmutador" role="tablist" aria-label="Reportes">
           {PESTANAS.map((p) => (
-            <button key={p.id} role="tab" aria-selected={pestana === p.id} onClick={() => setPestana(p.id)}>{p.nombre}</button>
+            <button key={p.id} role="tab" aria-selected={pestana === p.id} onClick={() => setPestana(p.id)}><span className="solo-ancho">{p.nombre}</span><span className="solo-angosto">{p.corto}</span></button>
           ))}
         </div>
         <button className="boton boton-primario" onClick={descargar} disabled={descargando || !reporte.datos}>

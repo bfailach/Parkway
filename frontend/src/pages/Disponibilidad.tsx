@@ -26,7 +26,7 @@ const Escena = lazy(() => import("../three/Escena"));
  * en el 2D, un clic sobre una plaza abre su detalle; si está ocupada, desde
  * ahí se registra la salida.
  */
-export function Disponibilidad({ sede, esPersonal }: { sede: Parqueadero; esPersonal: boolean }) {
+export function Disponibilidad({ sede, esPersonal, oculta = false }: { sede: Parqueadero; esPersonal: boolean; oculta?: boolean }) {
   const webgl = useMemo(soportaWebGL, []);
   const [vista, setVista] = useState<"3d" | "plano" | "horas">(webgl && !leerApariencia().plano2d ? "3d" : "plano");
   const [tipo, setTipo] = useState<number | null>(null);
@@ -72,10 +72,10 @@ export function Disponibilidad({ sede, esPersonal }: { sede: Parqueadero; esPers
   const r = resumen.datos;
 
   return (
-    <div className="pagina pagina-disponibilidad">
+    <div className="pagina pagina-disponibilidad" hidden={oculta}>
       <header className="pagina-cabeza">
         <div>
-          <h1 className="pagina-titulo">{esPersonal ? "Disponibilidad" : "Cupos por sede"}</h1>
+          <h1 className="pagina-titulo">{esPersonal ? "Disponibilidad" : "Cupos"}</h1>
           <p className="pagina-sub">{sede.nombre}, {sede.direccion}</p>
         </div>
         {r && (
@@ -92,12 +92,12 @@ export function Disponibilidad({ sede, esPersonal }: { sede: Parqueadero; esPers
       {r && (
         <section className="cupos" aria-label="Cupos libres por tipo de vehículo">
           {r.porTipo.map((t) => (
-            <Cupo key={t.id_tipo} t={t} activo={tipo === t.id_tipo} onElegir={() => setTipo(tipo === t.id_tipo ? null : t.id_tipo)} />
+            <Cupo key={t.id_tipo} t={t} simple={!esPersonal} activo={tipo === t.id_tipo} onElegir={() => setTipo(tipo === t.id_tipo ? null : t.id_tipo)} />
           ))}
         </section>
       )}
 
-      <PrediccionOcupacion idSede={sede.id_parqueadero} idTipo={tipo ?? undefined} />
+      {esPersonal && <PrediccionOcupacion idSede={sede.id_parqueadero} idTipo={tipo ?? undefined} />}
 
       {esPersonal && totales.datos && (
         <dl className="hoy" aria-label="Movimiento de hoy">
@@ -109,7 +109,7 @@ export function Disponibilidad({ sede, esPersonal }: { sede: Parqueadero; esPers
       </div>
 
       <section className="bloque disponibilidad-plano" aria-labelledby="titulo-mapa">
-        <div className="bloque-cabeza">
+        {esPersonal ? <div className="bloque-cabeza">
           <h2 className="bloque-titulo" id="titulo-mapa">Plano de la sede</h2>
           <div className="bloque-controles">
           {esPersonal && mapa.datos && (
@@ -130,7 +130,7 @@ export function Disponibilidad({ sede, esPersonal }: { sede: Parqueadero; esPers
             <button role="tab" aria-selected={vista === "horas"} onClick={() => setVista("horas")}><span className="solo-ancho">Próximas </span>24 h</button>
           </div>
           </div>
-        </div>
+        </div> : <h2 className="visualmente-oculto" id="titulo-mapa">Plano de la sede</h2>}
 
         {vista === "3d" && mapa.datos && (
           <div className={`visor-3d ${cerca ? "visor-cerca" : ""}`}>
@@ -165,13 +165,13 @@ export function Disponibilidad({ sede, esPersonal }: { sede: Parqueadero; esPers
                 <button className="boton boton-secundario vista-volver" onClick={() => setIdSeleccion(null)}>Volver al edificio</button>
               </VistaVehiculo>
             )}
-            <p className="visor-ayuda">
+            {esPersonal && <p className="visor-ayuda">
               {cerca
                 ? "Arrastra para girar el vehículo."
                 : esPersonal
                 ? "Arrastra para girar, rueda para acercar. Haz clic en una plaza para ver el vehículo."
-                : "Arrastra para girar, rueda para acercar. Las plazas con luz verde están libres."}
-            </p>
+                : ""}
+            </p>}
             {seleccion && (
               <DetalleEspacio espacio={seleccion} sede={sede} esPersonal={esPersonal} onCerrar={() => setIdSeleccion(null)} onSalida={setRegistro} alCargar={setActivo} sinCobro={!!cerca} flotante />
             )}

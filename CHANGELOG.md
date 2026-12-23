@@ -6,6 +6,8 @@ Aquí están los cambios importantes de Parkway. El formato sigue
 
 ## [Sin publicar]
 
+## [1.1.0] - 2026-12-23
+
 ### Agregado
 
 - Vista 3D del vehículo: el cliente ve su carro, moto o bicicleta en Mi parqueo (dentro con el tiempo y el valor, en su espacio reservado o fuera del parqueadero), y el personal lo ve al elegir una plaza ocupada en el plano 3D.
@@ -18,6 +20,13 @@ Aquí están los cambios importantes de Parkway. El formato sigue
 - En un computador, el menú pasa a la izquierda y todas las secciones se alinean a los mismos bordes.
 - En el celular y en la app de Android, las secciones más usadas quedan en una barra inferior y el resto en Más. Las tablas se ven como tarjetas, los filtros se pliegan y las ventanas suben desde abajo.
 - En la app de Android, el botón atrás vuelve a la primera sección del panel y desde ahí minimiza la app.
+- En el celular, la barra inferior muestra solo íconos, cada uno acorde con su sección, y la letra es un poco más pequeña. Las secciones con plano 3D se preparan después de iniciar sesión y quedan listas al volver, así la barra ya no se traba al cambiar de sección.
+- El cliente ve lo justo: Cupos muestra los libres por tipo de vehículo y el plano 3D; Mi historial reúne sede y espacio, y fecha, en cada visita; el aviso de datos personales es más corto.
+- El lema de la portada vuelve a mayúsculas sostenidas.
+
+### Corregido
+
+- En el celular: los totales del historial ya no se enciman, las pestañas del historial y de los reportes caben completas, los correos largos no se parten, los campos de marca y color muestran su texto y el contenido de la portada ya no pasa por detrás del logo.
 - Mi parqueo muestra el vehículo en grande con el espacio, el tiempo y el valor al lado, con el mismo diseño dentro, con reserva o fuera del parqueadero.
 - En el parqueadero muestra los cupos libres y un botón para registrar un ingreso.
 - En un computador, cada sección del panel cabe en la ventana sin desplazar la página: las listas largas se desplazan dentro de su recuadro. En el celular caben completas Mi parqueo y Registrar ingreso.
@@ -63,7 +72,8 @@ Primera versión publicada, con la app de Android.
 - **Modo distribuido** con gateway, réplicas, Redis, RabbitMQ y PostgreSQL con réplica.
 - Inicio de sesión con Google, modo claro y opciones de accesibilidad.
 
-[Sin publicar]: https://github.com/bfailach/Parkway/compare/v1.0.2...HEAD
+[Sin publicar]: https://github.com/bfailach/Parkway/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/bfailach/Parkway/compare/v1.0.2...v1.1.0
 [1.0.2]: https://github.com/bfailach/Parkway/compare/v1.0.1...v1.0.2
 [1.0.1]: https://github.com/bfailach/Parkway/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/bfailach/Parkway/releases/tag/v1.0.0

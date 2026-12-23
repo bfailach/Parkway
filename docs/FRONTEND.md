@@ -93,7 +93,7 @@ Notificaciones.
 
 ![Vista del vehículo en el celular, en modo oscuro y claro](capturas/68_vista_celular.jpg)
 
-| Reserva activa | Mis vehículos | Cupos por sede |
+| Reserva activa | Mis vehículos | Cupos |
 | --- | --- | --- |
 | ![Reserva](capturas/10_cliente_reserva.jpg) | ![Vehículos](capturas/11_cliente_vehiculos.jpg) | ![Cupos](capturas/12_cliente_cupos.jpg) |
 

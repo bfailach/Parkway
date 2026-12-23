@@ -26,9 +26,9 @@ import { AvisosOperador } from "./components/AvisosOperador";
 import { BannerAutorizacion } from "./components/BannerAutorizacion";
 
 const VISTAS_PERSONAL: Seccion[] = [
-  { id: "disponibilidad", nombre: "Disponibilidad", corto: "Cupos" },
-  { id: "ingreso", nombre: "Registrar ingreso", corto: "Ingreso" },
-  { id: "activos", nombre: "En el parqueadero", corto: "Dentro" },
+  { id: "disponibilidad", nombre: "Disponibilidad" },
+  { id: "ingreso", nombre: "Registrar ingreso" },
+  { id: "activos", nombre: "En el parqueadero" },
   { id: "reservas", nombre: "Reservas" },
   { id: "historial", nombre: "Historial" },
 ];
@@ -43,11 +43,13 @@ const VISTAS_ADMIN: Seccion[] = [
   { id: "red", nombre: "Red neuronal" },
 ];
 
+const CON_3D: Vista[] = ["disponibilidad", "mi-parqueo"];
+
 const VISTAS_CLIENTE: Seccion[] = [
-  { id: "mi-parqueo", nombre: "Mi parqueo", corto: "Mi parqueo" },
-  { id: "mis-vehiculos", nombre: "Mis vehículos", corto: "Vehículos" },
-  { id: "disponibilidad", nombre: "Cupos por sede", corto: "Cupos" },
-  { id: "mi-historial", nombre: "Mi historial", corto: "Historial" },
+  { id: "mi-parqueo", nombre: "Mi parqueo" },
+  { id: "mis-vehiculos", nombre: "Mis vehículos" },
+  { id: "disponibilidad", nombre: "Cupos por sede" },
+  { id: "mi-historial", nombre: "Mi historial" },
   { id: "notificaciones", nombre: "Notificaciones" },
 ];
 
@@ -63,6 +65,7 @@ export default function App() {
   const [precarga, setPrecarga] = useState<{ placa: string; idTipo: number } | null>(null);
   const [errorCarga, setErrorCarga] = useState<string | null>(null);
   const [versionSedes, setVersionSedes] = useState(0);
+  const [visitadas, setVisitadas] = useState<Vista[]>([]);
   // Entrada con QR: el token del enlace escaneado se conserva mientras el cliente inicia sesión.
   const [qrPendiente, setQrPendiente] = useState<string | null>(() => tokenDeQr() ?? sessionStorage.getItem("parkway.qr"));
   useEffect(() => {
@@ -109,6 +112,17 @@ export default function App() {
       .catch((e) => setErrorCarga(e.message));
   }, [usuario, versionSedes]);
 
+  // Con la sesión lista y la página quieta, las secciones con 3D se preparan
+  // ocultas: el primer toque en ellas ya no tiene que construir la escena.
+  useEffect(() => {
+    if (!usuario || sedes.length === 0) return;
+    const preparar = () => setVisitadas((v) => [...new Set([...v, ...CON_3D])]);
+    const ocioso = window.requestIdleCallback ?? ((f: () => void) => window.setTimeout(f, 1500));
+    const cancelar = window.cancelIdleCallback ?? window.clearTimeout;
+    const id = ocioso(preparar, { timeout: 4000 });
+    return () => cancelar(id);
+  }, [usuario, sedes.length]);
+
   // Botón atrás de Android dentro del panel: vuelve a la primera sección (lib/nativo.ts).
   useEffect(() => {
     if (!usuario || ruta === "portada") return;
@@ -146,8 +160,13 @@ export default function App() {
   const sede = sedes.find((s) => s.id_parqueadero === idSede);
   const vistas = usuario.rol === "ADMINISTRADOR" ? VISTAS_ADMIN : esPersonal ? VISTAS_PERSONAL : VISTAS_CLIENTE;
   const vistaActual = vistas.some((v) => v.id === vista) ? vista : vistas[0].id;
+  // Las secciones con plano 3D quedan montadas (y en pausa) tras la primera
+  // visita: volver a ellas es instantáneo, sin reconstruir la escena.
+  if (CON_3D.includes(vistaActual) && !visitadas.includes(vistaActual)) setVisitadas([...visitadas, vistaActual]);
+  const viva = (v: Vista) => vistaActual === v || visitadas.includes(v);
 
   function salir() {
+    setVisitadas([]);
     sesion.borrar();
     setUsuario(null);
     setVista("disponibilidad");
@@ -161,6 +180,8 @@ export default function App() {
     onIr: (v: Vista) => {
       setPrecarga(null);
       setVista(v);
+      // Cada sección empieza arriba, no a la altura de la anterior.
+      window.scrollTo({ top: 0, behavior: "instant" });
     },
     sedes,
     idSede,
@@ -185,7 +206,7 @@ export default function App() {
         {esPersonal && !errorCarga && sedes.length === 0 && usuario.rol === "OPERADOR" && (
           <div className="vacio"><p>Aún no tienes sedes asignadas. Pide al administrador que te dé acceso a una sede.</p></div>
         )}
-        {sede && vistaActual === "disponibilidad" && <Disponibilidad key={`d${esPersonal}`} sede={sede} esPersonal={esPersonal} />}
+        {sede && viva("disponibilidad") && <Disponibilidad key={`d${esPersonal}`} sede={sede} esPersonal={esPersonal} oculta={vistaActual !== "disponibilidad"} />}
         {sede && esPersonal && vistaActual === "ingreso" && (
           <Ingreso key={precarga?.placa ?? "nuevo"} sede={sede} tipos={tipos} inicial={precarga} />
         )}
@@ -210,8 +231,8 @@ export default function App() {
         )}
         {sede && esPersonal && vistaActual === "activos" && <Activos sede={sede} onIngreso={() => navegacion.onIr("ingreso")} />}
         {sede && esPersonal && vistaActual === "historial" && <Historial sede={sede} tipos={tipos} />}
-        {sede && !esPersonal && vistaActual === "mi-parqueo" && (
-          <MiParqueo sedes={sedes} sedeInicial={sede} onIrVehiculos={() => setVista("mis-vehiculos")} />
+        {sede && !esPersonal && viva("mi-parqueo") && (
+          <MiParqueo sedes={sedes} sedeInicial={sede} onIrVehiculos={() => setVista("mis-vehiculos")} oculta={vistaActual !== "mi-parqueo"} />
         )}
         {!esPersonal && vistaActual === "mis-vehiculos" && <MisVehiculos tipos={tipos} />}
         {!esPersonal && vistaActual === "mi-historial" && <MiHistorial />}

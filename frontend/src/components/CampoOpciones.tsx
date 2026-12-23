@@ -34,7 +34,7 @@ export function CampoOpciones({ rotulo, opciones, valor, onChange, maxLength, er
         valor={seleccion}
         invalido={!!error}
         opciones={[
-          { valor: "", texto: "Sin especificar" },
+          { valor: "", texto: "Elegir" },
           ...opciones.map((o) => ({ valor: o, texto: o })),
           { valor: OTRO, texto: "Otro" },
         ]}

@@ -192,6 +192,7 @@
 
 /* ---------- Celular, tableta y app de Android ---------- */
 @media (max-width: 999px) {
+  :root { --alto-barra: 64px; }
   .app { display: flex; flex-direction: column; }
   .barra {
     position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: 8px;
@@ -202,20 +203,23 @@
   .barra .selector-sede { flex: 1 1 0; min-width: 0; max-width: 420px; }
   .barra .selector-boton { min-height: var(--control); border-color: transparent; background: none; font-weight: 700; justify-content: flex-start; gap: 12px; }
   .barra .boton-icono { margin-left: auto; }
-  .contenido { flex: 1 1 auto; width: 100%; padding: 8px 16px calc(73px + 16px + var(--zona-abajo)); }
+  .contenido { flex: 1 1 auto; width: 100%; padding: 8px 16px calc(var(--alto-barra) + 16px + var(--zona-abajo)); }
   .barra-inferior {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
-    padding: 8px 8px calc(8px + var(--zona-abajo)); background: var(--superficie); border-top: 1px solid var(--superficie-3);
+    height: calc(var(--alto-barra) + var(--zona-abajo)); box-sizing: border-box;
+    padding: 7px 8px calc(8px + var(--zona-abajo)); background: var(--superficie); border-top: 1px solid var(--superficie-3);
+    /* Capa propia: no se repinta cuando la página cambia o se desplaza */
+    transform: translateZ(0); contain: layout paint style;
   }
-  .barra-inferior .nav-item { display: grid; justify-items: center; gap: 4px; min-height: 56px; align-content: center; padding: 0; font-size: 0.8125rem; line-height: 1.2; background: none; }
-  .barra-inferior .nav-item span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .barra-inferior .nav-icono { box-sizing: content-box; width: 24px; height: 24px; padding: 4px 16px; border-radius: 16px; transition: background-color 0.15s; }
+  .barra-inferior .nav-item { display: grid; place-items: center; min-height: 48px; padding: 0; background: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+  .barra-inferior .nav-item[aria-current="page"] { font-weight: inherit; background: none; }
+  .barra-inferior .nav-icono { box-sizing: content-box; width: 24px; height: 24px; padding: 6px 18px; border-radius: 18px; transition: background-color 0.12s, color 0.12s; }
   .barra-inferior .nav-item[aria-current="page"] .nav-icono { background: var(--relleno); color: #fff; }
   /* La página ya reserva el espacio de la barra de gestos */
-  body:has(.barra-inferior) { padding-bottom: 0; }
-  .avisos { bottom: calc(88px + var(--zona-abajo)); }
-  .aviso-conexion { bottom: calc(72px + var(--zona-abajo)); padding-bottom: 12px; }
-  .acciones-fijas { bottom: calc(72px + var(--zona-abajo)); }
+  body.con-barra-inferior { padding-bottom: 0; }
+  .avisos { bottom: calc(var(--alto-barra) + 16px + var(--zona-abajo)); }
+  .aviso-conexion { bottom: calc(var(--alto-barra) + var(--zona-abajo)); padding-bottom: 12px; }
+  .acciones-fijas { bottom: calc(var(--alto-barra) + var(--zona-abajo)); }
 
   /* Ventana "Más" */
   .mas-secciones { display: grid; gap: 4px; }
@@ -229,7 +233,7 @@
 
   .pagina-cabeza { margin-bottom: 16px; }
   /* Mi parqueo llena la pantalla: la escena toma el alto que sobra */
-  .contenido:has(> .pagina-parqueo) { display: flex; flex-direction: column; }
+  .contenido:has(> .pagina-parqueo:not([hidden])) { display: flex; flex-direction: column; }
   .contenido > .pagina-parqueo { flex: 1 1 auto; display: flex; flex-direction: column; }
   .pagina-parqueo > .parqueo-cuadro { flex: 1 1 auto; grid-template-rows: minmax(224px, 1fr) auto; gap: 12px; }
   .parqueo-cuadro.sin-vista { grid-template-rows: auto auto !important; }
@@ -363,3 +367,41 @@
 }
 @media (max-width: 380px) { .parqueo-detalle { display: none; } }
 @keyframes subir-hoja { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* ---------- Revisión en celular ---------- */
+/* Letra un poco más pequeña en el celular. Las opciones de accesibilidad la siguen agrandando. */
+@media (max-width: 600px) {
+  html:not([data-texto]), html[data-texto="normal"] { font-size: 93.75%; }
+}
+@media (max-width: 560px) {
+  /* Cliente: los cupos, solo el número y el tipo */
+  .cupo-simple { padding: 12px 12px 14px; }
+  .cupo-simple .cupo-detalle { color: var(--tinta-2); font-size: var(--letra-ayuda); }
+  .pagina-disponibilidad:has(.cupo-simple) .disponibilidad-plano { margin-top: 12px; }
+  .pagina-disponibilidad:has(.cupo-simple) .disponibilidad-plano > .visor-3d:not(.visor-cerca) { height: clamp(320px, 58svh, 520px); }
+
+  /* Totales del historial: dos por fila, la cifra larga cabe completa */
+  .resumen-historial, .resumen-historial:has(> :nth-child(4)) { grid-template-columns: 1fr 1fr; }
+  .resumen-historial dd { overflow-wrap: anywhere; line-height: 1.05; }
+
+  /* Pestañas de la cabeza: todas visibles, el mismo ancho */
+  .pagina-cabeza .conmutador { display: flex; overflow: visible; }
+  .pagina-cabeza .conmutador button { flex: 1 1 0; min-width: 0; padding-inline: 8px; }
+
+  /* Correos largos en una línea, completos al tocar */
+  .en-tarjetas .celda-secundaria { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; overflow-wrap: normal; }
+
+  /* Aviso de datos: más corto en el celular */
+  .banner-autorizacion .acciones .boton { width: 100%; }
+
+  /* Cabeza de Mi parqueo: título y acciones sin apretarse */
+  .pagina-parqueo .pagina-cabeza { flex-wrap: nowrap; }
+  .parqueo-acciones { flex: none; display: flex; gap: 8px; }
+}
+.sin-corte { white-space: nowrap; overflow-wrap: normal; }
+/* Secciones que quedan montadas en segundo plano */
+.pagina[hidden] { display: none !important; }
+@media (max-width: 600px) {
+  /* Portada: la barra de arriba es sólida, el texto que sube no se cruza con el logo */
+  .portada-barra { background: rgb(var(--velo)); padding-bottom: 12px; }
+}
