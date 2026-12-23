@@ -18,7 +18,7 @@ import { pool } from "./pool";
  *   apliquen la misma migración a la vez.
  * - Se desactiva con MIGRAR_AL_INICIAR=false.
  */
-const ARCHIVOS = ["migracion_distribuida.sql", "migracion_normativa.sql"];
+const ARCHIVOS = ["migracion_distribuida.sql", "migracion_normativa.sql", "migracion_recuperacion.sql"];
 const CANDADO = 26_2026; // identificador del candado de migraciones
 
 function carpetaSql(): string | null {

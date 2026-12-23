@@ -23,6 +23,7 @@ const OPERACION: Record<string, string> = {
   CREAR_USUARIO: "Usuario creado",
   EDITAR_USUARIO: "Usuario editado",
   ESTADO_USUARIO: "Estado de usuario",
+  RECUPERAR_CONTRASENA: "Contraseña restablecida",
   PAGO: "Pago",
   ANULAR_PAGO: "Pago anulado",
   COBRO_NUEVO: "Nuevo cobro",

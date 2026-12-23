@@ -44,6 +44,9 @@ encabezado `Authorization: Bearer <token>`.
 | POST | `/api/cliente/ingreso-qr` | Cliente | Registra su propio ingreso con el QR. Cuerpo: `{"token":"…","placa":"ABC123"}` |
 | GET | `/api/auth/google/configuracion` | Público | Client ID de Google para el botón, o `null` si no está habilitado |
 | POST | `/api/auth/google` | Público | Inicia sesión con Google. Cuerpo: `{"credencial":"<ID token>"}`; para una cuenta nueva, también `"aceptaTratamiento":true` |
+| GET | `/api/auth/recuperacion/configuracion` | Público | Medios habilitados para recuperar la contraseña: `{"correo":true,"celular":false}` |
+| POST | `/api/auth/recuperacion` | Público | Pide un código. Cuerpo: `{"canal":"CORREO"` o `"CELULAR","contacto":"..."}`. Responde 202 exista o no la cuenta, y 429 si se superan los límites |
+| POST | `/api/auth/recuperacion/restablecer` | Público | Cambia la contraseña e inicia la sesión. Cuerpo: `{"solicitud":"...","codigo":"123456","contrasena":"..."}` |
 | GET, POST | `/api/cliente/reclamos` | Cliente | Sus reclamos; reportar un cobro. Cuerpo: `{"idRegistro":12,"motivo":"…"}` o `{"comprobante":"PKW-2026-000123","motivo":"…"}` |
 | POST | `/api/estacionamiento/registros/:idRegistro/corregir` | Personal | Corrige placa y tipo de un vehículo que sigue dentro. Cuerpo: `{"placa":"ABC12D","idTipo":2,"motivo":"…"}` |
 | GET | `/api/admin/registros/:id/simular-cobro?idTipo=2` | Administrador | Cuánto costaría la visita con otro tipo y cuánto se devolvería |

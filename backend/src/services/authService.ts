@@ -8,6 +8,7 @@ import { badRequest, unauthorized, forbidden } from "../errors/AppError";
 import { JWT_SECRET, UsuarioToken } from "../middlewares/auth";
 import { validarCuenta } from "../validators/clienteValidator";
 import * as google from "./googleService";
+import * as recuperacion from "./recuperacionService";
 
 /** Iniciar sesión. */
 export async function iniciarSesion(correo: unknown, contrasena: unknown) {
@@ -67,6 +68,11 @@ export async function registrarCliente(body: Record<string, unknown>) {
 /** Inicio de sesión o creación de cuenta con Google (ver googleService). */
 export function ingresarConGoogle(body: Record<string, unknown>) {
   return google.ingresarConGoogle(body, emitirSesion) as Promise<ReturnType<typeof emitirSesion>>;
+}
+
+/** Define una contraseña nueva con el código recibido e inicia la sesión. */
+export async function restablecerContrasena(body: Record<string, unknown>) {
+  return emitirSesion(await recuperacion.restablecer(body));
 }
 
 /** Client ID público para el botón de Google; null si no está configurado. */

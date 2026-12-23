@@ -678,6 +678,7 @@ button.plaza-boton { cursor: pointer; }
    CLIENTE
    ===================================================================== */
 .login-alterno { margin-top: 20px; color: var(--tinta-2); }
+.login-olvido { margin: -4px 0 18px; }
 .boton-peligro { background: var(--ocupado); color: #fff; }
 .boton-peligro:hover { background: #ff6b79; }
 .vivo-accion { margin-top: 28px; }

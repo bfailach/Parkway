@@ -270,6 +270,8 @@ Para compilar la app de Android, sigue [docs/ANDROID.md](docs/ANDROID.md).
 | `RESERVA_MINUTOS` | Minutos que dura una reserva. En el ejemplo, `30`. |
 | `QR_MINUTOS`, `PUBLIC_URL` | Vigencia del QR de entrada y dirección pública de su enlace. Opcionales. |
 | `GOOGLE_CLIENT_ID` | Activa el inicio de sesión con Google. Sin ella, el botón no aparece. |
+| `BREVO_API_KEY`, `CORREO_REMITENTE`, `SMS_REMITENTE` | Activan la recuperación de contraseña: el correo con las dos primeras y los SMS con la primera y la tercera. Sin ellas, la opción no aparece. |
+| `RECUPERACION_CONSOLA` | Con `true`, escribe los códigos en la consola. Solo para desarrollo. |
 | `ANDROID_CERT_SHA256`, `ANDROID_PACKAGE` | Permiten que el QR abra la app de Android. Opcionales. |
 
 Las variables del modo distribuido están en [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md).
@@ -280,16 +282,16 @@ Las variables del modo distribuido están en [docs/ARQUITECTURA.md](docs/ARQUITE
 
 ```sh
 cd backend
-npm test                   # 78 pruebas unitarias, sin base de datos
-npm run test:integracion   # 63 pruebas contra la base parkway_test
-npm run cobertura          # las 141, con la cobertura de los servicios
+npm test                   # 81 pruebas unitarias, sin base de datos
+npm run test:integracion   # 74 pruebas contra la base parkway_test
+npm run cobertura          # las 155, con la cobertura de los servicios
 ```
 
 | Prueba | Resultado |
 | --- | --- |
 | Concurrencia | De 50 ingresos simultáneos sobre 10 espacios se aceptan 10 y se rechazan 40, sin duplicados. |
 | Rendimiento | Con 100 usuarios, el p95 es de 11 ms en consultas y 37 ms en ingresos, sin errores en 26.600 solicitudes. |
-| Cobertura | 95,3 % de las líneas y 82,1 % de las ramas en la capa de servicios. |
+| Cobertura | 95,4 % de las líneas y 82,8 % de las ramas en la capa de servicios. |
 
 Las condiciones, los criterios y las limitaciones están en [docs/PRUEBAS.md](docs/PRUEBAS.md).
 

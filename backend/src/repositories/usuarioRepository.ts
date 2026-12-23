@@ -191,7 +191,12 @@ export async function cancelarReservasActivas(client: PoolClient, idCliente: num
 }
 
 /** Rol y estado actuales, para validar cada sesión contra la base de datos. */
-export async function estadoSesion(id: number): Promise<{ nombre: string; rol: Rol; estado: string } | null> {
-  const { rows } = await pool.query(`SELECT nombre, rol, estado FROM usuario WHERE id_usuario = $1`, [id]);
+export async function estadoSesion(id: number): Promise<{ nombre: string; rol: Rol; estado: string; sesiones_desde: number | null } | null> {
+  const { rows } = await pool.query(
+    // to_jsonb: funciona aunque la base no tenga aún la columna (migracion_recuperacion.sql)
+    `SELECT nombre, rol, estado, EXTRACT(EPOCH FROM (to_jsonb(u)->>'sesiones_desde')::timestamptz)::float8 AS sesiones_desde
+       FROM usuario u WHERE id_usuario = $1`,
+    [id]
+  );
   return rows[0] ?? null;
 }
