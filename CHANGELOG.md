@@ -8,7 +8,7 @@ Aquí están los cambios importantes de Parkway. El formato sigue
 
 ### Agregado
 
-- Vista 3D del vehículo: el cliente ve su carro, moto o bicicleta en su espacio, con el tiempo y el valor, y el personal lo ve al elegir una plaza ocupada en el plano 3D.
+- Vista 3D del vehículo: el cliente ve su carro, moto o bicicleta en Mi parqueo (dentro con el tiempo y el valor, en su espacio reservado o fuera del parqueadero), y el personal lo ve al elegir una plaza ocupada en el plano 3D.
 - Recuperación de contraseña con un código por correo. Al cambiarla se cierran las demás sesiones.
 - Registro de cambios, guía para contribuir y plantillas de issues y pull requests.
 

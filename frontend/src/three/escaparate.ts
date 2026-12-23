@@ -17,6 +17,7 @@ export interface DatosEscaparate {
   marca?: string | null;
   color: string;
   placa?: string | null;
+  /** Vacío si el vehículo no está en un espacio: el piso queda liso. */
   espacio: string;
   claro: boolean;
 }
@@ -203,25 +204,8 @@ export class Escaparate {
       });
     }
 
-    // El espacio pintado en el piso
     const chico = tipo === "moto" || tipo === "bicicleta";
-    const medio = chico ? 0.78 : 1.42;
-    const largo = chico ? 2.7 : 5.7;
-    const linea = new THREE.MeshBasicMaterial({ color: new THREE.Color("#f2b82a").multiplyScalar(d.claro ? 0.95 : 0.72) });
-    const tira = new THREE.PlaneGeometry(chico ? 0.06 : 0.09, largo).rotateX(-Math.PI / 2);
-    [-1, 1].forEach((s) => {
-      const m = new THREE.Mesh(tira, linea);
-      m.position.set(s * medio, 0.004, -0.1);
-      this.pintado.add(m);
-    });
-    const letrero = texturaLetrero(d.espacio);
-    const alto = chico ? 0.42 : 0.74;
-    const pintura = new THREE.MeshBasicMaterial({ map: letrero.textura, transparent: true, depthWrite: false, color: d.claro ? "#3a3f47" : "#c9ccd1" });
-    const plano = new THREE.PlaneGeometry(alto * letrero.razon, alto).rotateX(-Math.PI / 2);
-    const texto = new THREE.Mesh(plano, pintura);
-    texto.position.set(0, 0.005, modelo.frente + alto * 0.5 + (chico ? 0.3 : 0.48));
-    this.pintado.add(texto);
-    this.desechar.push(linea, tira, pintura, plano, letrero.textura);
+    if (d.espacio) this.pintarEspacio(d, chico, modelo.frente);
 
     this.iluminar(d);
     const h = this.piso.material.uniforms;
@@ -239,6 +223,27 @@ export class Escaparate {
   /** Corre el vehículo a la izquierda cuando una ficha tapa la derecha. */
   margen(px: number) {
     this.corrida = px;
+  }
+
+  /** Líneas y código del espacio en el piso. */
+  private pintarEspacio(d: DatosEscaparate, chico: boolean, frente: number) {
+    const medio = chico ? 0.78 : 1.42;
+    const largo = chico ? 2.7 : 5.7;
+    const linea = new THREE.MeshBasicMaterial({ color: new THREE.Color("#f2b82a").multiplyScalar(d.claro ? 0.95 : 0.72) });
+    const tira = new THREE.PlaneGeometry(chico ? 0.06 : 0.09, largo).rotateX(-Math.PI / 2);
+    [-1, 1].forEach((s) => {
+      const m = new THREE.Mesh(tira, linea);
+      m.position.set(s * medio, 0.004, -0.1);
+      this.pintado.add(m);
+    });
+    const letrero = texturaLetrero(d.espacio);
+    const alto = chico ? 0.42 : 0.74;
+    const pintura = new THREE.MeshBasicMaterial({ map: letrero.textura, transparent: true, depthWrite: false, color: d.claro ? "#3a3f47" : "#c9ccd1" });
+    const plano = new THREE.PlaneGeometry(alto * letrero.razon, alto).rotateX(-Math.PI / 2);
+    const texto = new THREE.Mesh(plano, pintura);
+    texto.position.set(0, 0.005, frente + alto * 0.5 + (chico ? 0.3 : 0.48));
+    this.pintado.add(texto);
+    this.desechar.push(linea, tira, pintura, plano, letrero.textura);
   }
 
   /** Luces de estudio y colores del fondo, a partir del color del vehículo. */
