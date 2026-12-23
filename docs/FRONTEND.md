@@ -526,9 +526,9 @@ del sistema y los enlaces del QR abren la app. El inicio de sesión con Google
 usa el selector de cuentas de Android. Los detalles están en
 [ANDROID.md](ANDROID.md).
 
-| Portada | Mi parqueo | Disponibilidad |
+| Bienvenida | Mi parqueo | Disponibilidad |
 | --- | --- | --- |
-| ![Portada en Android](capturas/android_01_portada.png) | ![Mi parqueo en Android](capturas/android_02_mi_parqueo.png) | ![Disponibilidad en Android](capturas/android_03_disponibilidad.png) |
+| ![Bienvenida en Android](capturas/android_01_bienvenida.png) | ![Mi parqueo en Android](capturas/android_02_mi_parqueo.png) | ![Disponibilidad en Android](capturas/android_03_disponibilidad.png) |
 
 **PWA.** `public/manifest.webmanifest` define el nombre, los íconos (`public/iconos/`,
 con versiones adaptables para Android) y los colores. `public/sw.js` guarda la

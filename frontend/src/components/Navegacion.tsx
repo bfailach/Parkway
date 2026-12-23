@@ -1,3 +1,4 @@
+import { esAppNativa } from "../lib/plataforma";
 import { ReactNode, startTransition, useEffect, useState } from "react";
 import { Parqueadero, Usuario } from "../lib/api";
 import { SenalP } from "./SenalP";
@@ -104,12 +105,17 @@ function Avisos({ usuario: u }: { usuario: Usuario }) {
   return esPersonal(u) ? <BotonAvisos idUsuario={u.id_usuario} admin={u.rol === "ADMINISTRADOR"} /> : null;
 }
 
+/** En la web la marca lleva a la portada; en la app de Android no hay portada. */
+const ENLACE_MARCA = esAppNativa
+  ? { href: "#/panel", "aria-label": "Parkway" }
+  : { href: "#/", "aria-label": "Parkway, ir a la portada" };
+
 /** Computador: menú fijo a la izquierda con la marca, la sede, las secciones y la cuenta. */
 export function MenuLateral(p: Props) {
   const { usuario: u, secciones, actual, onIr } = p;
   return (
     <aside className="menu">
-      <a href="#/" className="marca" aria-label="Parkway, ir a la portada">
+      <a {...ENLACE_MARCA} className="marca">
         <SenalP pequena />Parkway
       </a>
       <SelectorSede {...p} />
@@ -137,7 +143,7 @@ export function MenuLateral(p: Props) {
 export function BarraSuperior(p: Props) {
   return (
     <header className="barra">
-      <a href="#/" className="marca" aria-label="Parkway, ir a la portada"><SenalP pequena /></a>
+      <a {...ENLACE_MARCA} className="marca"><SenalP pequena /></a>
       <SelectorSede {...p} />
       <Avisos usuario={p.usuario} />
     </header>

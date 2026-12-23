@@ -6,8 +6,15 @@ Aquí están los cambios importantes de Parkway. El formato sigue
 
 ## [Sin publicar]
 
+## [1.2.0] - 2026-12-23
+
+### Cambiado
+
+- La app de Android abre en una pantalla de bienvenida con Crear cuenta, Ingresar y Google, en lugar de la portada de la web. Con la sesión iniciada va directo al panel.
+
 ### Corregido
 
+- En la app de Android, el botón Continuar con Google vuelve a responder al tocarlo.
 - En el celular, Mi parqueo ya no corta el espacio, el tiempo ni el valor cuando la letra está en el tamaño más grande.
 
 ## [1.1.0] - 2026-12-23
@@ -76,7 +83,8 @@ Primera versión publicada, con la app de Android.
 - **Modo distribuido** con gateway, réplicas, Redis, RabbitMQ y PostgreSQL con réplica.
 - Inicio de sesión con Google, modo claro y opciones de accesibilidad.
 
-[Sin publicar]: https://github.com/bfailach/Parkway/compare/v1.1.0...HEAD
+[Sin publicar]: https://github.com/bfailach/Parkway/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/bfailach/Parkway/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/bfailach/Parkway/compare/v1.0.2...v1.1.0
 [1.0.2]: https://github.com/bfailach/Parkway/compare/v1.0.1...v1.0.2
 [1.0.1]: https://github.com/bfailach/Parkway/compare/v1.0.0...v1.0.1

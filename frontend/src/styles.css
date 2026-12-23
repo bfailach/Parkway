@@ -1372,7 +1372,9 @@ body { padding-left: var(--zona-izquierda); padding-right: var(--zona-derecha); 
 .separador-o { display: flex; align-items: center; gap: 12px; color: var(--tinta-3); font-size: var(--letra-ayuda); }
 .separador-o::before, .separador-o::after { content: ""; flex: 1; height: 1px; background: var(--borde, rgba(255, 255, 255, 0.12)); }
 .google-boton { position: relative; }
-.google-visual { width: 100%; gap: 12px; pointer-events: none; transition: background-color 0.15s, box-shadow 0.15s; }
+.google-visual { width: 100%; gap: 12px; transition: background-color 0.15s, box-shadow 0.15s; }
+/* Solo en la web: el toque lo recibe la capa de Google que va encima. */
+.google-boton .google-visual { pointer-events: none; }
 .google-boton:hover .google-visual { background: var(--superficie-4); }
 .google-boton:focus-within .google-visual { box-shadow: 0 0 0 3px var(--acento); }
 .google-boton.enviando .google-visual { opacity: 0.7; }
@@ -1588,3 +1590,18 @@ button.cupo:hover { background: var(--superficie-2); }
 .acciones-fijas { background: var(--negro); border-top: 1px solid var(--superficie-3); padding: 12px 0; }
 .dialogo p + div:has(> .interruptor) { margin-top: 16px; }
 .dialogo p.tenue:has(+ .interruptor) { margin-bottom: 16px; }
+
+/* ---------- App de Android: pantalla de bienvenida ---------- */
+.bienvenida {
+  min-height: calc(100svh - var(--zona-abajo)); display: flex; flex-direction: column;
+  padding: calc(12px + var(--zona-arriba)) 24px 24px; background: var(--negro);
+}
+.bienvenida-controles { align-self: flex-end; }
+.bienvenida-marca { margin: auto 0; padding: 24px 0; display: grid; justify-items: center; text-align: center; }
+.bienvenida-marca .senal-p { width: 96px; height: 96px; margin-bottom: 24px; }
+.bienvenida-marca p { margin: 12px 0 0; color: var(--tinta-2); font-size: var(--letra-media); }
+.bienvenida-acciones { width: 100%; max-width: 400px; margin: 0 auto; display: grid; gap: 12px; }
+.bienvenida-google { min-height: 84px; }
+.bienvenida-google .ingreso-google { margin-top: 0; }
+/* Cuenta nueva de Google: queda solo la autorización de datos. */
+.bienvenida-acciones:has(.google-autorizacion) > .boton { display: none; }

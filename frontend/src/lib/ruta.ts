@@ -1,14 +1,15 @@
 import { useEffect, useState } from "react";
 
 /**
- * Rutas por hash (#/, #/ingresar). Permite usar los botones de atrás y
+ * Rutas por hash (#/, #/ingresar, #/crear). Permite usar los botones de atrás y
  * adelante del navegador sin agregar una librería de enrutamiento.
  */
-export type Ruta = "portada" | "ingresar" | "panel" | "qr";
+export type Ruta = "portada" | "ingresar" | "crear" | "panel" | "qr";
 
 const leer = (): Ruta => {
   const h = window.location.hash.replace(/^#\/?/, "");
   if (h.startsWith("ingresar")) return "ingresar";
+  if (h.startsWith("crear")) return "crear";
   if (h.startsWith("panel")) return "panel";
   if (h.startsWith("qr/")) return "qr";
   return "portada";
