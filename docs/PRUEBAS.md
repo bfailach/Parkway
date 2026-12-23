@@ -144,17 +144,19 @@ corren sobre una base cuyo nombre termine en `_test`. Cubren:
 | --- | --- | --- | --- |
 | accesoService | 100,0 % | 89,3 % | 100,0 % |
 | actividadService | 98,5 % | 82,6 % | 92,9 % |
-| authService | 100,0 % | 86,0 % | 100,0 % |
-| clienteService | 95,1 % | 87,4 % | 97,6 % |
+| authService | 97,5 % | 89,6 % | 100,0 % |
+| clienteService | 95,1 % | 88,4 % | 97,6 % |
 | consentimientoService | 95,6 % | 75,0 % | 90,0 % |
 | correccionService | 95,2 % | 69,1 % | 97,6 % |
-| estacionamientoService | 93,2 % | 81,8 % | 100,0 % |
+| estacionamientoService | 94,7 % | 82,5 % | 100,0 % |
 | googleService | 91,7 % | 83,0 % | 83,3 % |
 | horarioService | 94,7 % | 84,6 % | 89,3 % |
+| mensajeriaService | 95,1 % | 82,9 % | 87,5 % |
 | pagoService | 94,6 % | 88,7 % | 100,0 % |
 | parqueaderoService | 90,9 % | 88,2 % | 100,0 % |
 | prediccionService | 98,3 % | 77,6 % | 88,1 % |
 | qrService | 95,0 % | 80,0 % | 96,9 % |
+| recuperacionService | 95,6 % | 91,4 % | 82,6 % |
 | reporteService | 98,6 % | 79,1 % | 59,1 % |
 | tarifaService | 98,0 % | 86,4 % | 100,0 % |
 | topeTarifarioService | 90,2 % | 86,4 % | 97,1 % |
