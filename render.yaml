@@ -33,5 +33,3 @@ services:
         sync: false
       - key: CORREO_REMITENTE
         sync: false
-      - key: SMS_REMITENTE
-        sync: false

@@ -1,23 +1,18 @@
 import { FormEvent, useEffect, useState } from "react";
-import { api, ApiError, CanalesRecuperacion, sesion, Usuario } from "../lib/api";
-
-type Canal = "CORREO" | "CELULAR";
+import { api, ApiError, sesion, Usuario } from "../lib/api";
 
 /**
- * Recuperación de contraseña en dos pasos: pedir el código por correo o
- * celular, y escribirlo junto con la contraseña nueva. Al terminar inicia la
+ * Recuperación de contraseña en dos pasos: pedir el código por correo,
+ * y escribirlo junto con la contraseña nueva. Al terminar inicia la
  * sesión. El servidor responde igual exista o no la cuenta, por eso los
  * textos dicen "si hay una cuenta".
  */
-export function RecuperarContrasena({ canales, correoInicial, onIngresar, onVolver }: {
-  canales: CanalesRecuperacion;
+export function RecuperarContrasena({ correoInicial, onIngresar, onVolver }: {
   correoInicial: string;
   onIngresar: (u: Usuario) => void;
   onVolver: () => void;
 }) {
-  const [canal, setCanal] = useState<Canal>(canales.correo ? "CORREO" : "CELULAR");
   const [correo, setCorreo] = useState(correoInicial);
-  const [celular, setCelular] = useState("");
   const [solicitud, setSolicitud] = useState<{ id: string; minutos: number } | null>(null);
   const [codigo, setCodigo] = useState("");
   const [contrasena, setContrasena] = useState("");
@@ -26,7 +21,6 @@ export function RecuperarContrasena({ canales, correoInicial, onIngresar, onVolv
   const [errores, setErrores] = useState<Record<string, string>>({});
   const [mensaje, setMensaje] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
-  const contacto = canal === "CORREO" ? correo.trim() : celular.trim();
 
   useEffect(() => {
     if (espera <= 0) return;
@@ -52,19 +46,16 @@ export function RecuperarContrasena({ canales, correoInicial, onIngresar, onVolv
 
   const pedir = () =>
     ejecutar(async () => {
-      const r = await api.pedirCodigo(canal, contacto);
+      const r = await api.pedirCodigo(correo.trim());
       setSolicitud({ id: r.solicitud, minutos: r.minutos });
       setCodigo("");
       setEspera(r.esperaSegundos);
     }, "No se pudo enviar el código");
 
-  function enviarContacto(e: FormEvent) {
+  function enviarCorreo(e: FormEvent) {
     e.preventDefault();
-    const valido = canal === "CORREO"
-      ? /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contacto)
-      : /^(\+?57)?3\d{9}$/.test(contacto.replace(/[\s().-]/g, ""));
     setMensaje(null);
-    if (!valido) return setErrores({ contacto: canal === "CORREO" ? "Correo inválido" : "Escriba un celular colombiano de 10 dígitos" });
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo.trim())) return setErrores({ correo: "Correo inválido" });
     pedir();
   }
 
@@ -104,8 +95,8 @@ export function RecuperarContrasena({ canales, correoInicial, onIngresar, onVolv
       <form className="login-form" onSubmit={enviarContrasena} noValidate>
         <h1 className="display-2">Nueva contraseña</h1>
         <p className="login-sub" role="status">
-          Si hay una cuenta con {contacto}, te llegará un código de 6 dígitos. Vence en {solicitud.minutos} minutos.
-          {canal === "CORREO" ? " Revisa también el correo no deseado." : canales.correo && " Si no llega, intenta con tu correo."}
+          Si hay una cuenta con {correo.trim()}, te llegará un código de 6 dígitos. Vence en {solicitud.minutos} minutos.
+          Revisa también el correo no deseado.
         </p>
         {alerta}
         {campo("codigo", "Código", codigo, (v) => setCodigo(v.replace(/\D/g, "").slice(0, 6)), { inputMode: "numeric", autoComplete: "one-time-code", autoFocus: true })}
@@ -119,7 +110,7 @@ export function RecuperarContrasena({ canales, correoInicial, onIngresar, onVolv
         </p>
         <p className="login-alterno">
           <button type="button" className="enlace" onClick={() => { setSolicitud(null); setErrores({}); setMensaje(null); }}>
-            {canales.correo && canales.celular ? "Usar otro correo o celular" : canales.correo ? "Usar otro correo" : "Usar otro celular"}
+            Usar otro correo
           </button>
         </p>
         {volver}
@@ -128,26 +119,11 @@ export function RecuperarContrasena({ canales, correoInicial, onIngresar, onVolv
   }
 
   return (
-    <form className="login-form" onSubmit={enviarContacto} noValidate>
+    <form className="login-form" onSubmit={enviarCorreo} noValidate>
       <h1 className="display-2">Recuperar contraseña</h1>
-      <p className="login-sub">Te enviamos un código para que definas una contraseña nueva.</p>
+      <p className="login-sub">Te enviamos un código por correo para que definas una contraseña nueva.</p>
       {alerta}
-      {canales.correo && canales.celular && (
-        <div className="campo">
-          <span className="campo-rotulo">Recibir el código por</span>
-          <div className="segmentos" role="radiogroup" aria-label="Recibir el código por">
-            {(["CORREO", "CELULAR"] as const).map((c) => (
-              <label key={c} className="segmento">
-                <input type="radio" name="canal" checked={canal === c} onChange={() => { setCanal(c); setErrores({}); setMensaje(null); }} />
-                <span>{c === "CORREO" ? "Correo" : "Celular"}</span>
-              </label>
-            ))}
-          </div>
-        </div>
-      )}
-      {canal === "CORREO"
-        ? campo("contacto", "Correo de tu cuenta", correo, setCorreo, { type: "email", autoComplete: "username" })
-        : campo("contacto", "Celular de tu cuenta", celular, setCelular, { type: "tel", inputMode: "tel", autoComplete: "tel" })}
+      {campo("correo", "Correo de tu cuenta", correo, setCorreo, { type: "email", autoComplete: "username" })}
       <button className="boton boton-primario boton-ancho" disabled={enviando}>{enviando ? "Enviando..." : "Enviar código"}</button>
       {volver}
     </form>

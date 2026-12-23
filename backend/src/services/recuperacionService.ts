@@ -6,13 +6,13 @@ import { JWT_SECRET } from "../middlewares/auth";
 import * as repo from "../repositories/recuperacionRepository";
 import { transactionManager } from "../transactions/transactionManager";
 import { validarRestablecer, validarSolicitud } from "../validators/recuperacionValidator";
-import { canalesDisponibles, enConsola, enviarMensaje } from "./mensajeriaService";
+import { correoHabilitado, enConsola, enviarCorreo } from "./mensajeriaService";
 
 /**
- * Recuperación de contraseña por correo o celular.
+ * Recuperación de contraseña por correo.
  *
  * 1. El usuario pide un código de 6 dígitos. La respuesta es la misma exista
- *    o no la cuenta, para no revelar qué contactos están registrados.
+ *    o no la cuenta, para no revelar qué correos están registrados.
  * 2. Con el código y el identificador de la solicitud define la contraseña
  *    nueva. Se cierran las demás sesiones y queda en la bitácora.
  *
@@ -28,35 +28,32 @@ const MAX_POR_DIA = 10;
 const huella = (...partes: string[]) =>
   crypto.createHmac("sha256", JWT_SECRET()).update(["recuperacion", ...partes].join("|")).digest("hex");
 
-export const configuracion = () => canalesDisponibles();
+export const configuracion = () => ({ habilitada: correoHabilitado() });
 
 export async function solicitar(body: Record<string, unknown>) {
   const { errores, datos } = validarSolicitud(body);
   if (Object.keys(errores).length) throw badRequest("Revise los campos del formulario", errores);
-  const { canal, contacto } = datos;
-  const canales = canalesDisponibles();
-  if (!(canal === "CORREO" ? canales.correo : canales.celular)) {
-    throw new AppError(404, "Este medio de recuperación no está habilitado");
-  }
+  const { correo } = datos;
+  if (!correoHabilitado()) throw new AppError(404, "La recuperación de contraseña no está habilitada");
 
   const id = crypto.randomUUID();
   const codigo = String(crypto.randomInt(1_000_000)).padStart(6, "0");
-  const contactoHuella = huella("contacto", canal, contacto);
-  let cuenta: Awaited<ReturnType<typeof repo.buscarCuenta>>;
+  const correoHuella = huella("correo", correo);
+  let idUsuario: number | null;
 
   const client = await pool.connect();
   try {
     await client.query("BEGIN");
-    const previas = await repo.solicitudesRecientes(client, contactoHuella);
+    const previas = await repo.solicitudesRecientes(client, correoHuella);
     if (previas.segundos !== null && previas.segundos < ESPERA_SEGUNDOS) {
       throw new AppError(429, `Espere ${Math.ceil(ESPERA_SEGUNDOS - previas.segundos)} segundos para pedir otro código`);
     }
     if (previas.hora >= MAX_POR_HORA || previas.dia >= MAX_POR_DIA) {
       throw new AppError(429, "Pidió demasiados códigos. Intente más tarde.");
     }
-    cuenta = await repo.buscarCuenta(client, canal, contacto);
+    idUsuario = await repo.buscarCuenta(client, correo);
     await repo.crear(client, {
-      id, canal, contactoHuella, idUsuario: cuenta?.id_usuario ?? null, codigoHuella: huella("codigo", id, codigo), minutos: MINUTOS_CODIGO,
+      id, correoHuella, idUsuario, codigoHuella: huella("codigo", id, codigo), minutos: MINUTOS_CODIGO,
     });
     await client.query("COMMIT");
   } catch (e) {
@@ -67,17 +64,12 @@ export async function solicitar(body: Record<string, unknown>) {
   }
 
   // A las cuentas de ejemplo (dominio reservado .test) no se les envía nada.
-  if (cuenta && (!cuenta.correo.toLowerCase().endsWith(".test") || enConsola())) {
+  if (idUsuario !== null && (!correo.endsWith(".test") || enConsola())) {
     // Sin esperar el envío: si la respuesta tardara más, revelaría que la cuenta existe.
-    enviarMensaje({
-      canal,
-      destino: contacto,
+    enviarCorreo({
+      destino: correo,
       asunto: "Código para restablecer tu contraseña de Parkway",
-      texto:
-        canal === "CORREO"
-          ? `Tu código para restablecer la contraseña de Parkway es ${codigo}.\n\nVence en ${MINUTOS_CODIGO} minutos. No lo compartas con nadie.\n\nSi no lo pediste, ignora este mensaje: tu contraseña no ha cambiado.`
-          : // Sin tildes, para que quepa en un solo SMS.
-            `Parkway: tu codigo es ${codigo}. Vence en ${MINUTOS_CODIGO} minutos. No lo compartas.`,
+      texto: `Tu código para restablecer la contraseña de Parkway es ${codigo}.\n\nVence en ${MINUTOS_CODIGO} minutos. No lo compartas con nadie.\n\nSi no lo pediste, ignora este mensaje: tu contraseña no ha cambiado.`,
     }).catch((e) => console.error("No se pudo enviar el código de recuperación:", (e as Error).message)); // eslint-disable-line no-console
   }
   return { solicitud: id, minutos: MINUTOS_CODIGO, esperaSegundos: ESPERA_SEGUNDOS };
@@ -108,6 +100,6 @@ export async function restablecer(body: Record<string, unknown>) {
       if (!usuario) throw invalido();
       return usuario;
     },
-    { idEntidad: () => idUsuario, detalle: () => ({ canal: s.canal }) }
+    { idEntidad: () => idUsuario }
   );
 }

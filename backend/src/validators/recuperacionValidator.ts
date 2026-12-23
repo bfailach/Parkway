@@ -2,31 +2,11 @@
  * Validaciones de la recuperación de contraseña. Funciones puras, probadas
  * en tests/recuperacion.test.ts.
  */
-export type Canal = "CORREO" | "CELULAR";
-
-/**
- * Celular colombiano en 10 dígitos (3001234567), o null si no lo es. Acepta
- * espacios, guiones, paréntesis y el prefijo +57. Solo se envían SMS a
- * celulares de Colombia: así nadie puede generar cobros con números del exterior.
- */
-export function normalizarCelular(valor: unknown): string | null {
-  const m = /^(?:\+?57)?(3\d{9})$/.exec(String(valor ?? "").replace(/[\s().-]/g, ""));
-  return m ? m[1] : null;
-}
-
 export function validarSolicitud(body: Record<string, unknown>) {
   const errores: Record<string, string> = {};
-  const canal: Canal = body.canal === "CELULAR" ? "CELULAR" : "CORREO";
-  let contacto = "";
-  if (body.canal !== "CORREO" && body.canal !== "CELULAR") errores.canal = "Elija correo o celular";
-  else if (canal === "CELULAR") {
-    contacto = normalizarCelular(body.contacto) ?? "";
-    if (!contacto) errores.contacto = "Escriba un celular colombiano de 10 dígitos";
-  } else {
-    contacto = String(body.contacto ?? "").trim().toLowerCase();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contacto) || contacto.length > 120) errores.contacto = "Correo inválido";
-  }
-  return { errores, datos: { canal, contacto } };
+  const correo = String(body.correo ?? "").trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo) || correo.length > 120) errores.correo = "Correo inválido";
+  return { errores, datos: { correo } };
 }
 
 export function validarRestablecer(body: Record<string, unknown>) {

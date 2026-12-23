@@ -6,17 +6,17 @@ import { AddressInfo } from "net";
 import { cerrar, fallaCon, reiniciarBase, uno } from "./base";
 import { app } from "../../src/app";
 import * as auth from "../../src/services/authService";
-import { Mensaje, usarEnvioDePrueba } from "../../src/services/mensajeriaService";
+import { Correo, usarEnvioDePrueba } from "../../src/services/mensajeriaService";
 import { MAX_INTENTOS, solicitar } from "../../src/services/recuperacionService";
 
-const enviados: Mensaje[] = [];
+const enviados: Correo[] = [];
 let servidor: Server;
 let url = "";
 
 const ANA = { nombre: "Ana Pérez", documento: "1020304050", correo: "ana@correo.co", telefono: "+57 300 123 4567", contrasena: "clave1234", aceptaTratamiento: true };
 const ultimoCodigo = () => /\b\d{6}\b/.exec(enviados.at(-1)?.texto ?? "")![0];
 const otro = (codigo: string) => (codigo === "000000" ? "000001" : "000000");
-const porCorreo = (contacto = ANA.correo) => solicitar({ canal: "CORREO", contacto });
+const porCorreo = (correo = ANA.correo) => solicitar({ correo });
 const yo = (token: string) => fetch(`${url}/api/auth/me`, { headers: { authorization: `Bearer ${token}` } });
 
 before(async () => {
@@ -37,7 +37,7 @@ after(async () => {
 });
 
 describe("recuperación de contraseña", () => {
-  test("por correo: cambia la contraseña, inicia sesión y queda en la bitácora", async () => {
+  test("cambia la contraseña, inicia sesión y queda en la bitácora", async () => {
     const { solicitud } = await porCorreo("ANA@correo.co");
     assert.equal(enviados[0].destino, "ana@correo.co");
     const r = await auth.restablecerContrasena({ solicitud, codigo: ultimoCodigo(), contrasena: "nueva5678" });
@@ -49,14 +49,6 @@ describe("recuperación de contraseña", () => {
     assert.equal(b.estado, "CONFIRMADA");
     // El código sirve una sola vez.
     await fallaCon(auth.restablecerContrasena({ solicitud, codigo: ultimoCodigo(), contrasena: "otra56789" }), 400);
-  });
-
-  test("por celular, aunque esté guardado en otro formato", async () => {
-    const { solicitud } = await solicitar({ canal: "CELULAR", contacto: "300-123-4567" });
-    assert.deepEqual([enviados[0].canal, enviados[0].destino], ["CELULAR", "3001234567"]);
-    assert.ok(enviados[0].texto.length <= 160);
-    await auth.restablecerContrasena({ solicitud, codigo: ultimoCodigo(), contrasena: "celular123" });
-    await auth.iniciarSesion(ANA.correo, "celular123");
   });
 
   test("cierra las sesiones que estaban abiertas", async () => {
@@ -108,44 +100,41 @@ describe("recuperación de contraseña", () => {
     await fallaCon(auth.restablecerContrasena({ solicitud, codigo: ultimoCodigo(), contrasena: "nueva5678" }), 400);
   });
 
-  test("no envía a cuentas inactivas ni a un celular compartido por dos cuentas", async () => {
-    await auth.registrarCliente({ ...ANA, documento: "1020304051", correo: "luis@correo.co", telefono: "3001234567" });
-    await solicitar({ canal: "CELULAR", contacto: "3001234567" });
+  test("no envía a cuentas inactivas ni a las de ejemplo", async () => {
+    await auth.registrarCliente({ ...ANA, documento: "1020304051", correo: "luis@correo.co" });
     await uno(`UPDATE usuario SET estado = 'INACTIVO' WHERE correo = 'luis@correo.co'`);
     await porCorreo("luis@correo.co");
+    await porCorreo("cliente2@parkway.test");
     assert.equal(enviados.length, 0);
   });
 
-  test("la base no guarda el código ni el contacto en texto", async () => {
+  test("la base no guarda el código ni el correo en texto", async () => {
     await porCorreo();
     const { fila } = await uno<{ fila: string }>(`SELECT r::text AS fila FROM recuperacion_contrasena r`);
     assert.ok(!fila.includes(ANA.correo) && !fila.includes(`,${ultimoCodigo()},`));
   });
 
-  test("sin configurar Brevo está apagada, y con Brevo envía al canal correcto", async () => {
+  test("sin configurar Brevo está apagada, y con Brevo envía el correo", async () => {
     usarEnvioDePrueba(null);
     const leer = async () => (await fetch(`${url}/api/auth/recuperacion/configuracion`)).json();
-    assert.deepEqual(await leer(), { correo: false, celular: false });
+    assert.deepEqual(await leer(), { habilitada: false });
     await fallaCon(porCorreo(), 404);
     Object.assign(process.env, { BREVO_API_KEY: "llave", CORREO_REMITENTE: "hola@parkway.co" });
     const original = globalThis.fetch;
     try {
-      assert.deepEqual(await leer(), { correo: true, celular: false });
+      assert.deepEqual(await leer(), { habilitada: true });
       const llamadas: { url: string; cuerpo: any }[] = [];
       globalThis.fetch = (async (u: string, o: RequestInit) => {
         llamadas.push({ url: u, cuerpo: JSON.parse(String(o.body)) });
         return new Response("{}", { status: 201 });
       }) as typeof fetch;
       await porCorreo();
-      process.env.SMS_REMITENTE = "Parkway";
-      await uno(`UPDATE usuario SET telefono = NULL WHERE correo = 'luis@correo.co'`);
-      await solicitar({ canal: "CELULAR", contacto: "3001234567" });
-      assert.deepEqual(llamadas.map((l) => l.url), ["https://api.brevo.com/v3/smtp/email", "https://api.brevo.com/v3/transactionalSMS/send"]);
+      assert.deepEqual(llamadas.map((l) => l.url), ["https://api.brevo.com/v3/smtp/email"]);
       assert.equal(llamadas[0].cuerpo.to[0].email, ANA.correo);
-      assert.equal(llamadas[1].cuerpo.recipient, "573001234567");
+      assert.equal(llamadas[0].cuerpo.sender.email, "hola@parkway.co");
     } finally {
       globalThis.fetch = original;
-      for (const v of ["BREVO_API_KEY", "CORREO_REMITENTE", "SMS_REMITENTE"]) delete process.env[v];
+      for (const v of ["BREVO_API_KEY", "CORREO_REMITENTE"]) delete process.env[v];
     }
   });
 });
