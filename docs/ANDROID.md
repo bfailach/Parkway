@@ -6,17 +6,18 @@ Play, abre sin barra del navegador y usa funciones del teléfono que la versión
 web no tiene. Habla con el mismo backend que la web, así que los cupos, las
 reservas y los pagos son los mismos en las dos.
 
-| Portada | Mi parqueo | Disponibilidad |
+| Bienvenida | Mi parqueo | Disponibilidad |
 | --- | --- | --- |
-| ![Portada en Android](capturas/android_01_portada.png) | ![Mi parqueo en Android](capturas/android_02_mi_parqueo.png) | ![Disponibilidad en Android](capturas/android_03_disponibilidad.png) |
+| ![Bienvenida en Android](capturas/android_01_bienvenida.png) | ![Mi parqueo en Android](capturas/android_02_mi_parqueo.png) | ![Disponibilidad en Android](capturas/android_03_disponibilidad.png) |
 
 ## Qué agrega a la versión web
 
 | Función | Cómo funciona en la app |
 | --- | --- |
 | Ícono y pantalla de inicio | Ícono adaptable de Android y pantalla de inicio negra con la señal de Parkway. |
+| Primera pantalla | En lugar de la portada de la web, abre una bienvenida con **Crear cuenta**, **Ingresar** y Google. Con la sesión iniciada va directo al panel. |
 | Barra de estado | Toma el color del tema (oscuro o claro) y cambia con él. |
-| Botón atrás | Cierra la ventana abierta, vuelve a la pantalla anterior y, en la portada, deja la app en segundo plano. |
+| Botón atrás | Cierra la ventana abierta, vuelve a la pantalla anterior y, en la bienvenida o en el inicio del panel, deja la app en segundo plano. |
 | Notificaciones del sistema | Los avisos de tiempo, valor, reserva y portería llegan como notificaciones de Android cuando la app está en segundo plano. |
 | Lectura del QR de entrada | La cámara del teléfono lee el QR de la portería dentro de la app. |
 | Enlaces del QR | Si el cliente escanea el QR con la cámara del sistema, el enlace abre la app en lugar del navegador (Android App Links). |

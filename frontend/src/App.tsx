@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { api, onSesionExpirada, Parqueadero, sesion, TipoVehiculo, Usuario } from "./lib/api";
 import { tokenDeQr, useRuta } from "./lib/ruta";
 import { EntradaQr } from "./pages/cliente/EntradaQr";
+import { esAppNativa } from "./lib/plataforma";
+import { Abriendo, Bienvenida } from "./pages/Bienvenida";
 import { Portada } from "./pages/Portada";
 import { Login } from "./pages/Login";
 import { Disponibilidad } from "./pages/Disponibilidad";
@@ -112,6 +114,11 @@ export default function App() {
       .catch((e) => setErrorCarga(e.message));
   }, [usuario, versionSedes]);
 
+  // La app de Android no tiene portada: con la sesión abierta va directo al panel.
+  useEffect(() => {
+    if (esAppNativa && usuario && ruta === "portada") window.location.replace("#/panel");
+  }, [usuario, ruta]);
+
   // Con la sesión lista y la página quieta, las secciones con 3D se preparan
   // ocultas: el primer toque en ellas ya no tiene que construir la escena.
   useEffect(() => {
@@ -137,21 +144,29 @@ export default function App() {
     return () => window.removeEventListener("parkway:atras", atras);
   }, [usuario, ruta, vista]);
 
-  if (verificando) return null;
+  if (verificando) return esAppNativa ? <Abriendo /> : null;
 
-  if (ruta === "portada") {
+  const entrar = (u: Usuario) => {
+    setUsuario(u);
+    setVista(u.rol === "CLIENTE" ? "mi-parqueo" : "ingreso");
+    ir("panel");
+  };
+
+  if (esAppNativa && ruta === "portada" && !usuario) {
+    return <Bienvenida onIngresar={entrar} onCorreo={() => ir("ingresar")} onCrear={() => ir("crear")} />;
+  }
+
+  if (!esAppNativa && ruta === "portada") {
     return <Portada enSesion={!!usuario} onIngresar={() => ir(usuario ? "panel" : "ingresar")} />;
   }
 
   if (!usuario) {
     return (
       <Login
+        key={ruta === "crear" ? "crear" : "ingresar"}
+        modoInicial={ruta === "crear" ? "crear" : "ingresar"}
         onVolver={() => ir("portada")}
-        onIngresar={(u) => {
-          setUsuario(u);
-          setVista(u.rol === "CLIENTE" ? "mi-parqueo" : "ingreso");
-          ir("panel");
-        }}
+        onIngresar={entrar}
       />
     );
   }

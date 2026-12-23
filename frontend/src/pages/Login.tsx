@@ -2,6 +2,7 @@ import { FormEvent, lazy, Suspense, useEffect, useMemo, useRef, useState } from 
 import { api, ApiError, Usuario, sesion } from "../lib/api";
 import { crearControl, soportaWebGL } from "../three/control";
 import type { EspacioMapa } from "../lib/api";
+import { esAppNativa } from "../lib/plataforma";
 import { BotonAccesibilidad, BotonTema } from "../components/Apariencia";
 import { SenalP } from "../components/SenalP";
 import { AvisoPrivacidad } from "../components/AvisoPrivacidad";
@@ -16,8 +17,8 @@ const CUENTAS_PRUEBA = [
   { rol: "Cliente", correo: "cliente1@parkway.test", contrasena: "Cliente123*" },
 ];
 
-export function Login({ onIngresar, onVolver }: { onIngresar: (u: Usuario) => void; onVolver: () => void }) {
-  const [modo, setModo] = useState<"ingresar" | "crear" | "recuperar">("ingresar");
+export function Login({ onIngresar, onVolver, modoInicial = "ingresar" }: { onIngresar: (u: Usuario) => void; onVolver: () => void; modoInicial?: "ingresar" | "crear" }) {
+  const [modo, setModo] = useState<"ingresar" | "crear" | "recuperar">(modoInicial);
   const [recuperable, setRecuperable] = useState(false);
   const [correo, setCorreo] = useState("");
   const [contrasena, setContrasena] = useState("");
@@ -67,7 +68,7 @@ export function Login({ onIngresar, onVolver }: { onIngresar: (u: Usuario) => vo
       )}
       <main className="login-panel">
         <div className="login-arriba">
-          <button className="boton boton-texto login-volver" onClick={onVolver}>Volver a la portada</button>
+          <button className="boton boton-texto login-volver" onClick={onVolver}>{esAppNativa ? "Volver" : "Volver a la portada"}</button>
           <div className="controles">
             <BotonAccesibilidad />
             <BotonTema />
