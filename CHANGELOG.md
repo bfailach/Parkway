@@ -6,6 +6,10 @@ Aquí están los cambios importantes de Parkway. El formato sigue
 
 ## [Sin publicar]
 
+### Corregido
+
+- En el celular, Mi parqueo ya no corta el espacio, el tiempo ni el valor cuando la letra está en el tamaño más grande.
+
 ## [1.1.0] - 2026-12-23
 
 ### Agregado
