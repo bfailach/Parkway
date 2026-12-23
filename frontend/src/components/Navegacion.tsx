@@ -4,7 +4,7 @@ import { Parqueadero, Usuario } from "../lib/api";
 import { SenalP } from "./SenalP";
 import { Selector } from "./Selector";
 import { Dialogo } from "./Dialogo";
-import { BotonAccesibilidad, BotonTema } from "./Apariencia";
+import { BotonAccesibilidad } from "./Apariencia";
 import { BotonInstalar } from "./Instalar";
 import { BotonAvisos } from "./AvisosOperador";
 
@@ -130,7 +130,6 @@ export function MenuLateral(p: Props) {
         <div className="controles">
           <Avisos usuario={u} />
           <BotonAccesibilidad />
-          <BotonTema />
           <BotonInstalar />
         </div>
         <button className="nav-item menu-salir" onClick={p.onSalir}>Cerrar sesión</button>
@@ -191,7 +190,6 @@ export function BarraInferior({ usuario: u, secciones, actual, onIr, onSalir }: 
           {otras.map((s) => <Boton key={s.id} s={s} actual={marcada} onIr={ir} />)}
         </div>
         <Fila titulo="Accesibilidad"><BotonAccesibilidad /></Fila>
-        <Fila titulo="Modo claro u oscuro"><BotonTema /></Fila>
         <div className="mas-instalar"><BotonInstalar variante="boton" /></div>
         <div className="mas-cuenta">
           <div className="menu-usuario">

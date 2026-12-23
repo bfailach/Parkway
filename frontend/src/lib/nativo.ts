@@ -17,16 +17,16 @@ import { esAppNativa } from "./plataforma";
 // ---------------------------------------------------------------------
 
 /**
- * Barra de estado del color del tema. En Android 15 o superior la app se
+ * Barra de estado del color del fondo. En Android 15 o superior la app se
  * dibuja de borde a borde: la barra es transparente, se ve el fondo de la
- * página y styles.css reserva su espacio (--zona-arriba). Aquí solo cambia el
- * color de los íconos.
+ * página y styles.css reserva su espacio (--zona-arriba). Aquí solo se
+ * piden íconos claros.
  */
 function pintarBarraDeEstado() {
-  const claro = document.documentElement.dataset.theme === "light";
-  StatusBar.setBackgroundColor({ color: claro ? "#eceff2" : "#0b0d10" })
-    .then(() => StatusBar.setStyle({ style: claro ? Style.Light : Style.Dark }))
-    .catch(() => StatusBar.setStyle({ style: Style.Dark }).catch(() => undefined));
+  StatusBar.setBackgroundColor({ color: "#0b0d10" })
+    .catch(() => undefined)
+    .then(() => StatusBar.setStyle({ style: Style.Dark }))
+    .catch(() => undefined);
 }
 
 /** Lleva un enlace de Parkway (por ejemplo, el del QR de la portería) a su pantalla. */
@@ -48,7 +48,6 @@ export function iniciarAppNativa() {
   document.documentElement.classList.add("app-nativa");
 
   pintarBarraDeEstado();
-  new MutationObserver(pintarBarraDeEstado).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 
   // Atrás: primero cierra la ventana abierta, luego vuelve a la pantalla
   // anterior y, en la bienvenida o en el inicio del panel, deja la app en segundo plano.

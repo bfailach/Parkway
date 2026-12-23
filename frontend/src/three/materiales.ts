@@ -1,7 +1,7 @@
 import { createContext, useContext } from "react";
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { PaletaEscena, usePaleta } from "./tema";
+import { PaletaEscena, PALETA } from "./tema";
 
 /**
  * Materiales de la maqueta, compartidos entre todas las piezas.
@@ -46,18 +46,18 @@ function color(p: PaletaEscena, n: NombreMaterial) {
 }
 
 export function materialEscena(p: PaletaEscena, n: NombreMaterial, fantasma = false): THREE.Material {
-  const clave = `${p.claro ? "c" : "o"}-${n}-${fantasma ? "f" : "n"}`;
+  const clave = `${n}-${fantasma ? "f" : "n"}`;
   let m = cache.get(clave);
   if (m) return m;
   const c = color(p, n);
   // Asfalto sellado y liso: toma un brillo suave de las luces de estudio.
-  const rugosidad = n === "vidrioNucleo" ? 0.12 : n.startsWith("asfalto") ? (p.claro ? 0.6 : 0.42) : n === "nucleo" ? 0.45 : 0.72;
+  const rugosidad = n === "vidrioNucleo" ? 0.12 : n.startsWith("asfalto") ? 0.42 : n === "nucleo" ? 0.45 : 0.72;
   const estandar = new THREE.MeshStandardMaterial({ color: c, roughness: rugosidad, metalness: 0 });
   if (n === "linea" || n === "flecha") {
     estandar.emissive = new THREE.Color(c);
-    estandar.emissiveIntensity = p.claro ? 0.12 : 0.3;
+    estandar.emissiveIntensity = 0.3;
   }
-  if (n === "vidrioNucleo" && !p.claro) {
+  if (n === "vidrioNucleo") {
     estandar.emissive = new THREE.Color(c);
     estandar.emissiveIntensity = 0.8;
   }
@@ -72,12 +72,12 @@ export function materialEscena(p: PaletaEscena, n: NombreMaterial, fantasma = fa
 }
 
 /** Material único para los vehículos de los pisos atenuados. */
-export function materialFantasmaVehiculo(p: PaletaEscena) {
-  const clave = `${p.claro ? "c" : "o"}-vehiculo-f`;
+export function materialFantasmaVehiculo() {
+  const clave = "vehiculo-f";
   let m = cache.get(clave);
   if (!m) {
     m = new THREE.MeshStandardMaterial({
-      color: p.claro ? "#8b929b" : "#9aa3ad",
+      color: "#9aa3ad",
       transparent: true,
       opacity: 0.16,
       depthWrite: false,
@@ -108,19 +108,17 @@ export function fundirCajas(cajas: Caja[]): THREE.BufferGeometry {
 export const PisoContexto = createContext<{ fantasma: boolean }>({ fantasma: false });
 export const usePiso = () => useContext(PisoContexto);
 
-/** Material de la maqueta según el tema y el piso donde se usa. */
+/** Material de la maqueta según el piso donde se usa. */
 export function useMat(n: NombreMaterial) {
-  const p = usePaleta();
   const { fantasma } = usePiso();
-  return materialEscena(p, n, fantasma);
+  return materialEscena(PALETA, n, fantasma);
 }
 
-const texturasPeligro = new Map<boolean, THREE.CanvasTexture>();
+let texturaPeligro: THREE.CanvasTexture | null = null;
 
 /** Franjas diagonales amarillas y negras de las columnas. */
 export function franjasPeligro(p: PaletaEscena) {
-  const existente = texturasPeligro.get(p.claro);
-  if (existente) return existente;
+  if (texturaPeligro) return texturaPeligro;
   const c = document.createElement("canvas");
   c.width = c.height = 64;
   const g = c.getContext("2d")!;
@@ -140,14 +138,14 @@ export function franjasPeligro(p: PaletaEscena) {
   t.colorSpace = THREE.SRGBColorSpace;
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
   t.repeat.set(2, 2);
-  texturasPeligro.set(p.claro, t);
+  texturaPeligro = t;
   return t;
 }
 
 /** Material de las franjas de peligro (o concreto fantasma en pisos atenuados). */
 export function materialPeligro(p: PaletaEscena, fantasma: boolean): THREE.Material {
   if (fantasma) return materialEscena(p, "concreto", true);
-  const clave = `${p.claro ? "c" : "o"}-peligro`;
+  const clave = "peligro";
   let m = cache.get(clave);
   if (!m) {
     m = new THREE.MeshStandardMaterial({ map: franjasPeligro(p), roughness: 0.7 });

@@ -4,7 +4,7 @@ import * as THREE from "three";
 import { colorVehiculo, Distribucion, Plaza } from "./layout";
 import { Estacionado, Estacionados, Vehiculo } from "./Vehiculo";
 import { colorDeNombre } from "./colores";
-import { usePaleta } from "./tema";
+import { PALETA } from "./tema";
 import { fundirCajas, materialEscena } from "./materiales";
 import { rutaEntrada, rutaSalida, useRecorrido } from "./rutas";
 import { movimientoReducido } from "../lib/apariencia";
@@ -24,12 +24,6 @@ const COLOR_ESTADO: Record<string, string> = {
   OCUPADO: "#8c96a1",
   RESERVADO: "#4b90f5",
   FUERA_DE_SERVICIO: "#7b838c",
-};
-const COLOR_ESTADO_CLARO: Record<string, string> = {
-  LIBRE: "#14a56c",
-  OCUPADO: "#6b7480",
-  RESERVADO: "#2f6fe0",
-  FUERA_DE_SERVICIO: "#9aa2ab",
 };
 
 const colorDe = (p: Plaza) => colorDeNombre(p.color) ?? colorVehiculo(p.id_espacio);
@@ -65,7 +59,7 @@ function EnCamino({ m, dist, fantasma, alTerminar }: { m: Movimiento; dist: Dist
 
 /** Líneas y conos de un piso, y sus vehículos estacionados. */
 function PisoPlazas({ plazas, fantasma, enCamino }: { plazas: Plaza[]; fantasma: boolean; enCamino: Set<number> }) {
-  const p = usePaleta();
+  const p = PALETA;
   const lineas = useMemo(() => {
     const vistas = new Set<string>();
     const cajas: Parameters<typeof fundirCajas>[0] = [];
@@ -141,7 +135,6 @@ export function Plazas({
   /** La plaza bajo el mouse, para su etiqueta. */
   onApuntar?: (p: Plaza | null) => void;
 }) {
-  const paleta = usePaleta();
   const { invalidate } = useThree();
   const filtrado = pisoVisible != null && dist.pisos > 1;
   const fantasma = useCallback((q: Plaza) => filtrado && q.piso !== pisoVisible, [filtrado, pisoVisible]);
@@ -187,7 +180,6 @@ export function Plazas({
     (q: Plaza) => q.id_espacio === resaltarId || (resaltarTipo != null && q.id_tipo === resaltarTipo && q.estado === "LIBRE"),
     [resaltarId, resaltarTipo]
   );
-  const colores = paleta.claro ? COLOR_ESTADO_CLARO : COLOR_ESTADO;
   const hayPulso = useMemo(() => !movimientoReducido() && dist.plazas.some((q) => resaltada(q) && !fantasma(q)), [dist, resaltada, fantasma]);
 
   const pintar = useCallback(
@@ -198,13 +190,13 @@ export function Plazas({
         const marcada = resaltada(q);
         if (t != null && !marcada) return;
         const atenuada = resaltarTipo != null && q.id_tipo !== resaltarTipo;
-        const base = (atenuada ? 0.3 : q.estado === "LIBRE" ? 1.7 : 1.05) * paleta.testigoBrillo;
+        const base = (atenuada ? 0.3 : q.estado === "LIBRE" ? 1.7 : 1.05) * PALETA.testigoBrillo;
         const pulso = marcada && t != null ? 1 + Math.sin(t * 5) * 0.6 : 1;
-        m.setColorAt(i, C.set(colores[q.estado]).multiplyScalar(base * pulso * (q.id_espacio === apuntada ? 1.6 : 1)));
+        m.setColorAt(i, C.set(COLOR_ESTADO[q.estado]).multiplyScalar(base * pulso * (q.id_espacio === apuntada ? 1.6 : 1)));
       });
       if (m.instanceColor) m.instanceColor.needsUpdate = true;
     },
-    [dist, resaltada, resaltarTipo, paleta, colores, apuntada]
+    [dist, resaltada, resaltarTipo, apuntada]
   );
 
   useLayoutEffect(() => {
@@ -268,7 +260,7 @@ export function Plazas({
           },
         })}
       />
-      {iluminadas.length > 0 && <Zonas plazas={iluminadas} colores={colores} />}
+      {iluminadas.length > 0 && <Zonas plazas={iluminadas} />}
       {movimientos.map((m) => (
         <EnCamino key={m.clave} m={m} dist={dist} fantasma={fantasma(m.plaza)} alTerminar={terminar} />
       ))}
@@ -277,7 +269,7 @@ export function Plazas({
 }
 
 /** Relleno de color sobre las plazas resaltadas. */
-function Zonas({ plazas, colores }: { plazas: Plaza[]; colores: Record<string, string> }) {
+function Zonas({ plazas }: { plazas: Plaza[] }) {
   const ref = useRef<THREE.InstancedMesh>(null);
   useLayoutEffect(() => {
     const m = ref.current;
@@ -285,7 +277,7 @@ function Zonas({ plazas, colores }: { plazas: Plaza[]; colores: Record<string, s
     Q.identity();
     plazas.forEach((q, i) => {
       m.setMatrixAt(i, M.compose(V.set(q.x, q.y + 0.022, q.z), Q, S.set(q.ancho - 0.12, 1, q.fondo)));
-      m.setColorAt(i, C.set(colores[q.estado]));
+      m.setColorAt(i, C.set(COLOR_ESTADO[q.estado]));
     });
     m.instanceMatrix.needsUpdate = true;
     if (m.instanceColor) m.instanceColor.needsUpdate = true;

@@ -19,7 +19,6 @@ export interface DatosEscaparate {
   placa?: string | null;
   /** Vacío si el vehículo no está en un espacio: el piso queda liso. */
   espacio: string;
-  claro: boolean;
 }
 
 /** Punto de la escena en píxeles del lienzo, para las etiquetas de la página. */
@@ -167,13 +166,13 @@ export class Escaparate {
     this.observador.observe(caja);
   }
 
-  /** Cambia el vehículo, su espacio o el tema. */
+  /** Cambia el vehículo o su espacio. */
   poner(d: DatosEscaparate) {
     this.limpiar();
     const cerca = Math.max(this.caja.clientWidth, 320) * this.escala > 900;
     const tipo = tipoFlota(d.tipo, d.marca);
     const modelo = modeloFlota(tipo, "cerca");
-    // Un vehículo distinto entra girando; un cambio de tema no lo mueve.
+    // Un vehículo distinto entra girando.
     const clave = `${d.placa}${d.espacio}${tipo}`;
     if (clave !== this.actual) {
       this.actual = clave;
@@ -188,7 +187,7 @@ export class Escaparate {
 
     if (d.placa) {
       const textura = texturaPlaca(d.placa, 512);
-      const m = new THREE.MeshStandardMaterial({ map: textura, roughness: 0.4, envMapIntensity: 0.5, emissive: "#ffffff", emissiveMap: textura, emissiveIntensity: d.claro ? 0.1 : 0.35 });
+      const m = new THREE.MeshStandardMaterial({ map: textura, roughness: 0.4, envMapIntensity: 0.5, emissive: "#ffffff", emissiveMap: textura, emissiveIntensity: 0.35 });
       const marco = new THREE.MeshStandardMaterial({ color: "#050506", roughness: 0.5 });
       this.desechar.push(m, marco);
       modelo.placas.forEach((p) => {
@@ -230,7 +229,7 @@ export class Escaparate {
   private pintarEspacio(d: DatosEscaparate, chico: boolean, frente: number) {
     const medio = chico ? 0.78 : 1.42;
     const largo = chico ? 2.7 : 5.7;
-    const linea = new THREE.MeshBasicMaterial({ color: new THREE.Color("#f2b82a").multiplyScalar(d.claro ? 0.95 : 0.72) });
+    const linea = new THREE.MeshBasicMaterial({ color: new THREE.Color("#f2b82a").multiplyScalar(0.72) });
     const tira = new THREE.PlaneGeometry(chico ? 0.06 : 0.09, largo).rotateX(-Math.PI / 2);
     [-1, 1].forEach((s) => {
       const m = new THREE.Mesh(tira, linea);
@@ -239,7 +238,7 @@ export class Escaparate {
     });
     const letrero = texturaLetrero(d.espacio);
     const alto = chico ? 0.42 : 0.74;
-    const pintura = new THREE.MeshBasicMaterial({ map: letrero.textura, transparent: true, depthWrite: false, color: d.claro ? "#3a3f47" : "#c9ccd1" });
+    const pintura = new THREE.MeshBasicMaterial({ map: letrero.textura, transparent: true, depthWrite: false, color: "#c9ccd1" });
     const plano = new THREE.PlaneGeometry(alto * letrero.razon, alto).rotateX(-Math.PI / 2);
     const texto = new THREE.Mesh(plano, pintura);
     texto.position.set(0, 0.005, frente + alto * 0.5 + (chico ? 0.3 : 0.48));
@@ -258,32 +257,31 @@ export class Escaparate {
     const u = this.piso.material.uniforms;
     const tono = (sat: number, l: number) => new THREE.Color().setHSL(hsl.h, sat, l, THREE.SRGBColorSpace);
     // El fondo es el color del panel que contiene la vista (--superficie), para que no se note el borde.
-    const panel = new THREE.Color(d.claro ? "#ffffff" : "#16191e");
+    const panel = new THREE.Color("#16191e");
     [u.uHorizonte, u.uMedio, u.uCielo].forEach((x) => x.value.copy(panel));
-    u.uBase.value.set(d.claro ? "#edeff0" : "#101317");
-    u.uFuerza.value = d.claro ? 0.55 : 0.9;
-    u.uSombra.value = d.claro ? 0.78 : 0.96;
-    this.gl.toneMappingExposure = d.claro ? 0.98 : 1.15;
+    u.uBase.value.set("#101317");
+    u.uFuerza.value = 0.9;
+    u.uSombra.value = 0.96;
+    this.gl.toneMappingExposure = 1.15;
     this.entorno?.dispose();
-    const k = d.claro ? 0.5 : 1;
     const relleno = tono(s * 0.5, 0.75);
     this.entorno = crearEntorno(
       this.gl,
       [
-        { pos: [0.4, 5, -1.2], tam: [0.8, 5], fuerza: 7 * k },
-        { pos: [-7, 2.9, 1], tam: [9, 0.7], fuerza: 9 * k, color: "#fff4e6" },
-        { pos: [-6, 1, 1.5], tam: [8, 1.2], fuerza: 0.7 * k },
-        { pos: [1.8, 2.2, 7.5], tam: [4.5, 0.6], fuerza: 6 * k },
-        { pos: [5.5, 3, -5], tam: [6, 1.2], fuerza: 8 * k, color: relleno },
-        { pos: [7, 2.2, 2.5], tam: [6, 0.7], fuerza: 5 * k },
+        { pos: [0.4, 5, -1.2], tam: [0.8, 5], fuerza: 7 },
+        { pos: [-7, 2.9, 1], tam: [9, 0.7], fuerza: 9, color: "#fff4e6" },
+        { pos: [-6, 1, 1.5], tam: [8, 1.2], fuerza: 0.7 },
+        { pos: [1.8, 2.2, 7.5], tam: [4.5, 0.6], fuerza: 6 },
+        { pos: [5.5, 3, -5], tam: [6, 1.2], fuerza: 8, color: relleno },
+        { pos: [7, 2.2, 2.5], tam: [6, 0.7], fuerza: 5 },
         // El piso, casi negro: oscurece la parte baja de la carrocería
-        { pos: [0, -1.4, 0.001], tam: [30, 30], fuerza: d.claro ? 0.35 : 0.012, color: relleno },
+        { pos: [0, -1.4, 0.001], tam: [30, 30], fuerza: 0.012, color: relleno },
       ],
-      d.claro ? tono(s * 0.2, 0.74) : tono(s * 0.6, 0.2),
+      tono(s * 0.6, 0.2),
       0.025
     );
     this.escena.environment = this.entorno.texture;
-    this.foco.intensity = d.claro ? 1.6 : 1.1;
+    this.foco.intensity = 1.1;
   }
 
   private limpiar() {

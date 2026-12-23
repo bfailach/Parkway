@@ -6,5 +6,5 @@
 
 - [ ] Las pruebas del backend pasan y el frontend compila
 - [ ] Hay pruebas nuevas o actualizadas si cambió una regla de negocio
-- [ ] La interfaz se revisó en modo oscuro y claro, y en el celular (si cambió)
+- [ ] La interfaz se revisó en computador y en el celular (si cambió)
 - [ ] `CHANGELOG.md` tiene el cambio en **Sin publicar** (si lo nota el usuario)

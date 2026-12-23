@@ -5,7 +5,6 @@ import { useSyncExternalStore } from "react";
  * guardan en localStorage (si está disponible) y se aplican como atributos
  * en <html>, que es lo que leen los estilos (styles.css).
  *
- * - tema: oscuro o claro.
  * - texto: tamaño de letra.
  * - contraste: textos secundarios y bordes más marcados, enlaces subrayados.
  * - movimiento: "reducido" detiene animaciones y la cámara 3D automática.
@@ -14,7 +13,6 @@ import { useSyncExternalStore } from "react";
  * - plano2d: muestra el plano 2D en lugar del 3D.
  */
 export interface Apariencia {
-  tema: "oscuro" | "claro";
   texto: "normal" | "grande" | "muy-grande";
   contraste: boolean;
   movimiento: "sistema" | "reducido";
@@ -26,7 +24,6 @@ export interface Apariencia {
 const CLAVE = "parkway.apariencia";
 
 const POR_DEFECTO: Apariencia = {
-  tema: "oscuro",
   texto: "normal",
   contraste: false,
   movimiento: "sistema",
@@ -38,7 +35,11 @@ const POR_DEFECTO: Apariencia = {
 function leer(): Apariencia {
   try {
     const guardada = JSON.parse(localStorage.getItem(CLAVE) ?? "null");
-    if (guardada && typeof guardada === "object") return { ...POR_DEFECTO, ...guardada };
+    if (guardada && typeof guardada === "object") {
+      // Las versiones anteriores guardaban aquí el modo claro u oscuro.
+      delete guardada.tema;
+      return { ...POR_DEFECTO, ...guardada };
+    }
   } catch {
     /* almacenamiento no disponible */
   }
@@ -50,9 +51,6 @@ const oyentes = new Set<() => void>();
 
 function aplicar(a: Apariencia) {
   const html = document.documentElement;
-  html.dataset.theme = a.tema === "claro" ? "light" : "dark";
-  // En la app instalada, la barra del sistema toma el color del fondo.
-  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", a.tema === "claro" ? "#eceff2" : "#0b0d10");
   html.dataset.texto = a.texto;
   html.dataset.contraste = a.contraste ? "alto" : "normal";
   html.dataset.movimiento = movimientoReducido(a) ? "reducido" : "normal";
@@ -81,7 +79,7 @@ export function cambiarApariencia(cambios: Partial<Apariencia>) {
 }
 
 export function restablecerAccesibilidad() {
-  cambiarApariencia({ ...POR_DEFECTO, tema: actual.tema });
+  cambiarApariencia(POR_DEFECTO);
 }
 
 export const leerApariencia = () => actual;

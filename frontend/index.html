@@ -15,15 +15,12 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <title>Parkway</title>
     <script>
-      // Aplica el tema y el tamaño de letra guardados antes de pintar la página.
+      // Aplica el tamaño de letra guardado antes de pintar la página.
       try {
         var a = JSON.parse(localStorage.getItem("parkway.apariencia") || "{}");
-        document.documentElement.dataset.theme = a.tema === "claro" ? "light" : "dark";
         document.documentElement.dataset.texto = a.texto || "normal";
-        // La barra del sistema toma el color del fondo del tema.
-        if (a.tema === "claro") document.querySelector('meta[name="theme-color"]').content = "#eceff2";
       } catch (e) {
-        document.documentElement.dataset.theme = "dark";
+        /* almacenamiento no disponible */
       }
     </script>
   </head>

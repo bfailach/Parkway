@@ -1,13 +1,9 @@
-import { createContext, useContext } from "react";
-
 /**
  * Paleta de la escena 3D. La sede se ve como una maqueta flotante sobre un
- * fondo liso, sin entorno: concreto claro, asfalto gris, líneas amarillas y
- * luz suave con sombras difusas. Hay una versión clara (por defecto en el
- * tema claro) y una oscura (maqueta de noche).
+ * fondo liso y oscuro, sin entorno: una maqueta de noche, con concreto y
+ * asfalto grises, líneas amarillas y luz suave con sombras difusas.
  */
 export interface PaletaEscena {
-  claro: boolean;
   fondo: string;
   /** Color del degradado del fondo, arriba y abajo. */
   fondoArriba: string;
@@ -43,43 +39,7 @@ export interface PaletaEscena {
   entorno: number;
 }
 
-export const PALETA_CLARA: PaletaEscena = {
-  claro: true,
-  fondo: "#ebe7df",
-  fondoArriba: "#f4f1eb",
-  fondoAbajo: "#dcd6cb",
-  bruma: "#fbf9f5",
-  baseArriba: "#cfc8ba",
-  baseLado: "#b7b0a2",
-  anden: "#cfc9bd",
-  asfalto: "#5b6068",
-  asfaltoRampa: "#62676f",
-  concreto: "#cdcac4",
-  concretoOscuro: "#aeaaa3",
-  linea: "#f2c230",
-  flecha: "#f7f7f5",
-  peligroNegro: "#24262a",
-  peligroAmarillo: "#f2c230",
-  nucleo: "#f5f3ef",
-  vidrioNucleo: "#3a4350",
-  pasto: "#86a86c",
-  vidrio: "#26303c",
-  llanta: "#1d2024",
-  rin: "#d4d9df",
-  interior: "#2a2e33",
-  sombra: 0.32,
-  testigoBrillo: 1.3,
-  cieloArriba: "#ffffff",
-  cieloAbajo: "#b9b1a2",
-  luzAmbiente: 0.9,
-  luzSol: 1.9,
-  colorSol: "#fff3e0",
-  intensidadSombra: 0.55,
-  entorno: 0.9,
-};
-
-export const PALETA_OSCURA: PaletaEscena = {
-  claro: false,
+export const PALETA: PaletaEscena = {
   fondo: "#0c0f14",
   fondoArriba: "#151a22",
   fondoAbajo: "#07090c",
@@ -112,6 +72,3 @@ export const PALETA_OSCURA: PaletaEscena = {
   intensidadSombra: 0.7,
   entorno: 0.6,
 };
-
-export const TemaEscena = createContext<PaletaEscena>(PALETA_CLARA);
-export const usePaleta = () => useContext(TemaEscena);

@@ -4,7 +4,7 @@ import * as THREE from "three";
 import { dibujarPlaca, texturaPlaca, texturaSombra } from "./texturas";
 import { mascaraFlota, ModeloFlota, modeloFlota, tipoFlota, TipoFlota } from "./flota";
 import { materialVehiculo } from "./materialVehiculo";
-import { PaletaEscena, usePaleta } from "./tema";
+import { PaletaEscena, PALETA } from "./tema";
 import { materialFantasmaVehiculo } from "./materiales";
 
 /**
@@ -24,11 +24,11 @@ function guardado(clave: string, crear: () => THREE.Material) {
   return m;
 }
 const materialDe = (p: PaletaEscena, modelo: ModeloFlota, color: string, luces: number) =>
-  guardado(`${p.claro ? "c" : "o"}-${modelo.tipo}-${color}-${luces}`, () =>
+  guardado(`${modelo.tipo}-${color}-${luces}`, () =>
     materialVehiculo({ modelo, mascara: mascaraFlota(modelo.tipo, TAM_MASCARA), barniz: false, color, luces, vidrio: p.vidrio })
   );
 const materialSombra = (p: PaletaEscena) =>
-  guardado(`sombra-${p.claro}`, () => new THREE.MeshBasicMaterial({ map: texturaSombra(), transparent: true, opacity: p.sombra, depthWrite: false, color: "#000000" }));
+  guardado("sombra", () => new THREE.MeshBasicMaterial({ map: texturaSombra(), transparent: true, opacity: p.sombra, depthWrite: false, color: "#000000" }));
 const geoSombra = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
 
 /** Las placas de un modelo (adelante y atrás) en una sola malla. */
@@ -82,13 +82,13 @@ export const Vehiculo = forwardRef<THREE.Group, Props>(function Vehiculo(
 ) {
   const grupo = useRef<THREE.Group>(null);
   useImperativeHandle(ref, () => grupo.current as THREE.Group);
-  const p = usePaleta();
+  const p = PALETA;
   const m = modeloFlota(tipoFlota(tipo, marca), cerca ? "cerca" : "lejos");
   const textura = placa && !fantasma && m.placas.length ? texturaPlaca(placa) : null;
   return (
     <group ref={grupo} position={position} rotation={rotation}>
       <mesh geometry={geoSombra} material={materialSombra(p)} position={[0, 0.02, (m.frente + m.cola) / 2]} scale={[m.ancho * 1.5, 1, (m.frente - m.cola) * 1.22]} />
-      <mesh geometry={m.geometria} material={fantasma ? materialFantasmaVehiculo(p) : materialDe(p, m, color, luces ? 1 : 0)} />
+      <mesh geometry={m.geometria} material={fantasma ? materialFantasmaVehiculo() : materialDe(p, m, color, luces ? 1 : 0)} />
       {textura && (
         <mesh geometry={geometriaPlacas(m)}>
           <meshStandardMaterial map={textura} emissiveMap={textura} emissive="#ffffff" emissiveIntensity={0.3} roughness={0.5} />
@@ -141,7 +141,7 @@ function atlasPlacas(placas: (string | null | undefined)[]) {
 }
 
 function Grupo({ tipo, lista, fantasma }: { tipo: TipoFlota; lista: Estacionado[]; fantasma: boolean }) {
-  const p = usePaleta();
+  const p = PALETA;
   const m = modeloFlota(tipo, "lejos");
   const { gl, invalidate } = useThree();
   const cuerpo = useRef<THREE.InstancedMesh>(null);
@@ -174,7 +174,7 @@ function Grupo({ tipo, lista, fantasma }: { tipo: TipoFlota; lista: Estacionado[
   const conPlacas = !fantasma && m.placas.length > 0 && lista.some((v) => v.placa);
   return (
     <group>
-      <instancedMesh key={`c${n}${fantasma}`} ref={cuerpo} args={[m.geometria, fantasma ? materialFantasmaVehiculo(p) : materialDe(p, m, "#ffffff", 0), n]} material={fantasma ? materialFantasmaVehiculo(p) : materialDe(p, m, "#ffffff", 0)} castShadow={!fantasma} raycast={NADA} />
+      <instancedMesh key={`c${n}${fantasma}`} ref={cuerpo} args={[m.geometria, fantasma ? materialFantasmaVehiculo() : materialDe(p, m, "#ffffff", 0), n]} material={fantasma ? materialFantasmaVehiculo() : materialDe(p, m, "#ffffff", 0)} castShadow={!fantasma} raycast={NADA} />
       <instancedMesh key={`s${n}`} ref={sombra} args={[geoSombra, materialSombra(p), n]} material={materialSombra(p)} visible={!fantasma} raycast={NADA} />
       {conPlacas && <PlacasJuntas modelo={m} lista={lista} />}
     </group>
