@@ -77,7 +77,7 @@ export function errorHandler(err: unknown, _req: Request, res: Response, _next: 
     // eslint-disable-next-line no-console
     console.error("Falta una migración de la base de datos:", (err as Error).message);
     return res.status(503).json({
-      error: "Esta función no está disponible todavía: falta aplicar la migración de la base de datos (database/migracion_normativa.sql).",
+      error: "Esta función no está disponible todavía: falta aplicar la migración de la base de datos (carpeta database/).",
       migracionPendiente: true,
     });
   }

@@ -1,11 +1,12 @@
 import { FormEvent, lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
-import { api, ApiError, Usuario, sesion } from "../lib/api";
+import { api, ApiError, CanalesRecuperacion, Usuario, sesion } from "../lib/api";
 import { crearControl, soportaWebGL } from "../three/control";
 import type { EspacioMapa } from "../lib/api";
 import { BotonAccesibilidad, BotonTema } from "../components/Apariencia";
 import { SenalP } from "../components/SenalP";
 import { AvisoPrivacidad } from "../components/AvisoPrivacidad";
 import { IngresoGoogle } from "../components/IngresoGoogle";
+import { RecuperarContrasena } from "../components/RecuperarContrasena";
 
 const Escena = lazy(() => import("../three/Escena"));
 
@@ -16,7 +17,8 @@ const CUENTAS_PRUEBA = [
 ];
 
 export function Login({ onIngresar, onVolver }: { onIngresar: (u: Usuario) => void; onVolver: () => void }) {
-  const [modo, setModo] = useState<"ingresar" | "crear">("ingresar");
+  const [modo, setModo] = useState<"ingresar" | "crear" | "recuperar">("ingresar");
+  const [canales, setCanales] = useState<CanalesRecuperacion | null>(null);
   const [correo, setCorreo] = useState("");
   const [contrasena, setContrasena] = useState("");
   const [errores, setErrores] = useState<Record<string, string>>({});
@@ -28,6 +30,7 @@ export function Login({ onIngresar, onVolver }: { onIngresar: (u: Usuario) => vo
 
   useEffect(() => {
     api.plano(1).then(setPlano).catch(() => {});
+    api.canalesRecuperacion().then(setCanales).catch(() => {});
   }, []);
 
   async function enviar(e: FormEvent) {
@@ -72,6 +75,8 @@ export function Login({ onIngresar, onVolver }: { onIngresar: (u: Usuario) => vo
         </div>
         {modo === "crear" ? (
           <CrearCuenta onCreada={onIngresar} onIngresar={() => setModo("ingresar")} />
+        ) : modo === "recuperar" && canales ? (
+          <RecuperarContrasena canales={canales} correoInicial={correo} onIngresar={onIngresar} onVolver={() => setModo("ingresar")} />
         ) : (
         <form className="login-form" onSubmit={enviar} noValidate>
           <SenalP />
@@ -93,6 +98,12 @@ export function Login({ onIngresar, onVolver }: { onIngresar: (u: Usuario) => vo
               aria-invalid={!!errores.contrasena} aria-describedby="err-contrasena" />
             {errores.contrasena && <span className="campo-error" id="err-contrasena">{errores.contrasena}</span>}
           </label>
+
+          {(canales?.correo || canales?.celular) && (
+            <p className="login-olvido">
+              <button type="button" className="enlace" onClick={() => setModo("recuperar")}>¿Olvidaste tu contraseña?</button>
+            </p>
+          )}
 
           <button className="boton boton-primario boton-ancho" disabled={enviando}>
             {enviando ? "Ingresando..." : "Ingresar"}

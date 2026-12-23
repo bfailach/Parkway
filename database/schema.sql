@@ -19,7 +19,8 @@ CREATE EXTENSION IF NOT EXISTS pgcrypto; -- soporte para hash de contraseñas si
 -- Limpieza (solo para entornos de desarrollo / recreación del esquema)
 -- ---------------------------------------------------------------------
 -- Tablas de las migraciones de la arquitectura distribuida y normativa (se vuelven a crear con
--- migracion_distribuida.sql y migracion_normativa.sql).
+-- migracion_distribuida.sql, migracion_normativa.sql y migracion_recuperacion.sql).
+DROP TABLE IF EXISTS recuperacion_contrasena CASCADE;
 DROP TABLE IF EXISTS reclamo CASCADE;
 DROP TABLE IF EXISTS evento_outbox CASCADE;
 DROP TABLE IF EXISTS consentimiento_datos CASCADE;

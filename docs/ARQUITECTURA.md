@@ -66,7 +66,7 @@ otro entorno deben cambiarse.
 | `QR_MINUTOS` | `2` | Vigencia del QR de entrada; la pantalla del operador lo renueva sola |
 | `PUBLIC_URL` | (la del gateway) | Dirección pública que se pone en el enlace del QR |
 | `GOOGLE_CLIENT_ID` | Client ID del proyecto | Activa el botón *Continuar con Google*; vacío lo oculta |
-| `MIGRAR_AL_INICIAR` | `true` | Aplica `migracion_distribuida.sql` y `migracion_normativa.sql` al arrancar, una vez por versión |
+| `MIGRAR_AL_INICIAR` | `true` | Aplica `migracion_distribuida.sql`, `migracion_normativa.sql` y `migracion_recuperacion.sql` al arrancar, una vez por versión |
 
 Variables del backend que activan la parte distribuida (ya vienen en el
 `docker-compose.yml`). Sin ellas el backend funciona como un solo nodo:
@@ -97,7 +97,7 @@ docker compose ps
 ```
 
 La primera vez, `postgres-primario` crea las tablas y carga `seed.sql`,
-`demo.sql`, `migracion_distribuida.sql` y `migracion_normativa.sql` (unos 30 a 60 s). La réplica se
+`demo.sql`, `migracion_distribuida.sql`, `migracion_normativa.sql` y `migracion_recuperacion.sql` (unos 30 a 60 s). La réplica se
 copia sola del primario cuando este está listo.
 
 Abra <http://localhost:8080>. Usuarios de prueba:

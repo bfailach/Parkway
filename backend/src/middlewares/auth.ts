@@ -31,10 +31,10 @@ export async function verificarToken(req: AuthenticatedRequest, res: Response, n
   }
 
   const token = header.substring("Bearer ".length);
-  let payload: UsuarioToken;
+  let payload: UsuarioToken & { iat?: number };
   try {
     // ES256 con llave pública (varios nodos) o HS256 con el secreto (un nodo).
-    payload = verificarFirma(token, JWT_SECRET()) as unknown as UsuarioToken;
+    payload = verificarFirma(token, JWT_SECRET()) as unknown as UsuarioToken & { iat?: number };
   } catch {
     return res.status(401).json({ error: "Token inválido o expirado" });
   }
@@ -43,6 +43,10 @@ export async function verificarToken(req: AuthenticatedRequest, res: Response, n
     const actual = await estadoSesion(payload.id_usuario);
     if (!actual || actual.estado !== "ACTIVO") {
       return res.status(401).json({ error: "Su cuenta está inactiva. Comuníquese con el administrador." });
+    }
+    // Al restablecer la contraseña se cierran las sesiones que ya estaban abiertas.
+    if (actual.sesiones_desde !== null && (payload.iat ?? 0) < actual.sesiones_desde) {
+      return res.status(401).json({ error: "Su sesión se cerró porque la contraseña cambió. Ingrese de nuevo." });
     }
     req.usuario = { id_usuario: payload.id_usuario, nombre: actual.nombre, rol: actual.rol };
     return next();

@@ -808,6 +808,12 @@ export interface RedNeuronal {
   };
 }
 
+/** Medios habilitados en el servidor para recuperar la contraseña. */
+export interface CanalesRecuperacion {
+  correo: boolean;
+  celular: boolean;
+}
+
 export const api = {
   login: (correo: string, contrasena: string) =>
     request<{ token: string; usuario: Usuario }>("POST", "/auth/login", { correo, contrasena }),
@@ -817,6 +823,12 @@ export const api = {
   configuracionGoogle: () => request<{ clientId: string | null }>("GET", "/auth/google/configuracion"),
   google: (d: { credencial: string; aceptaTratamiento?: boolean; aceptaComunicaciones?: boolean }) =>
     request<{ token: string; usuario: Usuario }>("POST", "/auth/google", d),
+  // Recuperación de contraseña con un código por correo o celular
+  canalesRecuperacion: () => request<CanalesRecuperacion>("GET", "/auth/recuperacion/configuracion"),
+  pedirCodigo: (canal: "CORREO" | "CELULAR", contacto: string) =>
+    request<{ solicitud: string; minutos: number; esperaSegundos: number }>("POST", "/auth/recuperacion", { canal, contacto }),
+  restablecerContrasena: (solicitud: string, codigo: string, contrasena: string) =>
+    request<{ token: string; usuario: Usuario }>("POST", "/auth/recuperacion/restablecer", { solicitud, codigo, contrasena }),
   // Ley 1581 de 2012: aviso de privacidad y autorizaciones del usuario
   politicaDatos: () => request<PoliticaDatos>("GET", "/politica-datos"),
   consentimientos: () => request<Consentimientos>("GET", "/usuarios/me/consentimientos"),

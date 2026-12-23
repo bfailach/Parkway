@@ -12,7 +12,7 @@ registros y pagos).
 | --- | --- | --- | --- |
 | Concurrencia | 50 ingresos simultáneos sobre 10 espacios: 10 aceptados, 40 rechazados, sin espacios duplicados | 10 aceptados, 40 rechazados con 409, 10 espacios distintos, bitácora con 10 confirmados y 40 revertidos | Cumple |
 | Rendimiento | Con 100 usuarios concurrentes, p95 de consultas < 2 s y de ingresos < 3 s | p95 de consultas 11 ms, de ingresos 37 ms, 0 errores en 26.600 solicitudes | Cumple |
-| Mantenibilidad | Cobertura de pruebas de al menos 60 % en la capa de servicios | 95,3 % de líneas, 82,1 % de ramas y 91,1 % de funciones, con 141 pruebas | Cumple |
+| Mantenibilidad | Cobertura de pruebas de al menos 60 % en la capa de servicios | 95,4 % de líneas, 82,8 % de ramas y 90,7 % de funciones, con 155 pruebas | Cumple |
 
 ## Concurrencia
 
@@ -114,9 +114,9 @@ para una base local.
 
 ```bash
 cd backend
-npm test                    # 78 pruebas unitarias, sin base de datos
-npm run test:integracion    # 63 pruebas de integración contra PostgreSQL
-npm run cobertura           # las 141 y la cobertura de src/services; falla si baja de 60 %
+npm test                    # 81 pruebas unitarias, sin base de datos
+npm run test:integracion    # 74 pruebas de integración contra PostgreSQL
+npm run cobertura           # las 155 y la cobertura de src/services; falla si baja de 60 %
 ```
 
 Las **pruebas unitarias** (`tests/*.test.ts`) cubren las funciones puras:
@@ -144,28 +144,30 @@ corren sobre una base cuyo nombre termine en `_test`. Cubren:
 | --- | --- | --- | --- |
 | accesoService | 100,0 % | 89,3 % | 100,0 % |
 | actividadService | 98,5 % | 82,6 % | 92,9 % |
-| authService | 100,0 % | 86,0 % | 100,0 % |
-| clienteService | 95,1 % | 87,4 % | 97,6 % |
+| authService | 97,5 % | 89,6 % | 100,0 % |
+| clienteService | 95,1 % | 88,4 % | 97,6 % |
 | consentimientoService | 95,6 % | 75,0 % | 90,0 % |
 | correccionService | 95,2 % | 69,1 % | 97,6 % |
-| estacionamientoService | 93,2 % | 81,8 % | 100,0 % |
+| estacionamientoService | 94,7 % | 82,5 % | 100,0 % |
 | googleService | 91,7 % | 83,0 % | 83,3 % |
 | horarioService | 94,7 % | 84,6 % | 89,3 % |
+| mensajeriaService | 95,1 % | 82,9 % | 87,5 % |
 | pagoService | 94,6 % | 88,7 % | 100,0 % |
 | parqueaderoService | 90,9 % | 88,2 % | 100,0 % |
 | prediccionService | 98,3 % | 77,6 % | 88,1 % |
 | qrService | 95,0 % | 80,0 % | 96,9 % |
+| recuperacionService | 95,6 % | 91,4 % | 82,6 % |
 | reporteService | 98,6 % | 79,1 % | 59,1 % |
 | tarifaService | 98,0 % | 86,4 % | 100,0 % |
 | topeTarifarioService | 90,2 % | 86,4 % | 97,1 % |
 | usuarioService | 97,0 % | 87,7 % | 100,0 % |
-| **Total** | **95,3 %** | **82,1 %** | **91,1 %** |
+| **Total** | **95,4 %** | **82,8 %** | **90,7 %** |
 
 El porcentaje de funciones de `reporteService` es más bajo porque cada
 columna del CSV es una función pequeña, y no todas se ejecutan en las
 pruebas.
 
 **En GitHub.** El flujo `.github/workflows/pruebas.yml` compila el backend y
-corre las 141 pruebas con su cobertura en cada push a `main`, con un
+corre las 155 pruebas con su cobertura en cada push a `main`, con un
 PostgreSQL 16 propio. Si una prueba falla o la cobertura baja de 60 %, el
 flujo queda en rojo.
