@@ -69,7 +69,8 @@ Notificaciones.
   su vehículo está dentro, lo muestra de cerca en su espacio, con el tiempo y
   el valor acumulado unidos a la carrocería (se actualizan cada segundo). Se
   gira arrastrando o con las flechas del teclado, y **Ver en el edificio**
-  cambia al plano 3D con su plaza resaltada. Si no tiene nada activo, muestra
+  cambia al plano 3D con su plaza resaltada. Con una reserva se ve en su
+  espacio reservado, y sin nada activo se ve el vehículo elegido para reservar. Si no tiene nada activo, muestra
   el formulario para reservar con el horario de la sede. Si la sede está
   cerrada o cierra antes de que venza la reserva, el botón se desactiva y el
   backend también rechaza la reserva.

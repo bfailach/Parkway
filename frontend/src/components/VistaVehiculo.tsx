@@ -11,7 +11,8 @@ interface Props {
   marca?: string | null;
   color?: string | null;
   placa?: string | null;
-  espacio: string;
+  /** Sin espacio, el vehículo se ve solo: está fuera del parqueadero. */
+  espacio?: string | null;
   /** Para darle un color estable al vehículo que no tiene color registrado. */
   semilla: number;
   tiempo?: string | null;
@@ -108,7 +109,7 @@ export function VistaVehiculo({ tipo, marca, color, placa, espacio, semilla, tie
   useEffect(() => {
     if (!escena || oculta) return;
     escena.margen(margenDerecho);
-    escena.poner({ tipo, marca, color: pintura, placa, espacio, claro: tema === "claro" });
+    escena.poner({ tipo, marca, color: pintura, placa, espacio: espacio ?? "", claro: tema === "claro" });
     setDibujada(true);
   }, [escena, oculta, tipo, marca, pintura, placa, espacio, tema, margenDerecho]);
 
@@ -121,7 +122,7 @@ export function VistaVehiculo({ tipo, marca, color, placa, espacio, semilla, tie
   const descripcion = [nombreTipo(tipo), color?.toLowerCase(), placa && `con placa ${placa}`].filter(Boolean).join(" ");
   return (
     <div ref={caja} className={`vista-vehiculo ${dibujada ? "vista-lista" : ""} ${className}`} hidden={oculta}>
-      <div ref={lienzo} className="vista-lienzo" tabIndex={0} role="img" aria-label={`${descripcion}, en el espacio ${espacio}. Gíralo con las flechas izquierda y derecha.`} onKeyDown={teclado} />
+      <div ref={lienzo} className="vista-lienzo" tabIndex={0} role="img" aria-label={`${descripcion}${espacio ? `, en el espacio ${espacio}` : ""}. Gíralo con las flechas izquierda y derecha.`} onKeyDown={teclado} />
       <div ref={etTiempo} className="vista-dato" hidden={!tiempo}>
         <i aria-hidden="true" />
         <span>Tiempo</span>

@@ -752,6 +752,11 @@ button.plaza-boton { cursor: pointer; }
 .vehiculo-datos dt { color: var(--tinta-2); font-size: 0.9375rem; }
 .vehiculo-datos dd { margin: 0; font-weight: 600; font-size: 1.125rem; }
 .vehiculo-datos p { flex: 1 1 300px; max-width: 46ch; margin: 0; font-size: 0.9375rem; }
+.vehiculo-espacio .vehiculo-placa { font-size: 5rem; }
+.vehiculo-opciones { display: flex; flex-wrap: wrap; gap: 8px; padding: 16px var(--margen) 0; }
+.vehiculo-opciones [aria-pressed="true"], .vehiculo-opciones [aria-pressed="true"]:hover:not(:disabled) { background: var(--relleno); color: #fff; }
+.reserva-cambiar { position: absolute; right: 14px; top: 14px; z-index: 5; }
+.reserva-visor .visor-ayuda { z-index: 5; }
 /* El título va sobre la escena */
 .pagina-vehiculo { position: relative; }
 .pagina-vehiculo > .pagina-cabeza { position: absolute; z-index: 2; inset: 28px calc(50% - 50vw + var(--margen)) auto; align-items: flex-start; pointer-events: none; }
@@ -766,6 +771,7 @@ button.plaza-boton { cursor: pointer; }
 @media (max-width: 900px) {
   .vehiculo-escena { height: 440px; }
   .vehiculo-espacio strong { font-size: 4.75rem; }
+  .vehiculo-espacio .vehiculo-placa { font-size: 3.5rem; }
   .vehiculo-espacio, .vehiculo-cambiar { bottom: 16px; }
   .vista-dato { top: 16px; }
   .vista-dato strong { font-size: 2rem; }

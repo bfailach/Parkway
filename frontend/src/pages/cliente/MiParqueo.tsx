@@ -4,7 +4,7 @@ import { PrediccionOcupacion } from "../../components/PrediccionOcupacion";
 import { useConsulta } from "../../lib/useConsulta";
 import { calcularCobro } from "../../lib/tarifa";
 import { duracion, horaCorta, nombreTipo, pesos, resumenHorario } from "../../lib/formato";
-import { useApariencia } from "../../lib/apariencia";
+import { movimientoReducido, useApariencia } from "../../lib/apariencia";
 import { VistaVehiculo } from "../../components/VistaVehiculo";
 import { MapaEspacios } from "../../components/MapaEspacios";
 import { Placa } from "../../components/Placa";
@@ -61,8 +61,12 @@ export function MiParqueo({
   const { plano2d } = useApariencia();
   const [sin3d, setSin3d] = useState(false);
   const con3d = useMemo(soportaWebGL, []) && !plano2d && !sin3d;
-  // Si lo único activo es un vehículo dentro, el título va sobre la escena.
-  const tituloEncima = con3d && !!e && e.dentro.length > 0 && e.reservas.length === 0 && !estado.error;
+  // Sin nada activo se muestra el vehículo elegido para reservar.
+  const [placa, setPlaca] = useState("");
+  const elegido = disponibles.find((v) => v.placa === placa) ?? disponibles[0];
+  const enEspera = con3d && !!e && e.dentro.length === 0 && e.reservas.length === 0 ? elegido : undefined;
+  // Si no hay reservas, el título va sobre la escena.
+  const tituloEncima = con3d && !!e && e.reservas.length === 0 && (e.dentro.length > 0 || !!enEspera) && !estado.error;
 
   return (
     <div className={`pagina ${tituloEncima ? "pagina-vehiculo" : ""}`}>
@@ -80,7 +84,7 @@ export function MiParqueo({
       {estado.error && <p className="alerta alerta-error" role="alert">{estado.error}</p>}
 
       {e?.reservas.map((r) => (
-        <ReservaActiva key={r.id_reserva} reserva={r} ahora={ahora} minutos={e.minutosReserva} onCambio={recargar} />
+        <ReservaActiva key={r.id_reserva} reserva={r} ahora={ahora} minutos={e.minutosReserva} onCambio={recargar} vehiculo={vehiculos.datos?.find((v) => v.placa === r.placa)} con3d={con3d} alFallar3d={() => setSin3d(true)} />
       ))}
 
       {e?.dentro.map((r) => (
@@ -94,6 +98,8 @@ export function MiParqueo({
         />
       ))}
 
+      {enEspera && <VehiculoFuera vehiculo={enEspera} opciones={disponibles} onElegir={setPlaca} alFallar3d={() => setSin3d(true)} />}
+
       {vehiculos.datos && vehiculos.datos.length === 0 ? (
         <div className="vacio vacio-accion">
           <p>Para reservar, primero agrega la placa de tu vehículo.</p>
@@ -105,6 +111,8 @@ export function MiParqueo({
             sedes={sedes}
             sedeInicial={sedeInicial}
             vehiculos={disponibles}
+            placa={elegido?.placa ?? ""}
+            onPlaca={setPlaca}
             minutos={e?.minutosReserva ?? 30}
             onReservada={recargar}
           />
@@ -201,6 +209,35 @@ function VehiculoDentro({
   );
 }
 
+/** Vehículo registrado que no está dentro ni tiene reserva. */
+function VehiculoFuera({ vehiculo: v, opciones, onElegir, alFallar3d }: { vehiculo: VehiculoCliente; opciones: VehiculoCliente[]; onElegir: (placa: string) => void; alFallar3d: () => void }) {
+  return (
+    <section className="vehiculo-dentro" aria-label={`Vehículo ${v.placa}, fuera del parqueadero`}>
+      <div className="vehiculo-escena">
+        <VistaVehiculo tipo={v.tipo} marca={v.marca} color={v.color} placa={v.placa} semilla={semillaDe(v.placa)} alFallar={alFallar3d} />
+        <div className="vehiculo-espacio">
+          <span>Fuera del parqueadero</span>
+          <strong className="vehiculo-placa">{v.placa}</strong>
+          <span className="vehiculo-sede">{[nombreTipo(v.tipo), v.marca, v.color?.toLowerCase()].filter(Boolean).join(", ")}</span>
+        </div>
+        <button className="boton boton-primario vehiculo-cambiar" onClick={() => document.getElementById("titulo-reservar")?.scrollIntoView({ behavior: movimientoReducido() ? "auto" : "smooth" })}>
+          Reservar un espacio
+        </button>
+      </div>
+      {opciones.length > 1 && (
+        <div className="vehiculo-opciones" role="group" aria-label="Tus vehículos">
+          {opciones.map((o) => (
+            <button key={o.placa} className="boton boton-secundario" aria-pressed={o.placa === v.placa} onClick={() => onElegir(o.placa)}>{o.placa}</button>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
+
+/** Número estable a partir de la placa, para el color de un vehículo sin color registrado. */
+const semillaDe = (placa: string) => [...placa].reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 100003, 7);
+
 /** El plano 3D de la sede con el espacio del cliente resaltado. */
 function EnEdificio({ idSede, codigo }: { idSede: number; codigo: string }) {
   const control = useRef(crearControl("panel"));
@@ -220,7 +257,25 @@ function EnEdificio({ idSede, codigo }: { idSede: number; codigo: string }) {
   );
 }
 
-function ReservaActiva({ reserva, ahora, minutos, onCambio }: { reserva: Reserva; ahora: number; minutos: number; onCambio: () => void }) {
+function ReservaActiva({
+  reserva,
+  ahora,
+  minutos,
+  onCambio,
+  vehiculo,
+  con3d,
+  alFallar3d,
+}: {
+  reserva: Reserva;
+  ahora: number;
+  minutos: number;
+  onCambio: () => void;
+  vehiculo?: VehiculoCliente;
+  con3d: boolean;
+  alFallar3d: () => void;
+}) {
+  const [enEdificio, setEnEdificio] = useState(false);
+  const deCerca = con3d && !!vehiculo && !enEdificio;
   const webgl = useMemo(soportaWebGL, []);
   const { plano2d } = useApariencia();
   const control = useRef(crearControl("panel"));
@@ -275,7 +330,25 @@ function ReservaActiva({ reserva, ahora, minutos, onCambio }: { reserva: Reserva
       </div>
 
       <div className={`visor-3d reserva-visor ${plano2d && plano.datos ? "reserva-visor-2d" : ""}`}>
-        {plano2d && plano.datos ? (
+        {con3d && vehiculo && (
+          <>
+            <VistaVehiculo
+              className="vista-sobre"
+              oculta={!deCerca}
+              tipo={vehiculo.tipo}
+              marca={vehiculo.marca}
+              color={vehiculo.color}
+              placa={vehiculo.placa}
+              espacio={reserva.codigo_espacio}
+              semilla={semillaDe(vehiculo.placa)}
+              alFallar={alFallar3d}
+            />
+            <button className="boton boton-primario reserva-cambiar" onClick={() => setEnEdificio((x) => !x)}>
+              {enEdificio ? "Ver mi vehículo" : "Ver en el edificio"}
+            </button>
+          </>
+        )}
+        {deCerca ? null : plano2d && plano.datos ? (
           <MapaEspacios espacios={plano.datos} resaltado={reserva.id_espacio} />
         ) : webgl && plano.datos ? (
           <Suspense fallback={<div className="visor-cargando">Cargando plano 3D...</div>}>
@@ -290,7 +363,7 @@ function ReservaActiva({ reserva, ahora, minutos, onCambio }: { reserva: Reserva
         ) : (
           <div className="visor-cargando">Tu espacio es el {reserva.codigo_espacio}</div>
         )}
-        {!plano2d && <p className="visor-ayuda">Tu espacio es el que parpadea en azul. Arrastra para girar el plano.</p>}
+        {!plano2d && <p className="visor-ayuda">{deCerca ? "Arrastra para girar tu vehículo." : "Tu espacio es el que parpadea en azul. Arrastra para girar el plano."}</p>}
       </div>
     </section>
   );
@@ -301,25 +374,24 @@ function FormReserva({
   sedeInicial,
   vehiculos,
   minutos,
+  placa,
+  onPlaca,
   onReservada,
 }: {
   sedes: Parqueadero[];
   sedeInicial: Parqueadero;
   vehiculos: VehiculoCliente[];
   minutos: number;
+  placa: string;
+  onPlaca: (placa: string) => void;
   onReservada: () => void;
 }) {
   const [idSede, setIdSede] = useState(sedeInicial.id_parqueadero);
-  const [placa, setPlaca] = useState(vehiculos[0]?.placa ?? "");
   const [error, setError] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
   const resumen = useConsulta(() => api.resumen(idSede), [idSede], 5000, { sede: idSede });
   // Solo se puede reservar con la sede abierta y si la reserva termina antes del cierre.
   const horario = useConsulta(() => api.horario(idSede), [idSede], 60000, { tiempoReal: false });
-
-  useEffect(() => {
-    if (!vehiculos.some((v) => v.placa === placa)) setPlaca(vehiculos[0]?.placa ?? "");
-  }, [vehiculos, placa]);
 
   const vehiculo = vehiculos.find((v) => v.placa === placa);
   const cupos = resumen.datos?.porTipo.find((t) => t.id_tipo === vehiculo?.id_tipo);
@@ -367,7 +439,7 @@ function FormReserva({
           <div className="segmentos">
             {vehiculos.map((v) => (
               <label key={v.placa} className="segmento">
-                <input type="radio" name="vehiculo" checked={v.placa === placa} onChange={() => setPlaca(v.placa)} />
+                <input type="radio" name="vehiculo" checked={v.placa === placa} onChange={() => onPlaca(v.placa)} />
                 <span>
                   {v.placa}
                   <small>{nombreTipo(v.tipo)}{v.marca ? `, ${v.marca}` : ""}</small>
