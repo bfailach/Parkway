@@ -1,4 +1,4 @@
-import { ReactNode, useState } from "react";
+import { ReactNode, startTransition, useEffect, useState } from "react";
 import { Parqueadero, Usuario } from "../lib/api";
 import { SenalP } from "./SenalP";
 import { Selector } from "./Selector";
@@ -27,8 +27,6 @@ export type Vista =
 export interface Seccion {
   id: Vista;
   nombre: string;
-  /** Nombre para la barra inferior del celular, donde caben unas once letras. */
-  corto?: string;
 }
 
 const NOMBRE_ROL = { CLIENTE: "Cliente", OPERADOR: "Operador", ADMINISTRADOR: "Administrador" };
@@ -36,8 +34,8 @@ const NOMBRE_ROL = { CLIENTE: "Cliente", OPERADOR: "Operador", ADMINISTRADOR: "A
 /** Trazos de los íconos, en una cuadrícula de 24. */
 const TRAZOS: Record<Vista | "mas", string> = {
   disponibilidad: "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z",
-  ingreso: "M12 5v14M5 12h14",
-  activos: "M5 11l2-5h10l2 5M4 11h16v6H4zM7 17v2M17 17v2",
+  ingreso: "M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M9.500 16.500 14 12l-4.500-4.500M14 12H3",
+  activos: "M3 10l9-6 9 6M5.500 19.500v-3.200l1.200-3h10.600l1.200 3v3.200M5.500 18h13",
   reservas: "M5 6h14v14H5zM5 10h14M9 3v5M15 3v5",
   historial: "M12 7v5l3 2M4 12a8 8 0 1 0 2.5-5.8L4 8.500M4 4v4.500h4.5",
   bitacora: "M6 3h12v18H6zM9 8h6M9 12h6M9 16h3",
@@ -47,8 +45,8 @@ const TRAZOS: Record<Vista | "mas", string> = {
   pagos: "M3 6h18v12H3zM3 10h18M7 14.500h3",
   red: "M6 6.500a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3M6 20.500a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3M18 13.500a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3M7.5 5.800l9 5.400M7.5 18.200l9-5.4",
   notificaciones: "M6 10a6 6 0 0 1 12 0c0 5 2 6 2 6H4s2-1 2-6M10 20h4",
-  "mi-parqueo": "M5 11l2-5h10l2 5M4 11h16v6H4zM7 17v2M17 17v2",
-  "mis-vehiculos": "M4 6h16M4 12h16M4 18h10",
+  "mi-parqueo": "M7 3.500h10A3.500 3.500 0 0 1 20.500 7v10a3.500 3.500 0 0 1-3.500 3.500H7A3.500 3.500 0 0 1 3.500 17V7A3.500 3.500 0 0 1 7 3.500zM10 16.500v-9h3a2.700 2.700 0 0 1 0 5.400h-3",
+  "mis-vehiculos": "M5 13l1.6-4.4A2 2 0 0 1 8.5 7.300h7a2 2 0 0 1 1.9 1.300L19 13M4 13h16v4.500H4zM7 17.500V19M17 17.500V19M7.500 15.200h.01M16.500 15.200h.01",
   "mi-historial": "M12 7v5l3 2M4 12a8 8 0 1 0 2.5-5.800L4 8.500M4 4v4.500h4.5",
   mas: "M5 12h.01M12 12h.01M19 12h.01",
 };
@@ -85,11 +83,17 @@ function SelectorSede({ sedes, idSede, onSede }: Pick<Props, "sedes" | "idSede" 
   );
 }
 
-function Boton({ s, actual, onIr, corto = false }: { s: Seccion; actual: Vista; onIr: (v: Vista) => void; corto?: boolean }) {
+function Boton({ s, actual, onIr, soloIcono = false }: { s: Seccion; actual: Vista; onIr: (v: Vista) => void; soloIcono?: boolean }) {
   return (
-    <button className="nav-item" aria-current={actual === s.id ? "page" : undefined} onClick={() => onIr(s.id)}>
+    <button
+      className="nav-item"
+      aria-current={actual === s.id ? "page" : undefined}
+      aria-label={soloIcono ? s.nombre : undefined}
+      title={soloIcono ? s.nombre : undefined}
+      onClick={() => onIr(s.id)}
+    >
       <Icono de={s.id} />
-      <span>{corto ? s.corto ?? s.nombre : s.nombre}</span>
+      {!soloIcono && <span>{s.nombre}</span>}
     </button>
   );
 }
@@ -146,11 +150,24 @@ export function BarraSuperior(p: Props) {
  */
 export function BarraInferior({ usuario: u, secciones, actual, onIr, onSalir }: Props) {
   const [abierto, setAbierto] = useState(false);
+  // La sección elegida se marca al instante. La página nueva (a veces el
+  // plano 3D, que tarda) se monta después, sin frenar la barra.
+  const [marcada, setMarcada] = useState(actual);
+  useEffect(() => setMarcada(actual), [actual]);
+  useEffect(() => {
+    document.body.classList.add("con-barra-inferior");
+    return () => document.body.classList.remove("con-barra-inferior");
+  }, []);
   const directas = secciones.slice(0, 4);
   const otras = secciones.slice(4);
+  const irSuave = (v: Vista) => {
+    if (v === marcada) return;
+    setMarcada(v);
+    requestAnimationFrame(() => setTimeout(() => startTransition(() => onIr(v)), 0));
+  };
   const ir = (v: Vista) => {
     setAbierto(false);
-    onIr(v);
+    irSuave(v);
   };
   const Fila = ({ titulo, children }: { titulo: string; children: ReactNode }) => (
     <div className="mas-fila"><span>{titulo}</span>{children}</div>
@@ -158,15 +175,14 @@ export function BarraInferior({ usuario: u, secciones, actual, onIr, onSalir }: 
   return (
     <>
       <nav className="barra-inferior" aria-label="Secciones">
-        {directas.map((s) => <Boton key={s.id} s={s} actual={actual} onIr={onIr} corto />)}
-        <button className="nav-item nav-mas" aria-haspopup="dialog" aria-expanded={abierto} aria-current={otras.some((s) => s.id === actual) ? "page" : undefined} onClick={() => setAbierto(true)}>
+        {directas.map((s) => <Boton key={s.id} s={s} actual={marcada} onIr={irSuave} soloIcono />)}
+        <button className="nav-item nav-mas" aria-label="Más" title="Más" aria-haspopup="dialog" aria-expanded={abierto} aria-current={otras.some((s) => s.id === marcada) ? "page" : undefined} onClick={() => setAbierto(true)}>
           <Icono de="mas" />
-          <span>Más</span>
         </button>
       </nav>
       <Dialogo abierto={abierto} titulo="Más" onCerrar={() => setAbierto(false)}>
         <div className="mas-secciones">
-          {otras.map((s) => <Boton key={s.id} s={s} actual={actual} onIr={ir} />)}
+          {otras.map((s) => <Boton key={s.id} s={s} actual={marcada} onIr={ir} />)}
         </div>
         <Fila titulo="Accesibilidad"><BotonAccesibilidad /></Fila>
         <Fila titulo="Modo claro u oscuro"><BotonTema /></Fila>

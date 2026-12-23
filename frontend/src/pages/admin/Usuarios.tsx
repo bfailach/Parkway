@@ -117,7 +117,7 @@ export function Usuarios({ idActual, onCambio }: { idActual: number; onCambio: (
                   <tr key={u.id_usuario}>
                     <td>
                       <strong>{u.nombre}</strong>{yo && <span className="chip chip-sm chip-activa">Tú</span>}
-                      <span className="celda-secundaria tenue">{u.correo}</span>
+                      <span className="celda-secundaria tenue" title={u.correo}>{u.correo}</span>
                     </td>
                     <td>{u.documento ?? <span className="tenue">Sin documento</span>}</td>
                     <td>{NOMBRE_ROL[u.rol]}</td>

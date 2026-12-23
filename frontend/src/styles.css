@@ -1558,6 +1558,8 @@ button.cupo:hover { background: var(--superficie-2); }
 
 /* Portada e ingreso: títulos en la letra de los rótulos, sin mayúsculas sostenidas */
 .display, .display-2, .historia-titulo { font-family: var(--display); font-weight: 900; text-transform: none; line-height: 0.98; }
+/* El lema de la portada va en mayúsculas sostenidas */
+.display { text-transform: uppercase; line-height: 0.92; }
 .display { font-size: clamp(3.75rem, 9.5vw, 9.5rem); }
 .display-2, .historia-titulo { font-size: clamp(2.5rem, 5vw, 4.5rem); }
 .login-form .display-2 { font-size: clamp(2.5rem, 4vw, 3.5rem); }

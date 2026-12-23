@@ -42,10 +42,13 @@ export function MiParqueo({
   sedes,
   sedeInicial,
   onIrVehiculos,
+  oculta = false,
 }: {
   sedes: Parqueadero[];
   sedeInicial: Parqueadero;
   onIrVehiculos: () => void;
+  /** Queda montada en segundo plano; al volver a verse, se pone al día. */
+  oculta?: boolean;
 }) {
   const estado = useConsulta(() => api.cliente.estado(), [], 10000);
   const vehiculos = useConsulta(() => api.cliente.vehiculos(), []);
@@ -55,6 +58,13 @@ export function MiParqueo({
     estado.recargar();
     vehiculos.recargar();
   };
+  const yaVisible = useRef(!oculta);
+  useEffect(() => {
+    if (oculta) { yaVisible.current = false; return; }
+    if (!yaVisible.current) recargar();
+    yaVisible.current = true;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [oculta]);
 
   const e = estado.datos;
   const disponibles = (vehiculos.datos ?? []).filter((v) => !v.dentro && !v.con_reserva);
@@ -97,7 +107,7 @@ export function MiParqueo({
   const vehiculoDe = (p: string) => vehiculos.datos?.find((v) => v.placa === p);
 
   return (
-    <div className="pagina pagina-parqueo">
+    <div className="pagina pagina-parqueo" hidden={oculta}>
       <header className="pagina-cabeza">
         <h1 className="pagina-titulo">Mi parqueo</h1>
         <div className="parqueo-acciones">
@@ -368,7 +378,7 @@ function ReservaActiva({
         <span className="tenue">Hasta las {horaCorta(reserva.fecha_fin)}</span>
       </div>
       <div className="panel parqueo-resto">
-        <p>Al llegar, el operador digita tu placa y entras directo a tu espacio. Si no llegas a tiempo, el espacio se libera.</p>
+        <p>Al llegar, di tu placa en la portería. Si no llegas a tiempo, el espacio se libera.</p>
         {error && <p className="alerta alerta-error" role="alert">{error}</p>}
         <div className="reserva-acciones">
           {confirmando ? (

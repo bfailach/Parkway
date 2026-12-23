@@ -135,7 +135,7 @@ export function Historial({ sede, tipos }: { sede: Parqueadero; tipos: TipoVehic
         <div className="conmutador" role="tablist" aria-label="Vista del historial">
           <button role="tab" aria-selected={vista === "visita"} onClick={() => setVista("visita")}>Por visita</button>
           <button role="tab" aria-selected={agrupar} onClick={() => setVista("vehiculo")}>Por vehículo</button>
-          <button role="tab" aria-selected={movimientos} onClick={() => setVista("movimientos")}>Entradas y salidas</button>
+          <button role="tab" aria-selected={movimientos} onClick={() => setVista("movimientos")}><span className="solo-ancho">Entradas y salidas</span><span className="solo-angosto">Movimientos</span></button>
         </div>
       </header>
 

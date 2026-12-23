@@ -329,6 +329,28 @@ function UbicarEtiqueta({ plaza, etiqueta }: { plaza: Plaza | null; etiqueta: Re
 }
 
 /**
+ * Compila los sombreadores apenas la escena está armada, aunque aún no se
+ * vea: así el primer cuadro al abrir la sección no congela la pantalla.
+ */
+function Precompilar() {
+  const { gl, scene, camera } = useThree();
+  useEffect(() => {
+    const id = window.setTimeout(() => {
+      try {
+        // compileAsync no bloquea la página donde el navegador compila en paralelo.
+        const r = gl as THREE.WebGLRenderer & { compileAsync?: (s: THREE.Object3D, c: THREE.Camera) => Promise<unknown> };
+        if (r.compileAsync) r.compileAsync(scene, camera).catch(() => undefined);
+        else gl.compile(scene, camera);
+      } catch {
+        /* si falla, se compila al dibujar, como antes */
+      }
+    }, 0);
+    return () => window.clearTimeout(id);
+  }, [gl, scene, camera]);
+  return null;
+}
+
+/**
  * Vigila la fluidez cuando la escena se dibuja sin parar. Si el equipo no
  * alcanza, primero baja la resolución y después quita los efectos.
  */
@@ -500,6 +522,7 @@ export default function Escena({ espacios, control, resaltarTipo, resaltarId, pi
       >
         <TemaEscena.Provider value={paleta}>
           <Suspense fallback={null}>
+            <Precompilar />
             <Contenido
               espacios={espacios}
               control={control}
