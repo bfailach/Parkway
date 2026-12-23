@@ -5,7 +5,7 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 import * as THREE from "three";
 import { ALTURA_PISO, alturaPiso, Distribucion, GROSOR_LOSA, Rampa } from "./layout";
 import { Caja, fundirCajas, materialPeligro, PisoContexto, useMat, usePiso } from "./materiales";
-import { usePaleta } from "./tema";
+import { PALETA } from "./tema";
 import { useTrafico } from "./rutas";
 
 /**
@@ -130,7 +130,7 @@ function Senales({ d, piso }: { d: Distribucion; piso: number }) {
 /** Columnas de un piso: el fuste y la base con franjas de peligro. */
 function Columnas({ puntos, y, alto }: { puntos: [number, number][]; y: number; alto: number }) {
   const concreto = useMat("concreto");
-  const p = usePaleta();
+  const p = PALETA;
   const { fantasma } = usePiso();
   const fustes = useGeometria(() => fundirCajas(puntos.map(([x, z]) => ({ tam: [0.6, alto, 0.6], pos: [x, y + alto / 2, z] }))), [puntos, y, alto]);
   const bases = useGeometria(() => fundirCajas(puntos.map(([x, z]) => ({ tam: [0.64, 1.1, 0.64], pos: [x, y + 0.55, z] }))), [puntos, y]);

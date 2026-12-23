@@ -1,7 +1,7 @@
 # Frontend de Parkway
 
 Aplicación web en React 18 con TypeScript y Vite, que también se empaqueta
-como app de Android con Capacitor (ver [ANDROID.md](ANDROID.md)). Tiene modo oscuro y claro,
+como app de Android con Capacitor (ver [ANDROID.md](ANDROID.md)). La interfaz es oscura,
 con el azul de la señal de parqueadero como color de acción; el amarillo se
 reserva para las placas. Una escena 3D hecha con Three.js dibuja la sede
 como una maqueta flotante, con sus pisos, su rampa en espiral y cada plaza
@@ -15,7 +15,7 @@ animados cuando el operador registra cada movimiento.
 - [Pantallas del cliente](#pantallas-del-cliente)
 - [Pantallas del operador](#pantallas-del-operador)
 - [Pantallas del administrador](#pantallas-del-administrador)
-- [Modo claro y accesibilidad](#modo-claro-y-accesibilidad)
+- [Accesibilidad](#accesibilidad)
 - [En el celular](#en-el-celular)
 - [Cómo está hecha la escena 3D](#cómo-está-hecha-la-escena-3d)
 - [Organización del código](#organización-del-código)
@@ -91,7 +91,7 @@ Notificaciones.
 
 ![Reservar al lado del vehículo](capturas/69_parqueo_reservar.jpg)
 
-![Vista del vehículo en el celular, en modo oscuro y claro](capturas/68_vista_celular.jpg)
+![Vista del vehículo en el celular](capturas/68_vista_celular.jpg)
 
 | Reserva activa | Mis vehículos | Cupos |
 | --- | --- | --- |
@@ -337,17 +337,15 @@ filtros activos aparecen como etiquetas que se quitan con la ×.
 | --- | --- |
 | ![Bitácora](capturas/23_bitacora.jpg) | ![Historia de un registro](capturas/45_bitacora_historia.jpg) |
 
-## Modo claro y accesibilidad
+## Accesibilidad
 
-El botón de la luna cambia entre modo oscuro y claro; la escena 3D cambia
-con él. El botón de accesibilidad abre un panel con tamaño del texto, alto
+La interfaz y la escena 3D son siempre oscuras, sin importar el tema del
+equipo. El botón de accesibilidad abre un panel con tamaño del texto, alto
 contraste, movimiento reducido, letra de lectura fácil, símbolos de estado en
 el plano (para no depender solo del color) y plano 2D en lugar del 3D. Las
 opciones se guardan en el navegador.
 
-| Modo claro | Cliente en modo claro | Accesibilidad |
-| --- | --- | --- |
-| ![Modo claro](capturas/35_modo_claro.jpg) | ![Cliente claro](capturas/36_cliente_claro.jpg) | ![Accesibilidad](capturas/34_accesibilidad.jpg) |
+![Accesibilidad](capturas/34_accesibilidad.jpg)
 
 ## En el celular
 
@@ -397,7 +395,7 @@ directo, sin React Three Fiber, para descargar menos.
 
 **Librerías.** Three.js dibuja en el navegador con WebGL. React Three Fiber
 permite escribir la maqueta como componentes de React. Postprocessing agrega
-la oclusión ambiental (N8AO) y, en modo oscuro, el brillo de las luces.
+la oclusión ambiental (N8AO) y el brillo de las luces.
 
 **Datos.** La página pide el estado de cada espacio
 (`/api/estacionamiento/plano`, o `/espacios` para el personal, que incluye
@@ -420,7 +418,7 @@ piso.
 | `three/Efectos.tsx` | Oclusión ambiental y brillo, en un archivo aparte |
 | `three/colores.ts` | Colores por nombre |
 | `three/materiales.ts` | Materiales compartidos y su versión translúcida para el filtro de pisos |
-| `three/tema.ts` | Paletas clara y oscura de la maqueta |
+| `three/tema.ts` | Paleta de la maqueta |
 | `three/texturas.ts` | Placas y sombra difusa dibujadas en un canvas |
 | `three/Escena.tsx` | Cámara, luces, fondo y efectos |
 | `three/control.ts` | Estado compartido con la página, sin Three.js |
@@ -485,7 +483,7 @@ frontend/src/
 │   ├── tiempoReal.ts       # Conexión WebSocket única con reconexión
 │   ├── tarifa.ts           # Regla de cobro (igual a la del backend)
 │   ├── formato.ts          # Pesos, horas, duraciones y formatos de placa
-│   ├── apariencia.ts       # Tema y opciones de accesibilidad
+│   ├── apariencia.ts       # Opciones de accesibilidad
 │   └── ruta.ts             # Rutas por hash (#/, #/ingresar, #/panel)
 ├── ajuste.css              # Marco: menú, barra inferior y ajuste a la pantalla
 └── styles.css              # Identidad: variables y piezas comunes (docs/DISENO.md)
@@ -500,7 +498,7 @@ quedan visibles. Si el contenido no cabe, por ejemplo con la letra muy grande,
 la sección se desplaza completa. `lib/usePantalla.ts` usa la misma medida para
 decidir si el formulario de reserva va al lado del vehículo o en una ventana.
 
-- **Temas:** oscuro (por defecto) y claro, con un botón en el menú (en Más, en el celular).
+- **Tema:** siempre oscuro.
 - **Identidad:** colores, letra, medidas y reglas en [DISENO.md](DISENO.md).
   Las dos familias de letra se incluyen en el proyecto, así que la interfaz
   funciona sin internet.
@@ -519,7 +517,7 @@ decidir si el formulario de reserva va al lado del vehículo o en una ventana.
 interfaz como app nativa. `src/lib/plataforma.ts` dice si la página corre en
 la app (`esAppNativa`) y arma las URL de la API y del WebSocket con
 `VITE_API_URL`. `src/lib/nativo.ts` agrupa lo que cambia en el teléfono: la
-barra de estado sigue al tema, el botón atrás cierra ventanas, vuelve a
+barra de estado toma el color del fondo, el botón atrás cierra ventanas, vuelve a
 la primera sección del panel y desde ahí minimiza la app, los
 avisos salen como notificaciones de Android, los CSV se comparten con el menú
 del sistema y los enlaces del QR abren la app. El inicio de sesión con Google
@@ -537,7 +535,7 @@ guarda la API. `src/lib/pwa.ts` registra el service worker (solo en
 producción y fuera de la app nativa) y escucha el evento de instalación del
 navegador. `src/components/Instalar.tsx` tiene el botón **Instalar la app**
 (en iPhone, las instrucciones de Safari) y la franja de **sin conexión**. En
-la app instalada, la barra del sistema toma el color del tema y el contenido
+la app instalada, la barra del sistema toma el color del fondo y el contenido
 respeta la muesca y la barra de gestos del celular.
 
 Sin conexión, una franja lo avisa y todo se actualiza solo cuando vuelve.

@@ -40,7 +40,7 @@ export function VistaVehiculo({ tipo, marca, color, placa, espacio, semilla, tie
   const [escena, setEscena] = useState<Escaparate | null>(null);
   const [dibujada, setDibujada] = useState(false);
   const [intento, setIntento] = useState(0);
-  const { tema, movimiento } = useApariencia();
+  const { movimiento } = useApariencia();
   const fallar = useRef(alFallar);
   fallar.current = alFallar;
 
@@ -109,9 +109,9 @@ export function VistaVehiculo({ tipo, marca, color, placa, espacio, semilla, tie
   useEffect(() => {
     if (!escena || oculta) return;
     escena.margen(margenDerecho);
-    escena.poner({ tipo, marca, color: pintura, placa, espacio: espacio ?? "", claro: tema === "claro" });
+    escena.poner({ tipo, marca, color: pintura, placa, espacio: espacio ?? "" });
     setDibujada(true);
-  }, [escena, oculta, tipo, marca, pintura, placa, espacio, tema, margenDerecho]);
+  }, [escena, oculta, tipo, marca, pintura, placa, espacio, margenDerecho]);
 
   function teclado(ev: KeyboardEvent) {
     if (ev.target !== ev.currentTarget || (ev.key !== "ArrowLeft" && ev.key !== "ArrowRight")) return;

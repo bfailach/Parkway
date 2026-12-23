@@ -8,7 +8,7 @@ import { Plazas } from "./Plazas";
 import { crearEntorno } from "./entorno";
 import { Vehiculo } from "./Vehiculo";
 import { ControlEscena, PLACA_HISTORIA, plazaAsignada, capacidades3D } from "./control";
-import { PALETA_CLARA, PALETA_OSCURA, PaletaEscena, TemaEscena, usePaleta } from "./tema";
+import { PALETA } from "./tema";
 import { rutaEntrada, TraficoContexto, ubicar, useTrafico } from "./rutas";
 import { movimientoReducido, useApariencia } from "../lib/apariencia";
 import { anotarError } from "../lib/diagnostico";
@@ -39,7 +39,7 @@ const sstep = (a: number, b: number, x: number) => {
 
 /** Fondo liso con una bruma suave detrás de la maqueta, sin entorno. */
 function Fondo() {
-  const p = usePaleta();
+  const p = PALETA;
   const { scene } = useThree();
   useEffect(() => {
     const c = document.createElement("canvas");
@@ -55,7 +55,7 @@ function Fondo() {
     g.setTransform(1.7, 0, 0, 1, 256, 150);
     const bruma = g.createRadialGradient(0, 0, 0, 0, 0, 190);
     bruma.addColorStop(0, p.bruma);
-    bruma.addColorStop(1, "rgba(0,0,0,0)".replace("0,0,0", p.claro ? "255,255,255" : "10,14,24"));
+    bruma.addColorStop(1, "rgba(10,14,24,0)");
     g.fillStyle = bruma;
     g.fillRect(-256, -200, 512, 500);
     const t = new THREE.CanvasTexture(c);
@@ -71,7 +71,7 @@ function Fondo() {
 
 /** Luz de estudio: un sol suave con sombras difusas y luz de relleno. */
 function Luces({ d, pisoVisible }: { d: Distribucion; pisoVisible?: number | null }) {
-  const p = usePaleta();
+  const p = PALETA;
   const { gl, scene, invalidate } = useThree();
   const sol = useRef<THREE.DirectionalLight>(null);
   const [cx, , cz] = d.centro;
@@ -96,10 +96,10 @@ function Luces({ d, pisoVisible }: { d: Distribucion; pisoVisible?: number | nul
       [
         { pos: [0, 12, -2], tam: [30, 5], fuerza: 3.4 * k },
         { pos: [-14, 4.5, 6], tam: [22, 2.2], fuerza: 3 * k },
-        { pos: [14, 4.5, -6], tam: [22, 2.2], fuerza: 2.4 * k, color: p.claro ? "#ffffff" : "#8fb2ff" },
+        { pos: [14, 4.5, -6], tam: [22, 2.2], fuerza: 2.4 * k, color: "#8fb2ff" },
         { pos: [4, 3.5, 14], tam: [18, 1.6], fuerza: 2.2 * k },
       ],
-      p.claro ? "#55524d" : "#0b0e14",
+      "#0b0e14",
       0.03
     );
     scene.environment = e.texture;
@@ -130,7 +130,7 @@ function Luces({ d, pisoVisible }: { d: Distribucion; pisoVisible?: number | nul
         shadow-normalBias={0.05}
         shadow-radius={6}
       />
-      <directionalLight position={[cx + e * 0.6, e * 0.5, cz - e * 0.6]} intensity={p.luzSol * 0.28} color={p.claro ? "#ffffff" : "#7ea2ff"} />
+      <directionalLight position={[cx + e * 0.6, e * 0.5, cz - e * 0.6]} intensity={p.luzSol * 0.28} color="#7ea2ff" />
     </>
   );
 }
@@ -397,7 +397,6 @@ function Contenido({
   const [efectos, setEfectos] = useState(EFECTOS);
   const dist = useMemo(() => distribuir(espacios), [espacios]);
   const modo = control.current.modo;
-  const paleta = usePaleta();
   const registro = useRef(new Set<THREE.Object3D>());
 
   return (
@@ -421,7 +420,7 @@ function Contenido({
       {/* Solo si el equipo tiene texturas de punto flotante; mientras cargan, la escena ya se ve. */}
       {efectos && (
         <Suspense fallback={null}>
-          <Efectos claro={paleta.claro} />
+          <Efectos />
         </Suspense>
       )}
     </TraficoContexto.Provider>
@@ -476,8 +475,6 @@ export default function Escena({ espacios, control, resaltarTipo, resaltarId, pi
   // Si el navegador apaga el contexto 3D (por ejemplo, por falta de memoria
   // gráfica), se crea uno nuevo; tras tres intentos se deja de insistir.
   const [intento, setIntento] = useState(0);
-  const { tema } = useApariencia();
-  const paleta: PaletaEscena = tema === "claro" ? PALETA_CLARA : PALETA_OSCURA;
   useEffect(() => {
     let vivo = true;
     esperarFuentes().then(() => vivo && setListo(true));
@@ -520,22 +517,20 @@ export default function Escena({ espacios, control, resaltarTipo, resaltarId, pi
         gl={{ antialias: true, powerPreference: "high-performance" }}
         camera={{ fov: 32, near: 0.5, far: 1200, position: [-80, 60, 80] }}
       >
-        <TemaEscena.Provider value={paleta}>
-          <Suspense fallback={null}>
-            <Precompilar />
-            <Contenido
-              espacios={espacios}
-              control={control}
-              resaltarTipo={resaltarTipo}
-              resaltarId={resaltarId}
-              pisoVisible={pisoVisible}
-              onSeleccionar={onSeleccionar}
-              etiqueta={etiqueta}
-              alApuntar={setApuntada}
-              apuntada={apuntada}
-            />
-          </Suspense>
-        </TemaEscena.Provider>
+        <Suspense fallback={null}>
+          <Precompilar />
+          <Contenido
+            espacios={espacios}
+            control={control}
+            resaltarTipo={resaltarTipo}
+            resaltarId={resaltarId}
+            pisoVisible={pisoVisible}
+            onSeleccionar={onSeleccionar}
+            etiqueta={etiqueta}
+            alApuntar={setApuntada}
+            apuntada={apuntada}
+          />
+        </Suspense>
       </Canvas>
       {enPanel && apuntada && (
         <div ref={etiqueta} className="etiqueta-3d">

@@ -1,5 +1,5 @@
 import type { Usuario } from "../lib/api";
-import { BotonAccesibilidad, BotonTema } from "../components/Apariencia";
+import { BotonAccesibilidad } from "../components/Apariencia";
 import { IngresoGoogle } from "../components/IngresoGoogle";
 import { SenalP } from "../components/SenalP";
 
@@ -12,7 +12,6 @@ export function Bienvenida({ onIngresar, onCorreo, onCrear }: { onIngresar: (u: 
     <main className="bienvenida">
       <div className="controles bienvenida-controles">
         <BotonAccesibilidad />
-        <BotonTema />
       </div>
       <div className="bienvenida-marca">
         <SenalP />

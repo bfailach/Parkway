@@ -73,7 +73,7 @@ Las reglas importantes (espacios, tarifas, pagos y permisos) se aplican en el se
 - Gestión de sedes (pisos, espacios, tarifas, horario, espacios fuera de servicio y operadores) y de usuarios.
 - Topes tarifarios del Decreto 026 de 2026 y autorización de datos personales (Ley 1581 de 2012).
 - Predicción de ocupación: próximas 24 horas con Prophet y la hora siguiente corregida por una red neuronal.
-- Modo oscuro y claro, y accesibilidad: tamaño del texto, alto contraste, movimiento reducido, letra de lectura fácil, símbolos de estado en el plano y plano 2D en lugar del 3D.
+- Accesibilidad: tamaño del texto, alto contraste, movimiento reducido, letra de lectura fácil, símbolos de estado en el plano y plano 2D en lugar del 3D.
 
 </details>
 

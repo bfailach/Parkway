@@ -3,7 +3,7 @@ import { api, ApiError, Usuario, sesion } from "../lib/api";
 import { crearControl, soportaWebGL } from "../three/control";
 import type { EspacioMapa } from "../lib/api";
 import { esAppNativa } from "../lib/plataforma";
-import { BotonAccesibilidad, BotonTema } from "../components/Apariencia";
+import { BotonAccesibilidad } from "../components/Apariencia";
 import { SenalP } from "../components/SenalP";
 import { AvisoPrivacidad } from "../components/AvisoPrivacidad";
 import { IngresoGoogle } from "../components/IngresoGoogle";
@@ -71,7 +71,6 @@ export function Login({ onIngresar, onVolver, modoInicial = "ingresar" }: { onIn
           <button className="boton boton-texto login-volver" onClick={onVolver}>{esAppNativa ? "Volver" : "Volver a la portada"}</button>
           <div className="controles">
             <BotonAccesibilidad />
-            <BotonTema />
           </div>
         </div>
         {modo === "crear" ? (

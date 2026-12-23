@@ -5,21 +5,21 @@
 Un parqueadero de noche: fondo casi negro, el azul de la señal "P" para lo que
 se puede hacer y las cifras grandes de los avisos de parqueadero. Las
 variables están al inicio de `frontend/src/styles.css`; el código no usa
-valores sueltos.
+valores sueltos. No hay modo claro: Parkway se ve igual con cualquier tema del equipo.
 
 **Color**
 
-| Uso | Oscuro | Claro | Variable |
-|---|---|---|---|
-| Página | `#0b0d10` | `#eceff2` | `--negro` |
-| Panel | `#16191e` | `#ffffff` | `--superficie` |
-| Campo y botón secundario | `#1f242b` | `#f3f5f7` | `--superficie-2` |
-| Borde y elección actual | `#2f3641` | `#d3d9df` | `--superficie-3` |
-| Acción principal | `#2266cc` | `#1f66d1` | `--relleno` |
-| Libre (círculo vacío) | `#3ddc97` | `#0b7a53` | `--libre` |
-| Reservado (cuadrado) | `#6ea8ff` | `#2563d9` | `--reservado` |
-| Problema (triángulo) | `#ff7a85` | `#b3202f` | `--problema` |
-| Placa, y nada más | `#f5c518` | `#f5c518` | `--amarillo` |
+| Uso | Color | Variable |
+|---|---|---|
+| Página | `#0b0d10` | `--negro` |
+| Panel | `#16191e` | `--superficie` |
+| Campo y botón secundario | `#1f242b` | `--superficie-2` |
+| Borde y elección actual | `#2f3641` | `--superficie-3` |
+| Acción principal | `#2266cc` | `--relleno` |
+| Libre (círculo vacío) | `#3ddc97` | `--libre` |
+| Reservado (cuadrado) | `#6ea8ff` | `--reservado` |
+| Problema (triángulo) | `#ff7a85` | `--problema` |
+| Placa, y nada más | `#f5c518` | `--amarillo` |
 
 **Letra.** Barlow para títulos y texto; Big Shoulders Display solo para
 cifras, códigos de espacio, placas y los títulos de la portada.

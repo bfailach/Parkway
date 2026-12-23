@@ -2,33 +2,6 @@ import { useState } from "react";
 import { Apariencia, cambiarApariencia, restablecerAccesibilidad, useApariencia } from "../lib/apariencia";
 import { Dialogo } from "./Dialogo";
 
-/** Botón para cambiar entre el modo oscuro y el claro. */
-export function BotonTema({ className = "" }: { className?: string }) {
-  const { tema } = useApariencia();
-  const claro = tema === "claro";
-  return (
-    <button
-      type="button"
-      className={`boton-icono ${className}`}
-      onClick={() => cambiarApariencia({ tema: claro ? "oscuro" : "claro" })}
-      aria-pressed={claro}
-      aria-label="Modo claro"
-      title={claro ? "Cambiar a modo oscuro" : "Cambiar a modo claro"}
-    >
-      {claro ? (
-        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-          <circle cx="12" cy="12" r="4.2" />
-          <path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6" />
-        </svg>
-      ) : (
-        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round">
-          <path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7Z" />
-        </svg>
-      )}
-    </button>
-  );
-}
-
 /** Botón que abre las opciones de accesibilidad. */
 export function BotonAccesibilidad({ className = "" }: { className?: string }) {
   const [abierto, setAbierto] = useState(false);
@@ -83,17 +56,6 @@ export function PanelAccesibilidad({ abierto, onCerrar }: { abierto: boolean; on
               <label key={t.valor} className="segmento">
                 <input type="radio" name="tamano-texto" checked={a.texto === t.valor} onChange={() => cambiarApariencia({ texto: t.valor })} />
                 <span>{t.texto}</span>
-              </label>
-            ))}
-          </div>
-        </fieldset>
-        <fieldset className="campo">
-          <legend className="campo-rotulo">Tema</legend>
-          <div className="segmentos segmentos-compactos">
-            {(["oscuro", "claro"] as const).map((t) => (
-              <label key={t} className="segmento">
-                <input type="radio" name="tema" checked={a.tema === t} onChange={() => cambiarApariencia({ tema: t })} />
-                <span>{t === "oscuro" ? "Oscuro" : "Claro"}</span>
               </label>
             ))}
           </div>

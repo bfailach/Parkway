@@ -41,7 +41,7 @@
   --cifra-media: 3.5rem;
   --cifra-grande: 5.5rem;
 
-/* Superficies y textos derivados: cambian con el tema */
+/* Superficies y textos derivados */
   --superficie-4: #3a424f;
   --borde-hover: #4a5463;
   --fantasma: rgba(255, 255, 255, 0.08);
@@ -97,55 +97,11 @@
   }
 }
 
-/* ---------- Modo claro ---------- */
-:root[data-theme="light"] {
-  --negro: #eceff2;
-  --superficie: #ffffff;
-  --superficie-2: #f3f5f7;
-  --superficie-3: #d3d9df;
-  --superficie-4: #c3cad2;
-  --tinta: #0d1117;
-  --tinta-2: #4a525c;
-  --tinta-3: #565e68;
-  --acento: #1f66d1;
-  --acento-hover: #2f7bea;
-  --acento-suave: rgba(31, 102, 209, 0.11);
-  --acento-texto: #1655b5;
-  --relleno: #1f66d1;
-  --relleno-hover: #1a57b3;
-  --libre: #0b7a53;
-  --ocupado: #4a525c;
-  --problema: #b3202f;
-  --peligro: #c9303f;
-  --reservado: #2563d9;
-  --alerta: #b06a00;
-  --borde-hover: #b5bcc6;
-  --fantasma: rgba(13, 17, 23, 0.06);
-  --fantasma-hover: rgba(13, 17, 23, 0.12);
-  --velo: 236, 239, 242;
-  --fondo-3d: #ffffff;
-  --tinta-escena: rgba(13, 17, 23, 0.78);
-  --error-texto: #b3202f;
-  --error-fondo: rgba(212, 42, 60, 0.09);
-  --error-alerta: #9d1a28;
-  --ok-fondo: rgba(18, 134, 90, 0.1);
-  --ok-texto: #0c6b47;
-  --reserva-texto: #163f86;
-  --reserva-fuerte: #0d1117;
-  --linea-plaza: rgba(13, 17, 23, 0.55);
-  --rayas: rgba(13, 17, 23, 0.07);
-  --fila-par: rgba(13, 17, 23, 0.025);
-  --sombra: rgba(20, 30, 50, 0.16);
-  --marca-texto: #0d1117;
-  color-scheme: light;
-}
-
 /* ---------- Accesibilidad ---------- */
 html[data-texto="grande"] { font-size: 112.5%; }
 html[data-texto="muy-grande"] { font-size: 125%; }
 
 :root[data-contraste="alto"] { --tinta-2: var(--tinta); --tinta-3: #b8c0c9; --superficie-3: #4a5361; --linea-plaza: #fff; }
-:root[data-theme="light"][data-contraste="alto"] { --tinta-3: #343b44; --superficie-3: #8f98a5; --linea-plaza: #000; }
 [data-contraste="alto"] a, [data-contraste="alto"] .enlace { text-decoration: underline; text-decoration-thickness: 2px; }
 [data-contraste="alto"] :focus-visible { outline-width: 4px; }
 [data-contraste="alto"] .boton-secundario, [data-contraste="alto"] .segmento span { box-shadow: inset 0 0 0 1.5px var(--tinta-3); }

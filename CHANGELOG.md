@@ -6,6 +6,10 @@ Aquí están los cambios importantes de Parkway. El formato sigue
 
 ## [Sin publicar]
 
+### Eliminado
+
+- El modo claro, en la web y en la app de Android. Parkway se ve siempre en modo oscuro, también para quien había elegido el claro.
+
 ## [1.2.0] - 2026-12-23
 
 ### Cambiado

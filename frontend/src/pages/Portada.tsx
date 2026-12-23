@@ -8,7 +8,7 @@ import { Odometro } from "../components/Odometro";
 import { Placa } from "../components/Placa";
 import { crearControl, plazaAsignada, PLACA_HISTORIA, soportaWebGL } from "../three/control";
 import { distribuir } from "../three/layout";
-import { BotonAccesibilidad, BotonTema } from "../components/Apariencia";
+import { BotonAccesibilidad } from "../components/Apariencia";
 import { BotonInstalar } from "../components/Instalar";
 import { SenalP } from "../components/SenalP";
 import { movimientoReducido } from "../lib/apariencia";
@@ -142,7 +142,6 @@ export function Portada({ onIngresar, enSesion }: { onIngresar: () => void; enSe
         </nav>
         <div className="controles">
           <BotonAccesibilidad />
-          <BotonTema />
         </div>
         <button className="boton boton-primario" onClick={onIngresar}>
           {enSesion ? "Ir al panel" : "Ingresar"}

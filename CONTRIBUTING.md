@@ -22,7 +22,7 @@ La [licencia](LICENSE) no permite copiar ni modificar el código sin autorizaci�
 - El código, los comentarios, los commits y los textos de la interfaz van en español.
 - Las reglas de negocio van en `backend/src/services` y el acceso a datos en `backend/src/repositories`, con SQL parametrizado.
 - Agrega o actualiza las pruebas de `backend/tests` si cambias una regla. La cobertura de los servicios no puede bajar de 60 %.
-- Si cambias la interfaz, revísala en modo oscuro y claro, y en el celular.
+- Si cambias la interfaz, revísala en computador y en el celular.
 - Anota en **Sin publicar** de [CHANGELOG.md](CHANGELOG.md) los cambios que nota el usuario.
 
 Antes de enviarlo, corre las pruebas y compila el frontend:
