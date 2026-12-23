@@ -66,8 +66,10 @@ Notificaciones.
 
 - **Mi parqueo.** Si tiene una reserva, muestra el espacio, la cuenta
   regresiva de 30 minutos y el plano 3D con su plaza parpadeando en azul. Si
-  su vehículo está dentro, muestra el espacio, el tiempo y el valor
-  acumulado, que se actualiza cada segundo. Si no tiene nada activo, muestra
+  su vehículo está dentro, lo muestra de cerca en su espacio, con el tiempo y
+  el valor acumulado unidos a la carrocería (se actualizan cada segundo). Se
+  gira arrastrando o con las flechas del teclado, y **Ver en el edificio**
+  cambia al plano 3D con su plaza resaltada. Si no tiene nada activo, muestra
   el formulario para reservar con el horario de la sede. Si la sede está
   cerrada o cierra antes de que venza la reserva, el botón se desactiva y el
   backend también rechaza la reserva.
@@ -85,6 +87,10 @@ Notificaciones.
   minutos antes avisar que vence la reserva y si quiere avisos de entrada y
   salida. Se guardan en su cuenta. Los avisos aparecen en la página y,
   si el cliente lo permite, también como notificaciones del navegador.
+
+![Vista del vehículo](capturas/67_vista_vehiculo.jpg)
+
+![Vista del vehículo en el celular, en modo oscuro y claro](capturas/68_vista_celular.jpg)
 
 | Reserva activa | Mis vehículos | Cupos por sede |
 | --- | --- | --- |
@@ -375,18 +381,22 @@ salida empieza con un tramo en reversa. Los vehículos aceleran, frenan ante
 la talanquera, se inclinan en la rampa y avisan su posición para que la
 talanquera se levante cuando se acercan.
 
-**Vehículos por marca.** Cada carro se construye extruyendo una silueta
-lateral simplificada, al estilo de los íconos de carros de las apps de
-transporte. `three/modelos.ts` asigna a cada marca la forma de su modelo más
-conocido (por ejemplo, Renault con un compacto alto tipo Renault 4, Ford con
-un fastback, Suzuki con un todoterreno pequeño) y toma el color guardado del
-vehículo. Las motos también cambian de forma según la marca.
+**Vehículos.** Hay cuatro carrocerías sin marca (sedán, compacto, camioneta y
+pickup), una moto y una bicicleta. `three/formas.ts` describe cada carro con
+unas pocas curvas (techo, cintura y ancho) y de ahí calcula la malla y la
+máscara de vidrios, puertas y luces. `three/flota.ts` asigna a cada marca la
+carrocería más común de sus carros; sin marca se usa el sedán. El color es el
+que tiene guardado el vehículo. Ninguno copia un modelo real.
+
+**Vista del vehículo.** `three/escaparate.ts` dibuja un vehículo de cerca en
+su espacio, con el piso brillante y el fondo teñido de su color; los blancos,
+grises y negros usan un fondo neutro. La usa el cliente en Mi parqueo y el
+personal al elegir una plaza ocupada en el plano 3D. Está hecha con Three.js
+directo, sin React Three Fiber, para descargar menos.
 
 **Librerías.** Three.js dibuja en el navegador con WebGL. React Three Fiber
-permite escribir la escena como componentes de React. Drei aporta el control
-de cámara, las piezas redondeadas y las etiquetas sobre las plazas.
-Postprocessing agrega la oclusión ambiental (N8AO) y, en modo oscuro, el
-brillo de las luces.
+permite escribir la maqueta como componentes de React. Postprocessing agrega
+la oclusión ambiental (N8AO) y, en modo oscuro, el brillo de las luces.
 
 **Datos.** La página pide el estado de cada espacio
 (`/api/estacionamiento/plano`, o `/espacios` para el personal, que incluye
@@ -400,8 +410,14 @@ piso.
 | `three/Estructura.tsx` | Base, acceso con talanqueras y caseta, losas, columnas, barandas, rampa en espiral y núcleo |
 | `three/Plazas.tsx` | Líneas, testigo de estado (verde libre, rojo ocupado, azul reservado), conos fuera de servicio y vehículos |
 | `three/rutas.ts` | Recorridos de entrada y salida y el movimiento de los vehículos |
-| `three/Vehiculo.tsx` | Carros extruidos desde la silueta, motos y bicicletas; versión translúcida para los pisos atenuados |
-| `three/modelos.ts` | Siluetas por marca y colores por nombre |
+| `three/Vehiculo.tsx` | Vehículos de la maqueta: los estacionados por instancias y los que se mueven; versión translúcida para los pisos atenuados |
+| `three/formas.ts` | Carrocerías: curvas, malla y máscara de vidrios, puertas y luces |
+| `three/flota.ts` | Cada vehículo en una sola malla, en dos niveles de detalle, y la carrocería de cada marca |
+| `three/materialVehiculo.ts` | Material único: pintura, vidrio, caucho, metal y luces |
+| `three/escaparate.ts` | Vista de cerca del vehículo |
+| `three/entorno.ts` | Luces de estudio para los reflejos |
+| `three/Efectos.tsx` | Oclusión ambiental y brillo, en un archivo aparte |
+| `three/colores.ts` | Colores por nombre |
 | `three/materiales.ts` | Materiales compartidos y su versión translúcida para el filtro de pisos |
 | `three/tema.ts` | Paletas clara y oscura de la maqueta |
 | `three/texturas.ts` | Placas y sombra difusa dibujadas en un canvas |
@@ -413,11 +429,23 @@ historia (sigue el scroll; si la plaza está bajo otro piso, la cámara baja y
 sigue al carro entre losas), vivo (vista aérea) y panel (el usuario la gira y
 selecciona plazas).
 
-**Rendimiento.** La escena se descarga en un archivo aparte de unos 1,2 MB,
-así que la página aparece primero. Si el equipo no soporta WebGL se muestra el
-plano 2D, y si el sistema tiene activada la opción de reducir movimiento la
-cámara no se mueve sola.
+**Rendimiento.**
 
+- **Descarga por piezas.** El 3D no bloquea la primera página. La vista del
+  vehículo descarga unos 196 kB comprimidos; la maqueta, 246 kB en el celular
+  y 345 kB en computador, que además carga los efectos.
+- **Pocas llamadas de dibujo.** Las piezas repetidas se unen o se dibujan por
+  instancias: la sede de ejemplo pasó de unas 1.000 llamadas por cuadro a
+  menos de 100.
+- **Dibujo bajo demanda.** El plano y la vista del vehículo solo dibujan
+  cuando algo cambia, y ninguna escena dibuja fuera de la pantalla.
+- **Sombras fijas.** Se calculan al cambiar la maqueta, no en cada cuadro.
+- **Calidad según el equipo.** Si el dibujo no va fluido, baja la resolución y
+  luego se quitan los efectos.
+
+Si el equipo no soporta WebGL se muestra el plano 2D y la tarjeta del vehículo
+sin escena. Si el sistema tiene activada la opción de reducir movimiento, la
+cámara no se mueve sola.
 
 **Compatibilidad.** La escena usa three.js, que necesita WebGL2. Al
 arrancar, `three/control.ts` revisa qué ofrece el navegador:
