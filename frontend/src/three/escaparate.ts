@@ -137,10 +137,11 @@ export class Escaparate {
 
     this.reflejo = new THREE.WebGLRenderTarget(2, 2, { generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, samples: 0 });
     const comunes = { uHorizonte: { value: new THREE.Color() }, uMedio: { value: new THREE.Color() }, uCielo: { value: new THREE.Color() } };
-    this.cielo = new THREE.Mesh(new THREE.SphereGeometry(60, 24, 16), new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: CIELO, uniforms: comunes, side: THREE.BackSide, depthWrite: false }));
+    this.cielo = new THREE.Mesh(new THREE.SphereGeometry(60, 24, 16), new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: CIELO, uniforms: comunes, side: THREE.BackSide, depthWrite: false, toneMapped: false }));
     this.piso = new THREE.Mesh(
       new THREE.PlaneGeometry(80, 80).rotateX(-Math.PI / 2),
       new THREE.ShaderMaterial({
+        toneMapped: false,
         vertexShader: VERT,
         fragmentShader: PISO,
         uniforms: {
@@ -246,7 +247,7 @@ export class Escaparate {
     this.desechar.push(linea, tira, pintura, plano, letrero.textura);
   }
 
-  /** Luces de estudio y colores del fondo, a partir del color del vehículo. */
+  /** Luces de estudio, con un matiz del color del vehículo, y colores del fondo. */
   private iluminar(d: DatosEscaparate) {
     const c = new THREE.Color(d.color);
     const hsl = { h: 0, s: 0, l: 0 };
@@ -256,21 +257,12 @@ export class Escaparate {
     const s = croma < 0.14 ? 0.05 : Math.min(0.52, 0.22 + croma * 0.6);
     const u = this.piso.material.uniforms;
     const tono = (sat: number, l: number) => new THREE.Color().setHSL(hsl.h, sat, l, THREE.SRGBColorSpace);
-    if (d.claro) {
-      u.uHorizonte.value.copy(tono(s * 0.6, 0.86));
-      u.uMedio.value.copy(tono(s * 0.55, 0.91));
-      u.uCielo.value.copy(tono(s * 0.4, 0.96));
-      u.uBase.value.copy(tono(s * 0.3, 0.8));
-      u.uFuerza.value = 0.8;
-      u.uSombra.value = 0.78;
-    } else {
-      u.uHorizonte.value.copy(tono(s, 0.17));
-      u.uMedio.value.copy(tono(s, 0.12));
-      u.uCielo.value.copy(tono(s * 0.6, 0.045));
-      u.uBase.value.copy(tono(s * 0.6, 0.12));
-      u.uFuerza.value = 1.05;
-      u.uSombra.value = 0.96;
-    }
+    // El fondo es el color del panel que contiene la vista (--superficie), para que no se note el borde.
+    const panel = new THREE.Color(d.claro ? "#ffffff" : "#16191e");
+    [u.uHorizonte, u.uMedio, u.uCielo].forEach((x) => x.value.copy(panel));
+    u.uBase.value.set(d.claro ? "#edeff0" : "#101317");
+    u.uFuerza.value = d.claro ? 0.55 : 0.9;
+    u.uSombra.value = d.claro ? 0.78 : 0.96;
     this.gl.toneMappingExposure = d.claro ? 0.98 : 1.15;
     this.entorno?.dispose();
     const k = d.claro ? 0.5 : 1;

@@ -1,4 +1,6 @@
 import { FormEvent, useState } from "react";
+import { FiltrosPlegables } from "../components/FiltrosPlegables";
+import { Tabla } from "../components/Tabla";
 import { api, FiltrosHistorial, Parqueadero, TipoVehiculo } from "../lib/api";
 import { useConsulta } from "../lib/useConsulta";
 import { duracion, fechaCorta, nombreTipo, pesos } from "../lib/formato";
@@ -137,6 +139,7 @@ export function Historial({ sede, tipos }: { sede: Parqueadero; tipos: TipoVehic
         </div>
       </header>
 
+      <FiltrosPlegables>
       <form className="filtros-historial" onSubmit={aplicar}>
         <div className="filtros">
           <label className="campo">
@@ -227,6 +230,7 @@ export function Historial({ sede, tipos }: { sede: Parqueadero; tipos: TipoVehic
           <button type="button" className="boton boton-texto" onClick={limpiar}>Limpiar filtros</button>
         </div>
       </form>
+      </FiltrosPlegables>
 
       {errorForm && <p className="alerta alerta-error" role="alert">{errorForm}</p>}
       {error && <p className="alerta alerta-error" role="alert">{error}</p>}
@@ -253,7 +257,7 @@ export function Historial({ sede, tipos }: { sede: Parqueadero; tipos: TipoVehic
       {cargado && filas === 0 ? (
         <div className="vacio"><p>No hay {movimientos ? "movimientos" : "salidas"} con estos filtros. Amplíe el rango de fechas o quite algún filtro.</p></div>
       ) : movimientos ? (
-        <div className="tabla-contenedor" tabIndex={0}>
+        <Tabla>
           <table className="tabla">
             <thead>
               <tr>
@@ -288,9 +292,9 @@ export function Historial({ sede, tipos }: { sede: Parqueadero; tipos: TipoVehic
               ))}
             </tbody>
           </table>
-        </div>
+        </Tabla>
       ) : agrupar ? (
-        <div className="tabla-contenedor" tabIndex={0}>
+        <Tabla>
           <table className="tabla">
             <thead>
               <tr>
@@ -320,9 +324,9 @@ export function Historial({ sede, tipos }: { sede: Parqueadero; tipos: TipoVehic
               ))}
             </tbody>
           </table>
-        </div>
+        </Tabla>
       ) : (
-        <div className="tabla-contenedor" tabIndex={0}>
+        <Tabla>
           <table className="tabla">
             <thead>
               <tr>
@@ -354,7 +358,7 @@ export function Historial({ sede, tipos }: { sede: Parqueadero; tipos: TipoVehic
               ))}
             </tbody>
           </table>
-        </div>
+        </Tabla>
       )}
     </div>
   );

@@ -24,7 +24,7 @@ import { esAppNativa } from "./plataforma";
  */
 function pintarBarraDeEstado() {
   const claro = document.documentElement.dataset.theme === "light";
-  StatusBar.setBackgroundColor({ color: claro ? "#f4f5f7" : "#000000" })
+  StatusBar.setBackgroundColor({ color: claro ? "#eceff2" : "#0b0d10" })
     .then(() => StatusBar.setStyle({ style: claro ? Style.Light : Style.Dark }))
     .catch(() => StatusBar.setStyle({ style: Style.Dark }).catch(() => undefined));
 }
@@ -51,12 +51,15 @@ export function iniciarAppNativa() {
   new MutationObserver(pintarBarraDeEstado).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 
   // Atrás: primero cierra la ventana abierta, luego vuelve a la pantalla
-  // anterior y, en la portada, deja la app en segundo plano.
+  // anterior y, en la portada o en el inicio del panel, deja la app en segundo plano.
   App.addListener("backButton", ({ canGoBack }) => {
     const dialogo = document.querySelector<HTMLDialogElement>("dialog[open]");
     if (dialogo) return dialogo.close();
     const enPortada = /^#?\/?$/.test(window.location.hash);
-    if (canGoBack && !enPortada) return window.history.back();
+    // En el panel, la primera sección es el inicio: desde ahí la app se minimiza.
+    if (window.location.hash === "#/panel") {
+      if (!window.dispatchEvent(new CustomEvent("parkway:atras", { cancelable: true }))) return;
+    } else if (canGoBack && !enPortada) return window.history.back();
     App.minimizeApp().catch(() => App.exitApp());
   });
 

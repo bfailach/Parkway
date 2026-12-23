@@ -13,9 +13,8 @@ import { Bitacora } from "./pages/Bitacora";
 import { MiParqueo } from "./pages/cliente/MiParqueo";
 import { MisVehiculos } from "./pages/cliente/MisVehiculos";
 import { MiHistorial } from "./pages/cliente/MiHistorial";
-import { Selector } from "./components/Selector";
-import { BotonAccesibilidad, BotonTema } from "./components/Apariencia";
-import { BotonInstalar } from "./components/Instalar";
+import { BarraInferior, BarraSuperior, MenuLateral, Seccion, Vista } from "./components/Navegacion";
+import { PANTALLA_CON_MENU, useConsultaCss } from "./lib/usePantalla";
 import { Sedes } from "./pages/admin/Sedes";
 import { RedNeuronal } from "./pages/admin/RedNeuronal";
 import { Usuarios } from "./pages/admin/Usuarios";
@@ -23,36 +22,18 @@ import { Reportes } from "./pages/admin/Reportes";
 import { Pagos } from "./pages/admin/Pagos";
 import { Notificaciones } from "./pages/cliente/Notificaciones";
 import { Notificador } from "./components/Notificador";
-import { AvisosOperador, BotonAvisos } from "./components/AvisosOperador";
+import { AvisosOperador } from "./components/AvisosOperador";
 import { BannerAutorizacion } from "./components/BannerAutorizacion";
-import { SenalP } from "./components/SenalP";
 
-type Vista =
-  | "disponibilidad"
-  | "ingreso"
-  | "activos"
-  | "reservas"
-  | "historial"
-  | "bitacora"
-  | "sedes"
-  | "usuarios"
-  | "reportes"
-  | "pagos"
-  | "red"
-  | "notificaciones"
-  | "mi-parqueo"
-  | "mis-vehiculos"
-  | "mi-historial";
-
-const VISTAS_PERSONAL: { id: Vista; nombre: string }[] = [
-  { id: "disponibilidad", nombre: "Disponibilidad" },
-  { id: "ingreso", nombre: "Registrar ingreso" },
-  { id: "activos", nombre: "En el parqueadero" },
+const VISTAS_PERSONAL: Seccion[] = [
+  { id: "disponibilidad", nombre: "Disponibilidad", corto: "Cupos" },
+  { id: "ingreso", nombre: "Registrar ingreso", corto: "Ingreso" },
+  { id: "activos", nombre: "En el parqueadero", corto: "Dentro" },
   { id: "reservas", nombre: "Reservas" },
   { id: "historial", nombre: "Historial" },
 ];
 
-const VISTAS_ADMIN: { id: Vista; nombre: string }[] = [
+const VISTAS_ADMIN: Seccion[] = [
   ...VISTAS_PERSONAL,
   { id: "sedes", nombre: "Sedes" },
   { id: "pagos", nombre: "Pagos" },
@@ -62,18 +43,17 @@ const VISTAS_ADMIN: { id: Vista; nombre: string }[] = [
   { id: "red", nombre: "Red neuronal" },
 ];
 
-const VISTAS_CLIENTE: { id: Vista; nombre: string }[] = [
-  { id: "mi-parqueo", nombre: "Mi parqueo" },
-  { id: "mis-vehiculos", nombre: "Mis vehículos" },
-  { id: "disponibilidad", nombre: "Cupos por sede" },
-  { id: "mi-historial", nombre: "Mi historial" },
+const VISTAS_CLIENTE: Seccion[] = [
+  { id: "mi-parqueo", nombre: "Mi parqueo", corto: "Mi parqueo" },
+  { id: "mis-vehiculos", nombre: "Mis vehículos", corto: "Vehículos" },
+  { id: "disponibilidad", nombre: "Cupos por sede", corto: "Cupos" },
+  { id: "mi-historial", nombre: "Mi historial", corto: "Historial" },
   { id: "notificaciones", nombre: "Notificaciones" },
 ];
 
-const NOMBRE_ROL = { CLIENTE: "Cliente", OPERADOR: "Operador", ADMINISTRADOR: "Administrador" };
-
 export default function App() {
   const [ruta, ir] = useRuta();
+  const conMenu = useConsultaCss(PANTALLA_CON_MENU);
   const [usuario, setUsuario] = useState<Usuario | null>(null);
   const [verificando, setVerificando] = useState(!!sesion.token());
   const [sedes, setSedes] = useState<Parqueadero[]>([]);
@@ -129,6 +109,20 @@ export default function App() {
       .catch((e) => setErrorCarga(e.message));
   }, [usuario, versionSedes]);
 
+  // Botón atrás de Android dentro del panel: vuelve a la primera sección (lib/nativo.ts).
+  useEffect(() => {
+    if (!usuario || ruta === "portada") return;
+    const inicio: Vista = usuario.rol === "CLIENTE" ? "mi-parqueo" : "disponibilidad";
+    const atras = (e: Event) => {
+      if (vista === inicio) return;
+      e.preventDefault();
+      setPrecarga(null);
+      setVista(inicio);
+    };
+    window.addEventListener("parkway:atras", atras);
+    return () => window.removeEventListener("parkway:atras", atras);
+  }, [usuario, ruta, vista]);
+
   if (verificando) return null;
 
   if (ruta === "portada") {
@@ -160,43 +154,23 @@ export default function App() {
     ir("portada");
   }
 
-  return (
-    <div className="app">
-      <header className="barra">
-        <a href="#/" className="marca" aria-label="Parkway, ir a la portada">
-          <SenalP pequena />Parkway
-        </a>
-        {sedes.length > 0 && (
-          <Selector
-            className="selector-sede"
-            etiqueta="Sede"
-            valor={String(idSede ?? "")}
-            opciones={sedes.map((s) => ({ valor: String(s.id_parqueadero), texto: s.nombre }))}
-            onChange={(v) => setIdSede(Number(v))}
-          />
-        )}
-        <div className="usuario">
-          <span className="usuario-nombre">{usuario.nombre}</span>
-          <span className="usuario-rol">{NOMBRE_ROL[usuario.rol]}</span>
-          <div className="controles">
-            <BotonInstalar />
-            {esPersonal && <BotonAvisos idUsuario={usuario.id_usuario} admin={usuario.rol === "ADMINISTRADOR"} />}
-            <BotonAccesibilidad />
-            <BotonTema />
-          </div>
-          <button className="boton boton-barra" onClick={salir}><span className="solo-ancho">Cerrar sesión</span><span className="solo-angosto">Salir</span></button>
-        </div>
-      </header>
+  const navegacion = {
+    usuario,
+    secciones: vistas,
+    actual: vistaActual,
+    onIr: (v: Vista) => {
+      setPrecarga(null);
+      setVista(v);
+    },
+    sedes,
+    idSede,
+    onSede: setIdSede,
+    onSalir: salir,
+  };
 
-      {vistas.length > 1 && (
-        <nav className="navegacion" aria-label="Secciones">
-          {vistas.map((v) => (
-            <button key={v.id} className="nav-item" aria-current={vistaActual === v.id ? "page" : undefined} onClick={() => { setPrecarga(null); setVista(v.id); }}>
-              {v.nombre}
-            </button>
-          ))}
-        </nav>
-      )}
+  return (
+    <div className={`app ${conMenu ? "con-menu" : ""}`}>
+      {conMenu ? <MenuLateral {...navegacion} /> : <BarraSuperior {...navegacion} />}
 
       <main className="contenido">
         {errorCarga && <p className="alerta alerta-error" role="alert">{errorCarga}</p>}
@@ -234,7 +208,7 @@ export default function App() {
         {usuario.rol === "ADMINISTRADOR" && vistaActual === "usuarios" && (
           <Usuarios idActual={usuario.id_usuario} onCambio={() => setVersionSedes((n) => n + 1)} />
         )}
-        {sede && esPersonal && vistaActual === "activos" && <Activos sede={sede} />}
+        {sede && esPersonal && vistaActual === "activos" && <Activos sede={sede} onIngreso={() => navegacion.onIr("ingreso")} />}
         {sede && esPersonal && vistaActual === "historial" && <Historial sede={sede} tipos={tipos} />}
         {sede && !esPersonal && vistaActual === "mi-parqueo" && (
           <MiParqueo sedes={sedes} sedeInicial={sede} onIrVehiculos={() => setVista("mis-vehiculos")} />
@@ -243,6 +217,7 @@ export default function App() {
         {!esPersonal && vistaActual === "mi-historial" && <MiHistorial />}
         {!esPersonal && vistaActual === "notificaciones" && <Notificaciones />}
       </main>
+      {!conMenu && <BarraInferior {...navegacion} />}
       {!esPersonal && <Notificador />}
       {/* Avisos al personal: ingresos con QR de sus sedes, en tiempo real. */}
       {esPersonal && (

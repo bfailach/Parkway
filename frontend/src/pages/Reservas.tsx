@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Tabla } from "../components/Tabla";
 import { api, Parqueadero, ReservaSede } from "../lib/api";
 import { useConsulta } from "../lib/useConsulta";
 import { fechaCorta, horaCorta, nombreTipo } from "../lib/formato";
@@ -61,7 +62,7 @@ export function Reservas({ sede, onRegistrarIngreso }: { sede: Parqueadero; onRe
         {reservas.datos && activas.length === 0 ? (
           <div className="vacio"><p>No hay reservas activas en esta sede.</p></div>
         ) : (
-          <div className="tabla-contenedor" tabIndex={0}>
+          <Tabla>
             <table className="tabla">
               <thead>
                 <tr>
@@ -96,7 +97,7 @@ export function Reservas({ sede, onRegistrarIngreso }: { sede: Parqueadero; onRe
                 })}
               </tbody>
             </table>
-          </div>
+          </Tabla>
         )}
       </section>
 
@@ -105,7 +106,7 @@ export function Reservas({ sede, onRegistrarIngreso }: { sede: Parqueadero; onRe
         {reservas.datos && hoy.length === 0 ? (
           <div className="vacio"><p>Aún no hay reservas terminadas hoy.</p></div>
         ) : (
-          <div className="tabla-contenedor" tabIndex={0}>
+          <Tabla>
             <table className="tabla">
               <thead>
                 <tr>
@@ -128,7 +129,7 @@ export function Reservas({ sede, onRegistrarIngreso }: { sede: Parqueadero; onRe
                 ))}
               </tbody>
             </table>
-          </div>
+          </Tabla>
         )}
       </section>
     </div>

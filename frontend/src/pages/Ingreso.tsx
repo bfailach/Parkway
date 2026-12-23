@@ -177,14 +177,13 @@ export function Ingreso({
 
   return (
     <div className="pagina pagina-dividida pagina-ingreso">
+      <header className="pagina-cabeza">
+        <div>
+          <h1 className="pagina-titulo">Registrar ingreso</h1>
+          <p className="pagina-sub">{sede.nombre}</p>
+        </div>
+      </header>
       <form className="formulario" onSubmit={enviar} noValidate>
-        <header className="pagina-cabeza">
-          <div>
-            <h1 className="pagina-titulo">Registrar ingreso</h1>
-            <p className="pagina-sub">{sede.nombre}</p>
-          </div>
-        </header>
-
         {/* Entrada con QR: el cliente registra su propio ingreso escaneando este código. */}
         <QrSede key={sede.id_parqueadero} idSede={sede.id_parqueadero} nombre={sede.nombre} />
 

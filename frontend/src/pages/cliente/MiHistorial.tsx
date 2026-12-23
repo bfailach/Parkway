@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Tabla } from "../../components/Tabla";
 import { api, ApiError, Reclamo } from "../../lib/api";
 import { useConsulta } from "../../lib/useConsulta";
 import { duracion, fechaCorta, horaCorta, pesos } from "../../lib/formato";
@@ -51,7 +52,7 @@ export function MiHistorial() {
         {visitas.datos && lista.length === 0 ? (
           <div className="vacio"><p>Todavía no tienes visitas registradas.</p></div>
         ) : (
-          <div className="tabla-contenedor" tabIndex={0}>
+          <Tabla>
             <table className="tabla">
               <thead>
                 <tr>
@@ -103,7 +104,7 @@ export function MiHistorial() {
                 </tfoot>
               )}
             </table>
-          </div>
+          </Tabla>
         )}
       </section>
       )}
@@ -151,7 +152,7 @@ export function MiHistorial() {
         {reservas.datos && reservas.datos.length === 0 ? (
           <div className="vacio"><p>No has hecho reservas.</p></div>
         ) : (
-          <div className="tabla-contenedor" tabIndex={0}>
+          <Tabla>
             <table className="tabla">
               <thead>
                 <tr>
@@ -174,7 +175,7 @@ export function MiHistorial() {
                 ))}
               </tbody>
             </table>
-          </div>
+          </Tabla>
         )}
       </section>
       )}

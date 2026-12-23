@@ -1,4 +1,6 @@
 import { FormEvent, useEffect, useState } from "react";
+import { FiltrosPlegables } from "../../components/FiltrosPlegables";
+import { Tabla } from "../../components/Tabla";
 import { api, ApiError, DatosUsuario, EstadoUsuario, Rol, SedeAdmin, UsuarioAdmin } from "../../lib/api";
 import { useConsulta } from "../../lib/useConsulta";
 import { fechaCorta } from "../../lib/formato";
@@ -62,6 +64,7 @@ export function Usuarios({ idActual, onCambio }: { idActual: number; onCambio: (
         <button className="boton boton-primario" onClick={() => { setAviso(null); setEditando("nuevo"); }}>Nuevo usuario</button>
       </header>
 
+      <FiltrosPlegables>
       <div className="filtros" role="search">
         <label className="campo campo-buscar-usuario">
           <span className="campo-rotulo">Buscar</span>
@@ -79,6 +82,7 @@ export function Usuarios({ idActual, onCambio }: { idActual: number; onCambio: (
           <button className="boton boton-texto" onClick={() => { setBusqueda(""); setFiltros({ q: "", rol: "", estado: "" }); }}>Quitar filtros</button>
         )}
       </div>
+      </FiltrosPlegables>
 
       {aviso && <p className="alerta alerta-ok" role="status">{aviso}</p>}
       {usuarios.error && <p className="alerta alerta-error" role="alert">{usuarios.error}</p>}
@@ -93,7 +97,7 @@ export function Usuarios({ idActual, onCambio }: { idActual: number; onCambio: (
       {usuarios.datos && lista.length === 0 ? (
         <div className="vacio"><p>No hay usuarios con estos filtros.</p></div>
       ) : (
-        <div className="tabla-contenedor" tabIndex={0}>
+        <Tabla>
           <table className="tabla tabla-usuarios">
             <thead>
               <tr>
@@ -138,7 +142,7 @@ export function Usuarios({ idActual, onCambio }: { idActual: number; onCambio: (
               })}
             </tbody>
           </table>
-        </div>
+        </Tabla>
       )}
 
       <EditorUsuario

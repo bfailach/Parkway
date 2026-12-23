@@ -3,8 +3,10 @@ const hora = new Intl.DateTimeFormat("es-CO", { hour: "numeric", minute: "2-digi
 const fechaHora = new Intl.DateTimeFormat("es-CO", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
 
 export const pesos = (v: number | null | undefined) => (v == null ? "Sin tarifa" : moneda.format(v));
-export const horaCorta = (iso: string | null) => (iso ? hora.format(new Date(iso)) : "");
-export const fechaCorta = (iso: string | null) => (iso ? fechaHora.format(new Date(iso)) : "");
+/** Espacios que no se parten: "1:19 p. m." y "2 h 5 min" quedan siempre en una línea. */
+const junto = (t: string) => t.replace(/ /g, "\u00a0");
+export const horaCorta = (iso: string | null) => (iso ? junto(hora.format(new Date(iso))) : "");
+export const fechaCorta = (iso: string | null) => (iso ? fechaHora.format(new Date(iso)).replace(/, (.*)$/, (_, h) => `, ${junto(h)}`) : "");
 
 /** 95 -> "1 h 35 min" */
 export function duracion(min: number | null | undefined): string {
@@ -12,7 +14,7 @@ export function duracion(min: number | null | undefined): string {
   const d = Math.floor(min / 1440);
   const h = Math.floor((min % 1440) / 60);
   const m = min % 60;
-  return [d ? `${d} d` : "", h ? `${h} h` : "", `${m} min`].filter(Boolean).join(" ");
+  return junto([d ? `${d} d` : "", h ? `${h} h` : "", `${m} min`].filter(Boolean).join(" "));
 }
 
 const NOMBRE_TIPO: Record<string, string> = {

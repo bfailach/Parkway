@@ -1,4 +1,7 @@
 import { useEffect, useState } from "react";
+import { Placa } from "../../components/Placa";
+import { FiltrosPlegables } from "../../components/FiltrosPlegables";
+import { Tabla } from "../../components/Tabla";
 import { api, ApiError, MetodoPago, Pago, Parqueadero, Reclamo } from "../../lib/api";
 import { useConsulta } from "../../lib/useConsulta";
 import { duracion, fechaCorta, pesos } from "../../lib/formato";
@@ -60,6 +63,7 @@ export function Pagos({ sedes }: { sedes: Parqueadero[] }) {
         </div>
       </header>
 
+      <FiltrosPlegables>
       <form className="filtros filtros-bitacora" onSubmit={(e) => e.preventDefault()}>
         <label className="campo campo-buscar-usuario">
           <span className="campo-rotulo">Buscar</span>
@@ -86,6 +90,7 @@ export function Pagos({ sedes }: { sedes: Parqueadero[] }) {
           <input type="date" value={filtros.hasta} min={filtros.desde} onChange={(e) => e.target.value && set({ hasta: e.target.value })} />
         </label>
       </form>
+      </FiltrosPlegables>
 
       {t && (
         <dl className="caja" aria-label="Cierre de caja">
@@ -148,7 +153,7 @@ export function Pagos({ sedes }: { sedes: Parqueadero[] }) {
       {datos.datos && pagos.length === 0 ? (
         <div className="vacio"><p>No hay pagos con estos filtros.</p></div>
       ) : (
-        <div className="tabla-contenedor" tabIndex={0}>
+        <Tabla>
           <table className="tabla">
             <thead>
               <tr>
@@ -156,7 +161,7 @@ export function Pagos({ sedes }: { sedes: Parqueadero[] }) {
                 <th scope="col">Fecha y quién cobró</th>
                 <th scope="col">Vehículo</th>
                 <th scope="col">Medio</th>
-                <th scope="col">Valor</th>
+                <th scope="col" className="num">Valor</th>
                 <th scope="col">Estado</th>
                 <th scope="col"><span className="visualmente-oculto">Acciones</span></th>
               </tr>
@@ -166,9 +171,9 @@ export function Pagos({ sedes }: { sedes: Parqueadero[] }) {
                 <tr key={p.id_pago} className={p.estado === "ANULADO" ? "fila-tenue" : undefined}>
                   <td><strong className={p.estado === "ANULADO" ? "tachado" : undefined}>{p.comprobante}</strong></td>
                   <td>{fechaCorta(p.fecha_pago)}<span className="celda-sub tenue">{p.operador}</span></td>
-                  <td>{p.placa}<span className="celda-sub tenue">{p.sede}, {p.codigo_espacio}</span></td>
+                  <td><Placa placa={p.placa} /><span className="celda-sub tenue">{p.sede}, {p.codigo_espacio}</span></td>
                   <td>{NOMBRE_METODO[p.metodo]}{p.referencia && <span className="celda-sub tenue">{p.referencia}</span>}</td>
-                  <td>{pesos(p.monto)}</td>
+                  <td className="num">{pesos(p.monto)}</td>
                   <td>
                     <span className={`chip ${p.estado === "APROBADO" ? "chip-cumplida" : "chip-anulado"}`}>{p.estado === "APROBADO" ? "Aprobado" : "Anulado"}</span>
                     {p.estado === "ANULADO" && <span className="motivo-anulacion" title={p.motivo_anulacion ?? ""}>{p.anulado_por}: {p.motivo_anulacion}</span>}
@@ -188,7 +193,7 @@ export function Pagos({ sedes }: { sedes: Parqueadero[] }) {
               ))}
             </tbody>
           </table>
-        </div>
+        </Tabla>
       )}
       {pagos.length === 500 && <p className="tenue">Se muestran los 500 pagos más recientes; acote los filtros para ver más.</p>}
 

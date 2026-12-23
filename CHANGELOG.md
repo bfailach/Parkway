@@ -14,6 +14,12 @@ Aquí están los cambios importantes de Parkway. El formato sigue
 
 ### Cambiado
 
+- Nueva identidad visual en toda la app: un solo juego de colores, tamaños de letra, espacios y esquinas. Las cifras y los espacios son lo más grande de cada pantalla, el amarillo es solo de las placas y cada estado tiene color y forma.
+- En un computador, el menú pasa a la izquierda y todas las secciones se alinean a los mismos bordes.
+- En el celular y en la app de Android, las secciones más usadas quedan en una barra inferior y el resto en Más. Las tablas se ven como tarjetas, los filtros se pliegan y las ventanas suben desde abajo.
+- En la app de Android, el botón atrás vuelve a la primera sección del panel y desde ahí minimiza la app.
+- Mi parqueo muestra el vehículo en grande con el espacio, el tiempo y el valor al lado, con el mismo diseño dentro, con reserva o fuera del parqueadero.
+- En el parqueadero muestra los cupos libres y un botón para registrar un ingreso.
 - En un computador, cada sección del panel cabe en la ventana sin desplazar la página: las listas largas se desplazan dentro de su recuadro. En el celular caben completas Mi parqueo y Registrar ingreso.
 - Mi parqueo muestra el formulario de reserva al lado del vehículo; en el celular se abre en una ventana.
 - El pronóstico de 24 horas es una pestaña del plano, y Mi historial separa visitas, reservas y reclamos.

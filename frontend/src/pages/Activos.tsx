@@ -1,8 +1,10 @@
 import { useState } from "react";
+import { Tabla } from "../components/Tabla";
 import { api, Parqueadero, Registro } from "../lib/api";
 import { useConsulta } from "../lib/useConsulta";
 import { duracion, horaCorta, nombreTipo, pesos } from "../lib/formato";
 import { Placa } from "../components/Placa";
+import { Cupo } from "../components/Cupo";
 import { SalidaDialogo } from "../components/SalidaDialogo";
 import { Dialogo } from "../components/Dialogo";
 import { VerificacionQr } from "../components/VerificacionQr";
@@ -13,7 +15,7 @@ import { CorreccionVehiculo } from "../components/CorreccionVehiculo";
  * El valor mostrado se recalcula en cada consulta. El valor definitivo lo
  * calcula el backend con la hora de la base de datos al confirmar la salida.
  */
-export function Activos({ sede }: { sede: Parqueadero }) {
+export function Activos({ sede, onIngreso }: { sede: Parqueadero; onIngreso: () => void }) {
   const [filtro, setFiltro] = useState("");
   const [seleccion, setSeleccion] = useState<Registro | null>(null);
   const [verificando, setVerificando] = useState<Registro | null>(null);
@@ -22,13 +24,14 @@ export function Activos({ sede }: { sede: Parqueadero }) {
 
   const activos = useConsulta(() => api.activos(sede.id_parqueadero, filtro || undefined), [sede.id_parqueadero, filtro], 15000, { sede: sede.id_parqueadero });
   const lista = activos.datos ?? [];
+  const resumen = useConsulta(() => api.resumen(sede.id_parqueadero), [sede.id_parqueadero], 15000, { sede: sede.id_parqueadero });
 
   return (
     <div className="pagina">
       <header className="pagina-cabeza">
         <div>
           <h1 className="pagina-titulo">En el parqueadero</h1>
-          <p className="pagina-sub">
+          <p className="pagina-sub sub-dato">
             {activos.datos ? `${lista.length} ${lista.length === 1 ? "vehículo" : "vehículos"}${filtro ? " con ese filtro" : ""}` : "Cargando..."}
           </p>
         </div>
@@ -41,17 +44,24 @@ export function Activos({ sede }: { sede: Parqueadero }) {
             onChange={(e) => setFiltro(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""))}
           />
         </label>
+        <button className="boton boton-primario" onClick={onIngreso}>Registrar ingreso</button>
       </header>
 
       {activos.error && <p className="alerta alerta-error" role="alert">{activos.error}</p>}
       {aviso && <p className="alerta alerta-ok" role="status">{aviso}</p>}
+
+      {resumen.datos && (
+        <section className="cupos cupos-fila" aria-label="Cupos libres por tipo de vehículo">
+          {resumen.datos.porTipo.map((t) => <Cupo key={t.id_tipo} t={t} />)}
+        </section>
+      )}
 
       {activos.datos && lista.length === 0 ? (
         <div className="vacio">
           <p>{filtro ? `Ningún vehículo dentro coincide con ${filtro}.` : "No hay vehículos dentro. Los ingresos que registre aparecerán aquí."}</p>
         </div>
       ) : (
-        <div className="tabla-contenedor" tabIndex={0}>
+        <Tabla>
           <table className="tabla">
             <thead>
               <tr>
@@ -60,7 +70,7 @@ export function Activos({ sede }: { sede: Parqueadero }) {
                 <th scope="col">Espacio</th>
                 <th scope="col">Ingreso</th>
                 <th scope="col">Tiempo</th>
-                <th scope="col" className="num">Valor a la fecha</th>
+                <th scope="col" className="num">Valor</th>
                 <th scope="col"><span className="visualmente-oculto">Acción</span></th>
               </tr>
             </thead>
@@ -91,7 +101,7 @@ export function Activos({ sede }: { sede: Parqueadero }) {
               ))}
             </tbody>
           </table>
-        </div>
+        </Tabla>
       )}
 
       {/* Verificación de un ingreso con QR desde la lista de vehículos dentro */}

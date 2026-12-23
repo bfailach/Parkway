@@ -14,8 +14,8 @@ const config: CapacitorConfig = {
   appName: "Parkway",
   webDir: "dist",
   android: {
-    // Fondo mientras carga la vista web: el mismo negro de la portada.
-    backgroundColor: "#000000",
+    // Fondo mientras carga la vista web: el mismo asfalto de la página.
+    backgroundColor: "#0b0d10",
   },
   plugins: {
     SplashScreen: {
@@ -28,7 +28,7 @@ const config: CapacitorConfig = {
     StatusBar: {
       overlaysWebView: false,
       style: "DARK",
-      backgroundColor: "#000000",
+      backgroundColor: "#0b0d10",
     },
     LocalNotifications: {
       smallIcon: "ic_stat_parkway",
