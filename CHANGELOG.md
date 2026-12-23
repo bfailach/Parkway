@@ -14,6 +14,9 @@ Aquí están los cambios importantes de Parkway. El formato sigue
 
 ### Cambiado
 
+- En un computador, cada sección del panel cabe en la ventana sin desplazar la página: las listas largas se desplazan dentro de su recuadro. En el celular caben completas Mi parqueo y Registrar ingreso.
+- Mi parqueo muestra el formulario de reserva al lado del vehículo; en el celular se abre en una ventana.
+- El pronóstico de 24 horas es una pestaña del plano, y Mi historial separa visitas, reservas y reclamos.
 - La maqueta 3D tiene pintura, vidrios y reflejos más reales, y vehículos nuevos sin marca.
 - El 3D descarga menos, dibuja unas diez veces menos piezas por cuadro y no gasta batería cuando nada se mueve.
 - El README tiene el estilo de la app: portada, demostración animada, funciones por rol y recorrido de una visita. `scripts/readme_arte.py` dibuja las imágenes.

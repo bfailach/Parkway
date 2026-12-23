@@ -71,7 +71,7 @@ export function Notificaciones() {
   const apagado = !p.activas;
 
   return (
-    <div className="pagina">
+    <div className="pagina pagina-notificaciones">
       <header className="pagina-cabeza">
         <div>
           <h1 className="pagina-titulo">Notificaciones</h1>

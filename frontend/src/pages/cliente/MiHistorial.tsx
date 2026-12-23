@@ -23,6 +23,7 @@ export function MiHistorial() {
   // Reclamo sobre una visita del historial o, si no aparece (otra placa), con el número del comprobante.
   const [reportando, setReportando] = useState<{ idRegistro?: number; descripcion?: string } | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
+  const [parte, setParte] = useState<"visitas" | "reservas" | "reclamos">("visitas");
   const pendiente = new Set((reclamos.datos ?? []).filter((c) => c.estado === "PENDIENTE").map((c) => c.id_registro));
 
   return (
@@ -32,13 +33,21 @@ export function MiHistorial() {
           <h1 className="pagina-titulo">Mi historial</h1>
           <p className="pagina-sub">Tus visitas a las sedes de Parkway y lo que pagaste en cada una.</p>
         </div>
+        <div className="conmutador" role="tablist" aria-label="Parte del historial">
+          <button role="tab" aria-selected={parte === "visitas"} onClick={() => setParte("visitas")}>Visitas</button>
+          <button role="tab" aria-selected={parte === "reservas"} onClick={() => setParte("reservas")}>Reservas</button>
+          <button role="tab" aria-selected={parte === "reclamos"} onClick={() => setParte("reclamos")}>
+            Reclamos{pendiente.size > 0 ? ` (${pendiente.size})` : ""}
+          </button>
+        </div>
       </header>
 
       {visitas.error && <p className="alerta alerta-error" role="alert">{visitas.error}</p>}
       {aviso && <p className="alerta alerta-ok" role="status">{aviso}</p>}
 
-      <section aria-labelledby="titulo-visitas">
-        <h2 id="titulo-visitas" className="bloque-titulo">Visitas</h2>
+      {parte === "visitas" && (
+      <section className="parte" aria-labelledby="titulo-visitas">
+        <h2 id="titulo-visitas" className="visualmente-oculto">Visitas</h2>
         {visitas.datos && lista.length === 0 ? (
           <div className="vacio"><p>Todavía no tienes visitas registradas.</p></div>
         ) : (
@@ -97,11 +106,13 @@ export function MiHistorial() {
           </div>
         )}
       </section>
+      )}
 
-      <section className="bloque" aria-labelledby="titulo-reclamos">
-        <h2 id="titulo-reclamos" className="bloque-titulo">Reclamos sobre cobros</h2>
+      {parte === "reclamos" && (
+      <section className="parte" aria-labelledby="titulo-reclamos">
+        <h2 id="titulo-reclamos" className="visualmente-oculto">Reclamos sobre cobros</h2>
         <p className="tenue">
-          ¿Te cobraron como otro tipo de vehículo o la visita no aparece arriba porque se registró con otra placa?{" "}
+          ¿Te cobraron como otro tipo de vehículo o la visita no aparece en la lista porque se registró con otra placa?{" "}
           <button className="boton boton-texto boton-sm" onClick={() => { setAviso(null); setReportando({}); }}>Reportar con el número del comprobante</button>
         </p>
         {(reclamos.datos ?? []).length > 0 && (
@@ -122,6 +133,7 @@ export function MiHistorial() {
           </ul>
         )}
       </section>
+      )}
 
       <ReclamoDialogo
         datos={reportando}
@@ -133,8 +145,9 @@ export function MiHistorial() {
         }}
       />
 
-      <section className="bloque" aria-labelledby="titulo-reservas">
-        <h2 id="titulo-reservas" className="bloque-titulo">Reservas</h2>
+      {parte === "reservas" && (
+      <section className="parte" aria-labelledby="titulo-reservas">
+        <h2 id="titulo-reservas" className="visualmente-oculto">Reservas</h2>
         {reservas.datos && reservas.datos.length === 0 ? (
           <div className="vacio"><p>No has hecho reservas.</p></div>
         ) : (
@@ -164,6 +177,7 @@ export function MiHistorial() {
           </div>
         )}
       </section>
+      )}
     </div>
   );
 }

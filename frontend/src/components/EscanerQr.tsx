@@ -157,7 +157,7 @@ export function EscanerQr({ className = "boton boton-primario" }: { className?: 
           <rect x="13" y="13" width="4" height="4" />
           <path d="M13 7h4v2M7 15v2h2" />
         </svg>
-        Escanear QR de entrada
+        <span>Escanear QR<span className="solo-ancho"> de entrada</span></span>
       </button>
       <Dialogo
         abierto={abierto}

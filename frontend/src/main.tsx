@@ -14,6 +14,7 @@ import "@fontsource/barlow/500.css";
 import "@fontsource/barlow/600.css";
 import "@fontsource/barlow/700.css";
 import "./styles.css";
+import "./ajuste.css";
 
 // Aplicación instalable (PWA): solo en producción y fuera de la app nativa.
 registrarServiceWorker();

@@ -184,7 +184,7 @@ export default function App() {
             <BotonAccesibilidad />
             <BotonTema />
           </div>
-          <button className="boton boton-barra" onClick={salir}>Cerrar sesión</button>
+          <button className="boton boton-barra" onClick={salir}><span className="solo-ancho">Cerrar sesión</span><span className="solo-angosto">Salir</span></button>
         </div>
       </header>
 

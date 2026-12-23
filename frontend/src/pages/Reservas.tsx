@@ -39,7 +39,7 @@ export function Reservas({ sede, onRegistrarIngreso }: { sede: Parqueadero; onRe
   const cuenta = (e: string) => hoy.filter((r) => r.estado === e).length;
 
   return (
-    <div className="pagina">
+    <div className="pagina pagina-reservas">
       <header className="pagina-cabeza">
         <div>
           <h1 className="pagina-titulo">Reservas</h1>

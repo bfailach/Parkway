@@ -1,16 +1,18 @@
-import { FormEvent, lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { FormEvent, lazy, ReactNode, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { api, ApiError, EstadoCliente, Parqueadero, Reserva, VehiculoCliente } from "../../lib/api";
 import { PrediccionOcupacion } from "../../components/PrediccionOcupacion";
 import { useConsulta } from "../../lib/useConsulta";
 import { calcularCobro } from "../../lib/tarifa";
 import { duracion, horaCorta, nombreTipo, pesos, resumenHorario } from "../../lib/formato";
-import { movimientoReducido, useApariencia } from "../../lib/apariencia";
+import { useApariencia } from "../../lib/apariencia";
 import { VistaVehiculo } from "../../components/VistaVehiculo";
 import { MapaEspacios } from "../../components/MapaEspacios";
 import { Placa } from "../../components/Placa";
 import { crearControl, soportaWebGL } from "../../three/control";
 import { contarPisos } from "../../components/FiltroPisos";
 import { Selector } from "../../components/Selector";
+import { Dialogo } from "../../components/Dialogo";
+import { PANTALLA_AMPLIA, useConsultaCss } from "../../lib/usePantalla";
 import { EscanerQr } from "../../components/EscanerQr";
 
 const Escena = lazy(() => import("../../three/Escena"));
@@ -61,15 +63,44 @@ export function MiParqueo({
   const { plano2d } = useApariencia();
   const [sin3d, setSin3d] = useState(false);
   const con3d = useMemo(soportaWebGL, []) && !plano2d && !sin3d;
+  // Reservas y vehículos dentro. Se ve uno a la vez; si hay varios, se elige arriba.
+  const activos = [
+    ...(e?.reservas ?? []).map((r) => ({ clave: `r${r.id_reserva}`, placa: r.placa, estado: "Reservado", reserva: r, registro: null })),
+    ...(e?.dentro ?? []).map((r) => ({ clave: `d${r.id_registro}`, placa: r.placa, estado: "Dentro", reserva: null, registro: r })),
+  ];
+  const [clave, setClave] = useState("");
+  const activo = activos.find((x) => x.clave === clave) ?? activos[0];
+
   // Sin nada activo se muestra el vehículo elegido para reservar.
   const [placa, setPlaca] = useState("");
   const elegido = disponibles.find((v) => v.placa === placa) ?? disponibles[0];
-  const enEspera = con3d && !!e && e.dentro.length === 0 && e.reservas.length === 0 ? elegido : undefined;
-  // Si no hay reservas, el título va sobre la escena.
-  const tituloEncima = con3d && !!e && e.reservas.length === 0 && (e.dentro.length > 0 || !!enEspera) && !estado.error;
+  const enEspera = con3d && !!e && !activo ? elegido : undefined;
+  // Con un vehículo en pantalla, el título va sobre la escena.
+  const tituloEncima = con3d && !estado.error && (!!activo?.registro || !!enEspera);
+
+  // El formulario va al lado del vehículo; si no cabe o ya hay algo activo, en una ventana.
+  const amplia = useConsultaCss(PANTALLA_AMPLIA);
+  const [reservando, setReservando] = useState(false);
+  const formAlLado = !!enEspera && amplia;
+  const formEnVentana = con3d && !formAlLado && disponibles.length > 0;
+  const formulario = (
+    <FormReserva
+      sedes={sedes}
+      sedeInicial={sedeInicial}
+      vehiculos={disponibles}
+      placa={elegido?.placa ?? ""}
+      onPlaca={setPlaca}
+      minutos={e?.minutosReserva ?? 30}
+      onReservada={() => {
+        setReservando(false);
+        setClave("");
+        recargar();
+      }}
+    />
+  );
 
   return (
-    <div className={`pagina ${tituloEncima ? "pagina-vehiculo" : ""}`}>
+    <div className={`pagina pagina-parqueo ${tituloEncima ? "pagina-vehiculo" : ""} ${formAlLado ? "con-formulario" : ""}`}>
       <header className="pagina-cabeza">
         <div>
           <h1 className="pagina-titulo">Mi parqueo</h1>
@@ -77,49 +108,71 @@ export function MiParqueo({
             {tituloEncima ? "Arrastra para girar la vista." : "Tus reservas y tus vehículos dentro del parqueadero, en tiempo real."}
           </p>
         </div>
-        {/* Entrada con QR sin salir de Parkway */}
-        <EscanerQr />
+        <div className="parqueo-acciones">
+          {activo && formEnVentana && (
+            <button className="boton boton-secundario" onClick={() => setReservando(true)}>Reservar otro espacio</button>
+          )}
+          {/* Entrada con QR sin salir de Parkway */}
+          <EscanerQr />
+        </div>
       </header>
 
       {estado.error && <p className="alerta alerta-error" role="alert">{estado.error}</p>}
 
-      {e?.reservas.map((r) => (
-        <ReservaActiva key={r.id_reserva} reserva={r} ahora={ahora} minutos={e.minutosReserva} onCambio={recargar} vehiculo={vehiculos.datos?.find((v) => v.placa === r.placa)} con3d={con3d} alFallar3d={() => setSin3d(true)} />
-      ))}
+      {activos.length > 1 && (
+        <div className="parqueo-activos" role="group" aria-label="Tus vehículos activos">
+          {activos.map((x) => (
+            <button key={x.clave} className="boton boton-secundario" aria-pressed={x === activo} onClick={() => setClave(x.clave)}>
+              {x.placa} <small>{x.estado}</small>
+            </button>
+          ))}
+        </div>
+      )}
 
-      {e?.dentro.map((r) => (
+      {activo?.reserva && e && (
+        <ReservaActiva
+          key={activo.clave}
+          reserva={activo.reserva}
+          ahora={ahora}
+          minutos={e.minutosReserva}
+          onCambio={recargar}
+          vehiculo={vehiculos.datos?.find((v) => v.placa === activo.placa)}
+          con3d={con3d}
+          alFallar3d={() => setSin3d(true)}
+        />
+      )}
+
+      {activo?.registro && (
         <VehiculoDentro
-          key={r.id_registro}
-          registro={r}
-          piso={vehiculos.datos?.find((v) => v.placa === r.placa)?.piso ?? null}
+          key={activo.clave}
+          registro={activo.registro}
+          piso={vehiculos.datos?.find((v) => v.placa === activo.placa)?.piso ?? null}
           ahora={ahora}
           con3d={con3d}
           alFallar3d={() => setSin3d(true)}
         />
-      ))}
+      )}
 
-      {enEspera && <VehiculoFuera vehiculo={enEspera} opciones={disponibles} onElegir={setPlaca} alFallar3d={() => setSin3d(true)} />}
+      {enEspera && (
+        <VehiculoFuera vehiculo={enEspera} opciones={disponibles} onElegir={setPlaca} onReservar={() => setReservando(true)} alFallar3d={() => setSin3d(true)}>
+          {formAlLado && formulario}
+        </VehiculoFuera>
+      )}
 
-      {vehiculos.datos && vehiculos.datos.length === 0 ? (
+      {vehiculos.datos && vehiculos.datos.length === 0 && (
         <div className="vacio vacio-accion">
           <p>Para reservar, primero agrega la placa de tu vehículo.</p>
           <button className="boton boton-primario" onClick={onIrVehiculos}>Agregar vehículo</button>
         </div>
-      ) : (
-        disponibles.length > 0 && (
-          <FormReserva
-            sedes={sedes}
-            sedeInicial={sedeInicial}
-            vehiculos={disponibles}
-            placa={elegido?.placa ?? ""}
-            onPlaca={setPlaca}
-            minutos={e?.minutosReserva ?? 30}
-            onReservada={recargar}
-          />
-        )
+      )}
+      {!con3d && disponibles.length > 0 && formulario}
+      {formEnVentana && (
+        <Dialogo abierto={reservando} titulo="Reservar un espacio" onCerrar={() => setReservando(false)}>
+          {reservando && formulario}
+        </Dialogo>
       )}
 
-      {e && vehiculos.datos && vehiculos.datos.length > 0 && disponibles.length === 0 && e.reservas.length === 0 && e.dentro.length === 0 && (
+      {e && vehiculos.datos && vehiculos.datos.length > 0 && disponibles.length === 0 && !activo && (
         <div className="vacio"><p>Tus vehículos no están disponibles para reservar en este momento.</p></div>
       )}
     </div>
@@ -210,21 +263,38 @@ function VehiculoDentro({
 }
 
 /** Vehículo registrado que no está dentro ni tiene reserva. */
-function VehiculoFuera({ vehiculo: v, opciones, onElegir, alFallar3d }: { vehiculo: VehiculoCliente; opciones: VehiculoCliente[]; onElegir: (placa: string) => void; alFallar3d: () => void }) {
+function VehiculoFuera({
+  vehiculo: v,
+  opciones,
+  onElegir,
+  onReservar,
+  alFallar3d,
+  children,
+}: {
+  vehiculo: VehiculoCliente;
+  opciones: VehiculoCliente[];
+  onElegir: (placa: string) => void;
+  onReservar: () => void;
+  alFallar3d: () => void;
+  /** Formulario de reserva, cuando cabe al lado del vehículo. */
+  children?: ReactNode;
+}) {
   return (
     <section className="vehiculo-dentro" aria-label={`Vehículo ${v.placa}, fuera del parqueadero`}>
       <div className="vehiculo-escena">
-        <VistaVehiculo tipo={v.tipo} marca={v.marca} color={v.color} placa={v.placa} semilla={semillaDe(v.placa)} alFallar={alFallar3d} />
+        <VistaVehiculo tipo={v.tipo} marca={v.marca} color={v.color} placa={v.placa} semilla={semillaDe(v.placa)} margenDerecho={children ? ANCHO_FORMULARIO : 0} alFallar={alFallar3d} />
         <div className="vehiculo-espacio">
           <span>Fuera del parqueadero</span>
           <strong className="vehiculo-placa">{v.placa}</strong>
           <span className="vehiculo-sede">{[nombreTipo(v.tipo), v.marca, v.color?.toLowerCase()].filter(Boolean).join(", ")}</span>
         </div>
-        <button className="boton boton-primario vehiculo-cambiar" onClick={() => document.getElementById("titulo-reservar")?.scrollIntoView({ behavior: movimientoReducido() ? "auto" : "smooth" })}>
-          Reservar un espacio
-        </button>
+        {children ? (
+          <div className="vehiculo-formulario">{children}</div>
+        ) : (
+          <button className="boton boton-primario vehiculo-cambiar" onClick={onReservar}>Reservar un espacio</button>
+        )}
       </div>
-      {opciones.length > 1 && (
+      {!children && opciones.length > 1 && (
         <div className="vehiculo-opciones" role="group" aria-label="Tus vehículos">
           {opciones.map((o) => (
             <button key={o.placa} className="boton boton-secundario" aria-pressed={o.placa === v.placa} onClick={() => onElegir(o.placa)}>{o.placa}</button>
@@ -234,6 +304,9 @@ function VehiculoFuera({ vehiculo: v, opciones, onElegir, alFallar3d }: { vehicu
     </section>
   );
 }
+
+/** Lo que tapa el formulario sobre la escena, en píxeles (ajuste.css). */
+const ANCHO_FORMULARIO = 420;
 
 /** Número estable a partir de la placa, para el color de un vehículo sin color registrado. */
 const semillaDe = (placa: string) => [...placa].reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 100003, 7);

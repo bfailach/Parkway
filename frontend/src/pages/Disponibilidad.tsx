@@ -14,6 +14,7 @@ import { BuscadorVehiculo } from "../components/BuscadorVehiculo";
 import { contarPisos, FiltroPisos } from "../components/FiltroPisos";
 import { crearControl, soportaWebGL } from "../three/control";
 import { Plaza } from "../three/layout";
+import { useConsultaCss } from "../lib/usePantalla";
 import { useEnVivo } from "../lib/tiempoReal";
 
 const Escena = lazy(() => import("../three/Escena"));
@@ -27,7 +28,7 @@ const Escena = lazy(() => import("../three/Escena"));
  */
 export function Disponibilidad({ sede, esPersonal }: { sede: Parqueadero; esPersonal: boolean }) {
   const webgl = useMemo(soportaWebGL, []);
-  const [vista, setVista] = useState<"3d" | "plano">(webgl && !leerApariencia().plano2d ? "3d" : "plano");
+  const [vista, setVista] = useState<"3d" | "plano" | "horas">(webgl && !leerApariencia().plano2d ? "3d" : "plano");
   const [tipo, setTipo] = useState<number | null>(null);
   const [registro, setRegistro] = useState<Registro | null>(null);
   const [idSeleccion, setIdSeleccion] = useState<number | null>(null);
@@ -65,13 +66,13 @@ export function Disponibilidad({ sede, esPersonal }: { sede: Parqueadero; esPers
   // Queda montada al volver al edificio: la siguiente se abre al instante.
   const ultima = useRef<EspacioMapa | null>(null);
   if (cerca) ultima.current = cerca;
-  const angosta = useAngosta();
+  const angosta = useConsultaCss("(max-width: 900px)");
   const datosCerca = cerca && activo?.id_registro === cerca.id_registro ? activo : null;
 
   const r = resumen.datos;
 
   return (
-    <div className="pagina">
+    <div className="pagina pagina-disponibilidad">
       <header className="pagina-cabeza">
         <div>
           <h1 className="pagina-titulo">{sede.nombre}</h1>
@@ -87,6 +88,7 @@ export function Disponibilidad({ sede, esPersonal }: { sede: Parqueadero; esPers
 
       {resumen.error && <p className="alerta alerta-error" role="alert">{resumen.error}</p>}
 
+      <div className="disponibilidad-resumen">
       {r && (
         <section className="cupos" aria-label="Cupos libres por tipo de vehículo">
           {r.porTipo.map((t) => {
@@ -118,7 +120,6 @@ export function Disponibilidad({ sede, esPersonal }: { sede: Parqueadero; esPers
       )}
 
       <PrediccionOcupacion idSede={sede.id_parqueadero} idTipo={tipo ?? undefined} />
-      <PronosticoDia idSede={sede.id_parqueadero} />
 
       {esPersonal && totales.datos && (
         <dl className="hoy" aria-label="Movimiento de hoy">
@@ -127,8 +128,9 @@ export function Disponibilidad({ sede, esPersonal }: { sede: Parqueadero; esPers
           <div><dt>Valor cobrado hoy</dt><dd>{pesos(totales.datos.recaudo_hoy)}</dd></div>
         </dl>
       )}
+      </div>
 
-      <section className="bloque" aria-labelledby="titulo-mapa">
+      <section className="bloque disponibilidad-plano" aria-labelledby="titulo-mapa">
         <div className="bloque-cabeza">
           <h2 className="bloque-titulo" id="titulo-mapa">Plano de la sede</h2>
           <div className="bloque-controles">
@@ -139,16 +141,16 @@ export function Disponibilidad({ sede, esPersonal }: { sede: Parqueadero; esPers
                 // Muestra el piso del vehículo, lo resalta y abre su ficha (tiempo, valor y salida).
                 if (pisos > 1) setPiso(e.piso ?? 1);
                 setIdSeleccion(e.id_espacio);
+                if (vista === "horas") setVista(webgl ? "3d" : "plano");
               }}
             />
           )}
-          <FiltroPisos pisos={pisos} valor={piso} onChange={(p) => setPiso(p)} />
-          {webgl && (
-            <div className="conmutador" role="tablist" aria-label="Tipo de vista">
-              <button role="tab" aria-selected={vista === "3d"} onClick={() => setVista("3d")}>3D</button>
-              <button role="tab" aria-selected={vista === "plano"} onClick={() => setVista("plano")}>Plano</button>
-            </div>
-          )}
+          {vista !== "horas" && <FiltroPisos pisos={pisos} valor={piso} onChange={(p) => setPiso(p)} />}
+          <div className="conmutador" role="tablist" aria-label="Tipo de vista">
+            {webgl && <button role="tab" aria-selected={vista === "3d"} onClick={() => setVista("3d")}>3D</button>}
+            <button role="tab" aria-selected={vista === "plano"} onClick={() => setVista("plano")}>Plano</button>
+            <button role="tab" aria-selected={vista === "horas"} onClick={() => setVista("horas")}><span className="solo-ancho">Próximas </span>24 h</button>
+          </div>
           </div>
         </div>
 
@@ -197,6 +199,7 @@ export function Disponibilidad({ sede, esPersonal }: { sede: Parqueadero; esPers
             )}
           </div>
         )}
+        {vista === "horas" && <PronosticoDia idSede={sede.id_parqueadero} />}
         {vista === "plano" && mapa.datos && mapa.datos.length > 0 && (
           <div className="plano-con-detalle">
             <MapaEspacios espacios={espaciosDelPiso} onSeleccionar={(e) => seleccionar(e.id_espacio)} seleccionado={idSeleccion} />
@@ -220,19 +223,6 @@ export function Disponibilidad({ sede, esPersonal }: { sede: Parqueadero; esPers
       />
     </div>
   );
-}
-
-/** Pantalla angosta: la ficha va debajo de la escena y no encima. */
-function useAngosta() {
-  const consulta = "(max-width: 900px)";
-  const [v, setV] = useState(() => window.matchMedia(consulta).matches);
-  useEffect(() => {
-    const m = window.matchMedia(consulta);
-    const f = () => setV(m.matches);
-    m.addEventListener("change", f);
-    return () => m.removeEventListener("change", f);
-  }, []);
-  return v;
 }
 
 const ESTADO: Record<EspacioMapa["estado"], string> = {
