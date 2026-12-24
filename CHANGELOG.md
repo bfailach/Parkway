@@ -6,6 +6,8 @@ Aquí están los cambios importantes de Parkway. El formato sigue
 
 ## [Sin publicar]
 
+## [1.3.0] - 2026-12-23
+
 ### Corregido
 
 - El ícono de la app instalada, en Android, iPhone y la web, llena todo el espacio. Ya no tiene borde negro.
