@@ -6,6 +6,10 @@ Aquí están los cambios importantes de Parkway. El formato sigue
 
 ## [Sin publicar]
 
+### Corregido
+
+- El ícono de la app instalada, en Android, iPhone y la web, llena todo el espacio. Ya no tiene borde negro.
+
 ### Eliminado
 
 - El modo claro, en la web y en la app de Android. Parkway se ve siempre en modo oscuro, también para quien había elegido el claro.

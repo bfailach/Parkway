@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "build:android": "tsc --noEmit && vite build --mode android && cap sync android",
     "android:abrir": "cap open android",
-    "android:iconos": "npx @capacitor/assets@4 generate --android --iconBackgroundColor #000000 --iconBackgroundColorDark #000000 --splashBackgroundColor #000000 --splashBackgroundColorDark #000000"
+    "android:iconos": "python3 ../scripts/iconos.py",
+    "android:inicio": "npx @capacitor/assets@4 generate --android --splashBackgroundColor \"#000000\" --splashBackgroundColorDark \"#000000\""
   },
   "dependencies": {
     "@capacitor/android": "^9.2.0",

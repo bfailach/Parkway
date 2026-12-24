@@ -137,12 +137,19 @@ Sin esa configuración, el QR abre la versión web, que funciona igual.
 
 ## Íconos y pantalla de inicio
 
-Las imágenes fuente están en `frontend/assets/` (ícono de 1024 px por capas y
-pantalla de inicio de 2732 px). Si cambian, regenere los recursos de Android:
+El ícono es azul de borde a borde, porque cada teléfono lo recorta a su propia
+forma. En Android es un vector: el color está en
+`res/values/ic_launcher_background.xml` y la P en
+`res/drawable/ic_launcher_foreground.xml`. Los íconos en PNG (web instalada,
+iPhone y respaldo de Android) los dibuja `scripts/iconos.py`. La imagen de la
+pantalla de inicio (2732 px) está en `frontend/assets/`. Si algo cambia,
+regenere los recursos:
 
 ```bash
 cd frontend
-npm run android:iconos
+pip install cairosvg
+npm run android:iconos   # íconos en PNG
+npm run android:inicio   # pantalla de inicio
 ```
 
 El ícono de las notificaciones es un vector en
