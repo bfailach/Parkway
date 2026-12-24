@@ -284,8 +284,8 @@ Las variables del modo distribuido están en [docs/ARQUITECTURA.md](docs/ARQUITE
 
 ```sh
 cd backend
-npm test                   # 86 pruebas unitarias, sin base de datos
-npm run test:integracion   # 84 pruebas contra la base parkway_test
+npm test                   # 88 pruebas unitarias, sin base de datos
+npm run test:integracion   # 98 pruebas contra la base parkway_test
 npm run cobertura          # las 170, con la cobertura de los servicios
 ```
 
