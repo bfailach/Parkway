@@ -6,6 +6,8 @@ Aquí están los cambios importantes de Parkway. El formato sigue
 
 ## [Sin publicar]
 
+## [1.7.0] - 2026-12-24
+
 ### Cambiado
 
 - En la bienvenida de la app de Android, al levantar la esquina de la señal aparecen los cupos libres en ese momento, sumados entre las sedes abiertas. Antes decía «Tu espacio LIBRE», aunque no hubiera cupo.
@@ -152,7 +154,8 @@ Primera versión publicada, con la app de Android.
 - **Modo distribuido** con gateway, réplicas, Redis, RabbitMQ y PostgreSQL con réplica.
 - Inicio de sesión con Google, modo claro y opciones de accesibilidad.
 
-[Sin publicar]: https://github.com/bfailach/Parkway/compare/v1.6.0...HEAD
+[Sin publicar]: https://github.com/bfailach/Parkway/compare/v1.7.0...HEAD
+[1.7.0]: https://github.com/bfailach/Parkway/compare/v1.6.0...v1.7.0
 [1.6.0]: https://github.com/bfailach/Parkway/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/bfailach/Parkway/compare/v1.4.1...v1.5.0
 [1.4.1]: https://github.com/bfailach/Parkway/compare/v1.4.0...v1.4.1
