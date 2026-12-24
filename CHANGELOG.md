@@ -6,6 +6,11 @@ Aquí están los cambios importantes de Parkway. El formato sigue
 
 ## [Sin publicar]
 
+### Cambiado
+
+- La bienvenida de la app de Android es una señal de parqueadero que se desdobla al abrir y cuya esquina se puede levantar. De fondo se desplaza despacio el plano de un parqueadero. Reemplaza la maqueta 3D, así que esa pantalla ya no carga el 3D.
+- En la bienvenida, Crear cuenta es amarillo y el ingreso con Google muestra solo el logo.
+
 ## [1.5.0] - 2026-12-24
 
 ### Seguridad

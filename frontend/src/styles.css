@@ -16,7 +16,7 @@
   --tinta: #f2f4f5;
   --tinta-2: #a7b0ba;
   --tinta-3: #8c96a1;
-  --amarillo: #f5c518;      /* solo placas */
+  --amarillo: #f5c518;      /* placas; única excepción: .boton-amarillo */
   --azul-senal: #1f5faf;
   --acento: #2f7bea;
   --acento-hover: #4f92f5;
@@ -1554,18 +1554,68 @@ button.cupo:hover { background: var(--superficie-2); }
   padding: calc(12px + var(--zona-arriba)) 24px 24px; background: var(--negro);
   position: relative; isolation: isolate;
 }
-/* La maqueta de la web, muy tenue y sin recibir toques. */
-.bienvenida-maqueta { position: fixed; inset: 0; z-index: -1; opacity: 0.35; pointer-events: none; animation: maqueta-aparecer 1.6s both; }
-@keyframes maqueta-aparecer { from { opacity: 0; } }
-.bienvenida-controles { align-self: flex-end; }
 .bienvenida-marca { margin: auto 0; padding: 24px 0; display: grid; justify-items: center; text-align: center; }
 .bienvenida-marca .senal-p { width: 96px; height: 96px; margin-bottom: 24px; }
 .bienvenida-marca p { margin: 12px 0 0; color: var(--tinta-2); font-size: var(--letra-media); }
-.bienvenida-acciones { width: 100%; max-width: 400px; margin: 0 auto; display: grid; gap: 12px; }
-.bienvenida-google { min-height: 84px; }
-.bienvenida-google .ingreso-google { margin-top: 0; }
+
+/* Barra, señal y botones. La señal ocupa lo que sobre. */
+.bienvenida-inicio { padding: var(--zona-arriba) 0 0; }
+.bienvenida-barra { display: flex; align-items: center; justify-content: space-between; min-height: 64px; padding: 0 16px 0 24px; }
+.bienvenida-acciones {
+  width: 100%; max-width: 448px; margin: 0 auto; padding: 24px;
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px;
+}
+.bienvenida-acciones > * { grid-column: 1 / -1; }
+.bienvenida-acciones:has(.google-compacto) > .boton-secundario { grid-column: auto; }
+.bienvenida-acciones .boton { min-height: 56px; }
+.bienvenida-acciones .alerta { margin: 0; }
+.bienvenida-apertura .bienvenida-acciones > .boton { animation: bienvenida-subir 0.5s var(--curva) 0.75s backwards; }
+.bienvenida-apertura .bienvenida-acciones > .boton-secundario { animation-delay: 0.87s; }
+@keyframes bienvenida-subir { from { opacity: 0; transform: translateY(20px); } }
+.google-compacto .google-logo { width: 24px; height: 24px; }
+/* Única excepción al amarillo de las placas: la entrada de clientes nuevos en
+   la bienvenida de Android, donde no hay placas (docs/DISENO.md). */
+.boton-amarillo { background: var(--amarillo); color: #111; }
+.boton-amarillo:hover:not(:disabled) { background: #ffd43b; }
 /* Cuenta nueva de Google: queda solo la autorización de datos. */
-.bienvenida-acciones:has(.google-autorizacion) > .boton { display: none; }
+.bienvenida-acciones:has(.google-autorizacion) > .boton,
+.bienvenida-inicio:has(.google-autorizacion) .senal-doblada { display: none; }
+
+/* La señal que se desdobla (SenalDoblada.tsx). --k es la escala del dibujo. */
+.senal-doblada { --k: 1; position: relative; flex: 1 0 280px; overflow: hidden; background: var(--superficie-2); }
+.senal-capa { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.senal-espacio { position: absolute; top: 0; right: 0; width: calc(214px * var(--k)); }
+.senal-libre { stroke: var(--libre); }
+.senal-libre-texto { fill: var(--libre); font-family: var(--texto); font-weight: 700; }
+.senal-libre-texto text + text { font-family: var(--display); font-weight: 900; }
+.senal-hoja { position: absolute; inset: 0; overflow: hidden; background: var(--azul-senal); }
+.senal-letra { position: absolute; top: 0; left: 0; width: calc(390px * var(--k)); height: calc(608px * var(--k)); overflow: visible; }
+.senal-hoja h1 {
+  position: absolute; left: calc(124px * var(--k)); top: calc(368px * var(--k)); margin: 0;
+  font-family: var(--display); font-weight: 900; font-size: calc(72px * var(--k)); line-height: 1;
+  text-transform: uppercase; white-space: nowrap; color: #fff;
+}
+/* La letra de lectura fácil es más ancha. */
+[data-lectura="facil"] .senal-hoja h1 { font-size: calc(48px * var(--k)); line-height: 1.2; letter-spacing: 0; word-spacing: 0; }
+.senal-esquina {
+  position: absolute; top: 0; left: 0; width: max(56px, 112px * var(--k)); aspect-ratio: 1; padding: 0; border: 0;
+  border-radius: var(--radio); background: transparent; cursor: grab; touch-action: none;
+}
+.senal-esquina:focus-visible { outline: 3px solid #fff; outline-offset: -6px; }
+/* El plano sobra por la derecha y por arriba lo que avanza en un ciclo:
+   528 px a lo largo de una línea inclinada 24 grados. */
+.senal-plano {
+  position: absolute; left: 0; top: -214.76px; width: calc(100% + 482.35px); height: calc(100% + 214.76px);
+  animation: plano-rodar 75s linear infinite; will-change: transform;
+}
+@keyframes plano-rodar { to { transform: translate(-482.35px, 214.76px); } }
+/* Acostado, la señal va a la izquierda y los botones a la derecha. */
+@media (orientation: landscape) and (max-height: 560px) {
+  .bienvenida-inicio { display: grid; grid-template: auto 1fr / minmax(0, 1fr) minmax(0, 1fr); padding: var(--zona-arriba) var(--zona-derecha) 0 var(--zona-izquierda); }
+  .bienvenida-inicio .senal-doblada { grid-row: 1 / -1; grid-column: 1; }
+  .bienvenida-inicio .bienvenida-barra, .bienvenida-inicio .bienvenida-acciones { grid-column: 2; }
+  .bienvenida-inicio .bienvenida-acciones { align-content: center; }
+}
 
 /* La columna de acciones queda a la vista aunque la tabla sea más ancha que la
    pantalla: antes había que deslizar para llegar a «Inactivar» o «Cobrar de nuevo». */

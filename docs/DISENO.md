@@ -19,7 +19,11 @@ valores sueltos. No hay modo claro: Parkway se ve igual con cualquier tema del e
 | Libre (círculo vacío) | `#3ddc97` | `--libre` |
 | Reservado (cuadrado) | `#6ea8ff` | `--reservado` |
 | Problema (triángulo) | `#ff7a85` | `--problema` |
-| Placa, y nada más | `#f5c518` | `--amarillo` |
+| Placa | `#f5c518` | `--amarillo` |
+
+El amarillo tiene una sola excepción: el botón **Crear cuenta** de la bienvenida
+de Android (`.boton-amarillo`), donde no aparece ninguna placa. En el resto de
+Parkway, amarillo significa placa.
 
 **Letra.** Barlow para títulos y texto; Big Shoulders Display solo para
 cifras, códigos de espacio, placas y los títulos de la portada.
@@ -39,6 +43,7 @@ paneles, 8 px en botones y campos y 4 px en las placas. Botones y campos miden
 **Reglas**
 
 1. Un solo botón azul por pantalla, arriba a la derecha o al final del formulario.
+   En la bienvenida de Android, el principal es amarillo.
 2. La respuesta que se busca (dónde, cuánto tiempo, cuánto vale, cuántos cupos)
    es lo más grande.
 3. Lo elegido se marca con gris claro (vistas) o borde azul (opciones de un
