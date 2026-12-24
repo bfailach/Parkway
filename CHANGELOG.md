@@ -6,6 +6,8 @@ Aquí están los cambios importantes de Parkway. El formato sigue
 
 ## [Sin publicar]
 
+## [1.7.1] - 2026-12-24
+
 ### Cambiado
 
 - En la pantalla de inicio de la app de Android, el logo de Parkway se desdobla como la señal de la bienvenida. Si hay una sesión guardada, el mismo logo sigue en pantalla mientras se comprueba la cuenta.
@@ -159,7 +161,8 @@ Primera versión publicada, con la app de Android.
 - **Modo distribuido** con gateway, réplicas, Redis, RabbitMQ y PostgreSQL con réplica.
 - Inicio de sesión con Google, modo claro y opciones de accesibilidad.
 
-[Sin publicar]: https://github.com/bfailach/Parkway/compare/v1.7.0...HEAD
+[Sin publicar]: https://github.com/bfailach/Parkway/compare/v1.7.1...HEAD
+[1.7.1]: https://github.com/bfailach/Parkway/compare/v1.7.0...v1.7.1
 [1.7.0]: https://github.com/bfailach/Parkway/compare/v1.6.0...v1.7.0
 [1.6.0]: https://github.com/bfailach/Parkway/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/bfailach/Parkway/compare/v1.4.1...v1.5.0
