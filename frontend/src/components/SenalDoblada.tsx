@@ -1,5 +1,7 @@
 import { useEffect, useRef, type KeyboardEvent, type PointerEvent } from "react";
+import { api } from "../lib/api";
 import { movimientoReducido, useApariencia } from "../lib/apariencia";
+import { useConsulta } from "../lib/useConsulta";
 
 /**
  * Señal de la bienvenida de Android: una hoja azul con la P que se desdobla al
@@ -98,7 +100,6 @@ class Doblez {
   private desdoblar() {
     this.apertura = { t0: 0 };
     Object.assign(this.punta, this.inicio());
-    this.parte<SVGElement>("libre").style.opacity = "0";
     this.pintar();
     this.andar();
     // Si el teléfono no dibuja cuadros, la señal igual queda completa.
@@ -112,7 +113,6 @@ class Doblez {
     this.apertura = null;
     this.arrastre = null;
     Object.assign(this.punta, this.meta(), { vx: 0, vy: 0 });
-    this.parte<SVGElement>("libre").style.opacity = "1";
     this.pintar();
   }
 
@@ -138,7 +138,6 @@ class Doblez {
         this.apertura = null;
         p.vx = 260 * this.k; // el papel se pasa un poco y vuelve
         p.vy = -260 * this.k;
-        this.parte<SVGElement>("libre").style.opacity = "1";
       }
     } else {
       // Resorte: firme bajo el dedo, suelto al dejarlo.
@@ -184,6 +183,10 @@ class Doblez {
     this.degradado("reverso-color", mx, my, qx, qy);
     const s = Math.min(70, largo * 0.35);
     this.degradado("fondo-sombra", mx, my, mx - ux * s, my - uy * s);
+
+    // Lo de abajo aparece al levantar la esquina: cerrada, asomarían letras cortadas.
+    const asoma = this.apertura ? 0 : Math.min(1, Math.max(0, (largo / k - 150) / 100));
+    this.parte<SVGElement>("debajo").style.opacity = asoma.toFixed(2);
 
     // La zona de agarre acompaña la punta doblada.
     const boton = this.parte<HTMLElement>("esquina"), lb = boton.offsetWidth;
@@ -281,15 +284,7 @@ export function SenalDoblada() {
           </linearGradient>
         </defs>
       </svg>
-      {/* Debajo de la hoja: un espacio pintado en el asfalto. Es decoración, no un cupo real. */}
-      <svg className="senal-espacio" viewBox="0 0 214 608" aria-hidden="true">
-        <path d="M5 24V608M200 24V608" stroke="#e3e7ea" strokeWidth="10" />
-        <path className="senal-libre" d="M10 29H195" strokeWidth="10" />
-        <g data-parte="libre" className="senal-libre-texto" textAnchor="end">
-          <text x="184" y="76" fontSize="22">Tu espacio</text>
-          <text x="184" y="146" fontSize="76">LIBRE</text>
-        </g>
-      </svg>
+      <CuposBajoLaSenal />
       <svg className="senal-capa" aria-hidden="true">
         <rect width="100%" height="100%" fill="url(#senal-fondo-sombra)" />
       </svg>
@@ -328,6 +323,47 @@ export function SenalDoblada() {
         onClick={() => doblez.current?.alternar()}
       />
     </div>
+  );
+}
+
+/* ---------- Debajo de la hoja ---------- */
+
+/** Cupos libres de las sedes abiertas en este momento, sumados. */
+async function cuposAbiertos() {
+  const abiertas = (await api.parqueaderos()).filter((p) => p.abierto);
+  const resumenes = await Promise.all(abiertas.map((p) => api.resumen(p.id_parqueadero)));
+  return { sedes: abiertas.length, libres: resumenes.reduce((n, r) => n + r.totales.libres, 0) };
+}
+
+/**
+ * Lo que aparece al levantar la esquina: los cupos libres reales. Si la
+ * consulta falla no se deja el último número, que ya podría ser falso: queda
+ * un espacio pintado en el asfalto, igual que cuando todo está cerrado.
+ */
+function CuposBajoLaSenal() {
+  const { datos, error } = useConsulta(cuposAbiertos, [], 30_000);
+  const cupos = !error && datos?.sedes ? datos : null;
+  const aviso = error ? "Cupos no disponibles" : datos ? "Sedes cerradas ahora" : "";
+  const sedes = cupos?.sedes === 1 ? "en 1 sede" : `en ${cupos?.sedes} sedes`;
+  const largo = String(cupos?.libres ?? "").length > 2;
+  return (
+    <>
+      <svg className={`senal-debajo${cupos ? " senal-debajo-cupos" : ""}`} viewBox="0 0 332 608" aria-hidden="true">
+        {!cupos && <path d="M123 24V608M318 24V608M128 29H313" stroke="#e3e7ea" strokeWidth="10" />}
+        <g data-parte="debajo" textAnchor="end">
+          {cupos ? (
+            <>
+              <text x="308" y="44" fontSize="20">Libres ahora</text>
+              <text x="308" y={largo ? 130 : 158} fontSize={largo ? 84 : 126} className={`senal-cifra${cupos.libres ? "" : " senal-cifra-cero"}`}>{cupos.libres}</text>
+              <text x="308" y={largo ? 158 : 188} fontSize="18" className="senal-sedes">{sedes}</text>
+            </>
+          ) : (
+            <text x="300" y="66" fontSize="17">{aviso}</text>
+          )}
+        </g>
+      </svg>
+      <p className="visualmente-oculto">{cupos ? `${cupos.libres} cupos libres ahora ${sedes}` : aviso}</p>
+    </>
   );
 }
 
