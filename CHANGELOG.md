@@ -6,6 +6,10 @@ Aquí están los cambios importantes de Parkway. El formato sigue
 
 ## [Sin publicar]
 
+### Cambiado
+
+- En la bienvenida de la app de Android, al levantar la esquina de la señal aparecen los cupos libres en ese momento, sumados entre las sedes abiertas. Antes decía «Tu espacio LIBRE», aunque no hubiera cupo.
+
 ## [1.6.0] - 2026-12-24
 
 ### Cambiado
