@@ -6,6 +6,11 @@ Aquí están los cambios importantes de Parkway. El formato sigue
 
 ## [Sin publicar]
 
+### Cambiado
+
+- En la pantalla de inicio de la app de Android, el logo de Parkway se desdobla como la señal de la bienvenida. Si hay una sesión guardada, el mismo logo sigue en pantalla mientras se comprueba la cuenta.
+- Debajo de la señal de la bienvenida ya no hay un espacio pintado: solo van los cupos o, si no se pueden consultar, un aviso.
+
 ## [1.7.0] - 2026-12-24
 
 ### Cambiado

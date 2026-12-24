@@ -14,7 +14,7 @@ reservas y los pagos son los mismos en las dos.
 
 | Función | Cómo funciona en la app |
 | --- | --- |
-| Ícono y pantalla de inicio | Ícono adaptable de Android y pantalla de inicio negra con la señal de Parkway. |
+| Ícono y pantalla de inicio | Ícono adaptable de Android y pantalla de inicio con el logo de Parkway, que se desdobla en Android 12 o superior. En versiones anteriores aparece ya desdoblado. |
 | Primera pantalla | En lugar de la portada de la web, abre una bienvenida con **Crear cuenta**, **Ingresar** y Google. La señal azul se desdobla al abrir la app y su esquina se puede levantar; de fondo, muy tenue, se desplaza el plano de un parqueadero. Con movimiento reducido no hay animación. Debajo de la esquina están los cupos libres en ese momento, sumados entre las sedes abiertas; si no se pueden consultar, no se muestra ningún número. Con la sesión iniciada va directo al panel. |
 | Barra de estado | Toma el color oscuro del fondo de la app, con íconos claros. |
 | Botón atrás | Cierra la ventana abierta, vuelve a la pantalla anterior y, en la bienvenida o en el inicio del panel, deja la app en segundo plano. |
@@ -141,15 +141,15 @@ El ícono es azul de borde a borde, porque cada teléfono lo recorta a su propia
 forma. En Android es un vector: el color está en
 `res/values/ic_launcher_background.xml` y la P en
 `res/drawable/ic_launcher_foreground.xml`. Los íconos en PNG (web instalada,
-iPhone y respaldo de Android) los dibuja `scripts/iconos.py`. La imagen de la
-pantalla de inicio (2732 px) está en `frontend/assets/`. Si algo cambia,
-regenere los recursos:
+iPhone y respaldo de Android) los dibuja `scripts/iconos.py`. El logo de la
+pantalla de inicio es un vector que dibuja `scripts/inicio_android.py`. Si algo
+cambia, regenere los recursos:
 
 ```bash
 cd frontend
 pip install cairosvg
 npm run android:iconos   # íconos en PNG
-npm run android:inicio   # pantalla de inicio
+python3 ../scripts/inicio_android.py   # pantalla de inicio
 ```
 
 El ícono de las notificaciones es un vector en

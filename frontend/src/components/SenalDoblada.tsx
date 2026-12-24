@@ -1,6 +1,7 @@
 import { useEffect, useRef, type KeyboardEvent, type PointerEvent } from "react";
 import { api } from "../lib/api";
 import { movimientoReducido, useApariencia } from "../lib/apariencia";
+import { pantallaDeInicioLista } from "../lib/nativo";
 import { useConsulta } from "../lib/useConsulta";
 
 /**
@@ -62,6 +63,7 @@ class Doblez {
   }
 
   destruir() {
+    this.apertura = null;
     cancelAnimationFrame(this.cuadroId);
     clearInterval(this.reloj);
     clearTimeout(this.seguro);
@@ -101,9 +103,9 @@ class Doblez {
     this.apertura = { t0: 0 };
     Object.assign(this.punta, this.inicio());
     this.pintar();
-    this.andar();
+    pantallaDeInicioLista.then(() => this.apertura && this.andar());
     // Si el teléfono no dibuja cuadros, la señal igual queda completa.
-    this.seguro = window.setTimeout(() => this.apertura && this.terminar(), 3500);
+    this.seguro = window.setTimeout(() => this.apertura && this.terminar(), 4500);
   }
 
   /** Deja la señal en su sitio, sin movimiento. */
@@ -185,7 +187,7 @@ class Doblez {
     this.degradado("fondo-sombra", mx, my, mx - ux * s, my - uy * s);
 
     // Lo de abajo aparece al levantar la esquina: cerrada, asomarían letras cortadas.
-    const asoma = this.apertura ? 0 : Math.min(1, Math.max(0, (largo / k - 150) / 100));
+    const asoma = Math.min(1, Math.max(0, (largo / k - 150) / 100));
     this.parte<SVGElement>("debajo").style.opacity = asoma.toFixed(2);
 
     // La zona de agarre acompaña la punta doblada.
@@ -337,19 +339,18 @@ async function cuposAbiertos() {
 
 /**
  * Lo que aparece al levantar la esquina: los cupos libres reales. Si la
- * consulta falla no se deja el último número, que ya podría ser falso: queda
- * un espacio pintado en el asfalto, igual que cuando todo está cerrado.
+ * consulta falla no se deja el último número, que ya podría ser falso: un
+ * aviso ocupa su lugar, igual que cuando todo está cerrado.
  */
 function CuposBajoLaSenal() {
   const { datos, error } = useConsulta(cuposAbiertos, [], 30_000);
   const cupos = !error && datos?.sedes ? datos : null;
-  const aviso = error ? "Cupos no disponibles" : datos ? "Sedes cerradas ahora" : "";
+  const aviso = error ? "Cupos no disponibles" : datos ? "Sedes cerradas ahora" : "Consultando cupos...";
   const sedes = cupos?.sedes === 1 ? "en 1 sede" : `en ${cupos?.sedes} sedes`;
   const largo = String(cupos?.libres ?? "").length > 2;
   return (
     <>
-      <svg className={`senal-debajo${cupos ? " senal-debajo-cupos" : ""}`} viewBox="0 0 332 608" aria-hidden="true">
-        {!cupos && <path d="M123 24V608M318 24V608M128 29H313" stroke="#e3e7ea" strokeWidth="10" />}
+      <svg className="senal-debajo" viewBox="0 0 332 608" aria-hidden="true">
         <g data-parte="debajo" textAnchor="end">
           {cupos ? (
             <>
@@ -358,7 +359,7 @@ function CuposBajoLaSenal() {
               <text x="308" y={largo ? 158 : 188} fontSize="18" className="senal-sedes">{sedes}</text>
             </>
           ) : (
-            <text x="300" y="66" fontSize="17">{aviso}</text>
+            <text x="308" y="44" fontSize="20" className="senal-aviso">{aviso}</text>
           )}
         </g>
       </svg>
