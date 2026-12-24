@@ -1,15 +1,28 @@
+import { lazy, Suspense, useMemo, useRef } from "react";
 import type { Usuario } from "../lib/api";
 import { BotonAccesibilidad } from "../components/Apariencia";
 import { IngresoGoogle } from "../components/IngresoGoogle";
 import { SenalP } from "../components/SenalP";
+import { MAQUETA_FONDO } from "../lib/maquetaFondo";
+import { crearControl, soportaWebGL } from "../three/control";
+
+const Escena = lazy(() => import("../three/Escena"));
 
 /**
  * Primera pantalla de la app de Android. La portada pública es solo de la web:
- * aquí el cliente encuentra la marca y las formas de entrar, sin deslizar.
+ * aquí el cliente encuentra la marca y las formas de entrar, sin deslizar. De
+ * fondo, muy tenue, gira despacio la misma maqueta 3D de la web.
  */
 export function Bienvenida({ onIngresar, onCorreo, onCrear }: { onIngresar: (u: Usuario) => void; onCorreo: () => void; onCrear: () => void }) {
+  const control = useRef(crearControl("giro"));
+  const webgl = useMemo(soportaWebGL, []);
   return (
     <main className="bienvenida">
+      {webgl && (
+        <Suspense fallback={null}>
+          <Escena className="bienvenida-maqueta" espacios={MAQUETA_FONDO} control={control} />
+        </Suspense>
+      )}
       <div className="controles bienvenida-controles">
         <BotonAccesibilidad />
       </div>

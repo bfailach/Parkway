@@ -15,7 +15,7 @@ reservas y los pagos son los mismos en las dos.
 | Función | Cómo funciona en la app |
 | --- | --- |
 | Ícono y pantalla de inicio | Ícono adaptable de Android y pantalla de inicio negra con la señal de Parkway. |
-| Primera pantalla | En lugar de la portada de la web, abre una bienvenida con **Crear cuenta**, **Ingresar** y Google. Con la sesión iniciada va directo al panel. |
+| Primera pantalla | En lugar de la portada de la web, abre una bienvenida con **Crear cuenta**, **Ingresar** y Google. De fondo, muy tenue, gira despacio la maqueta 3D de la web; con movimiento reducido queda quieta. Con la sesión iniciada va directo al panel. |
 | Barra de estado | Toma el color oscuro del fondo de la app, con íconos claros. |
 | Botón atrás | Cierra la ventana abierta, vuelve a la pantalla anterior y, en la bienvenida o en el inicio del panel, deja la app en segundo plano. |
 | Notificaciones del sistema | Los avisos de tiempo, valor, reserva y portería llegan como notificaciones de Android cuando la app está en segundo plano. |

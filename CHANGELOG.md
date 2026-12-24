@@ -6,6 +6,16 @@ Aquí están los cambios importantes de Parkway. El formato sigue
 
 ## [Sin publicar]
 
+## [1.4.0] - 2026-12-23
+
+### Cambiado
+
+- La bienvenida de la app de Android tiene de fondo la maqueta 3D del parqueadero, muy tenue y girando despacio.
+
+### Corregido
+
+- El botón Continuar con Google ya no aparece cuando ese ingreso no está disponible, por ejemplo sin conexión.
+
 ## [1.3.0] - 2026-12-23
 
 ### Corregido
@@ -93,7 +103,8 @@ Primera versión publicada, con la app de Android.
 - **Modo distribuido** con gateway, réplicas, Redis, RabbitMQ y PostgreSQL con réplica.
 - Inicio de sesión con Google, modo claro y opciones de accesibilidad.
 
-[Sin publicar]: https://github.com/bfailach/Parkway/compare/v1.3.0...HEAD
+[Sin publicar]: https://github.com/bfailach/Parkway/compare/v1.4.0...HEAD
+[1.4.0]: https://github.com/bfailach/Parkway/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/bfailach/Parkway/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/bfailach/Parkway/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/bfailach/Parkway/compare/v1.0.2...v1.1.0
