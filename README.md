@@ -107,9 +107,9 @@ Todas las pantallas están en [docs/FRONTEND.md](docs/FRONTEND.md).
 
 Descarga el APK desde la [página de versiones](https://github.com/bfailach/Parkway/releases/latest) en un teléfono con Android 8 o superior, ábrelo y permite instalar apps de esa fuente.
 
-| Bienvenida | Mi parqueo | Disponibilidad |
-| --- | --- | --- |
-| ![Bienvenida en Android](docs/capturas/android_01_bienvenida.png) | ![Mi parqueo en Android](docs/capturas/android_02_mi_parqueo.png) | ![Disponibilidad en Android](docs/capturas/android_03_disponibilidad.png) |
+| Bienvenida | Cupos al levantar la esquina | Mi parqueo | Disponibilidad |
+| --- | --- | --- | --- |
+| ![Bienvenida en Android](docs/capturas/android_01_bienvenida.png) | ![Cupos libres debajo de la esquina de la bienvenida](docs/capturas/android_04_cupos_bienvenida.png) | ![Mi parqueo en Android](docs/capturas/android_02_mi_parqueo.png) | ![Disponibilidad en Android](docs/capturas/android_03_disponibilidad.png) |
 
 La app de Android agrega notificaciones del sistema con la app en segundo plano, enlaces del QR que la abren directamente, inicio de sesión con la cuenta de Google del teléfono y el menú de compartir para los reportes en CSV.
 
