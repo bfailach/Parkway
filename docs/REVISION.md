@@ -62,9 +62,8 @@ imágenes y `render.yaml` no se probaron.
    Los cobros ya hechos no cambian.
 2. **Vincular cuentas con Google: corregido.** Quien se registraba con un correo
    ajeno conservaba su contraseña cuando el dueño entraba después con Google.
-   Ahora la cuenta se crea al confirmar un código enviado al correo, y en las
-   cuentas sin verificar la contraseña se retira cuando el dueño entra con Google.
-   El código necesita `BREVO_API_KEY` y `CORREO_REMITENTE` en el servidor.
+   Ahora las cuentas nuevas se crean solo con Google, y en las anteriores con el
+   correo sin verificar la contraseña se retira cuando el dueño entra con Google.
 
 ## Limitaciones
 

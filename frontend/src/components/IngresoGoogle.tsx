@@ -41,9 +41,16 @@ function cargarGoogle(): Promise<void> {
   return cargaScript;
 }
 
-export function IngresoGoogle({ onIngresar, texto = "continue_with" }: { onIngresar: (u: Usuario) => void; texto?: "continue_with" | "signup_with" }) {
+export function IngresoGoogle({ onIngresar, texto = "continue_with", unico = false }: {
+  onIngresar: (u: Usuario) => void;
+  texto?: "continue_with" | "signup_with";
+  /** Es la única forma de continuar: si Google no carga se explica, en vez de ocultar el botón. */
+  unico?: boolean;
+}) {
   const contenedor = useRef<HTMLDivElement>(null);
   const [disponible, setDisponible] = useState(false);
+  const [fallo, setFallo] = useState(false);
+  const [intento, setIntento] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
   // Cuenta nueva: datos de Google y credencial a la espera de la autorización.
@@ -110,13 +117,14 @@ export function IngresoGoogle({ onIngresar, texto = "continue_with" }: { onIngre
       const m = (e as Error).message ?? "";
       if (/OAuth is not configured/i.test(m)) {
         console.error(m);
-        setError("Esta versión de la app no está autorizada para ingresar con Google. Usa tu correo y contraseña.");
+        setError(`Esta versión de la app no está autorizada para usar Google. ${unico ? "Crea la cuenta desde la página web." : "Usa tu correo y contraseña."}`);
       } else if (!/cancel/i.test(m)) setError(m || "No se pudo iniciar sesión con Google.");
     }
   }
 
   useEffect(() => {
     let vivo = true;
+    setFallo(false);
     api
       .configuracionGoogle()
       .then(async ({ clientId }) => {
@@ -148,12 +156,13 @@ export function IngresoGoogle({ onIngresar, texto = "continue_with" }: { onIngre
         ajustarCapa();
         setDisponible(true);
       })
-      .catch(() => undefined); // sin Google (sin conexión o sin configurar) queda el ingreso con correo
+      // Sin Google (sin conexión o sin configurar) queda el ingreso con correo.
+      .catch(() => vivo && setFallo(true));
     return () => {
       vivo = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [intento]);
 
   if (pendiente) {
     return (
@@ -189,10 +198,16 @@ export function IngresoGoogle({ onIngresar, texto = "continue_with" }: { onIngre
   }
 
   return (
-    <div className="ingreso-google" hidden={!disponible && !error}>
-      {disponible && <div className="separador-o" role="separator"><span>o</span></div>}
-      {esAppNativa ? (
-        <button type="button" className="boton boton-secundario boton-ancho google-visual" onClick={ingresarNativo} disabled={enviando}>
+    <div className="ingreso-google" hidden={!disponible && !error && !unico}>
+      {disponible && !unico && <div className="separador-o" role="separator"><span>o</span></div>}
+      {unico && fallo && (
+        <>
+          <p className="alerta alerta-error" role="alert">No se pudo cargar Google. Revisa tu conexión o desactiva el bloqueador de anuncios.</p>
+          <button type="button" className="boton boton-secundario boton-ancho" onClick={() => setIntento(intento + 1)}>Intentar de nuevo</button>
+        </>
+      )}
+      {unico && fallo ? null : esAppNativa ? (
+        <button type="button" className="boton boton-secundario boton-ancho google-visual" onClick={ingresarNativo} disabled={enviando || !disponible}>
           <LogoGoogle />
           {enviando ? "Conectando con Google..." : texto === "signup_with" ? "Crear cuenta con Google" : "Continuar con Google"}
         </button>

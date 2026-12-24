@@ -8,8 +8,7 @@ encabezado `Authorization: Bearer <token>`.
 | GET | `/api/health` | Público | Estado del servicio |
 | WS | `/api/tiempo-real` | Público | Avisos `{"tipo":"espacios","sede":1}` cuando cambian los espacios de una sede y `{"tipo":"actividad","sede":1,"operacion":"INGRESO"}` cuando se confirma una operación importante (sin placas ni nombres) |
 | POST | `/api/auth/login` | Público | Inicia sesión y devuelve el token |
-| POST | `/api/auth/registro` | Público | Envía un código al correo para crear una cuenta de cliente. El cuerpo lleva `"verificacionCorreo":true`; sin él responde 409. Responde 202 con `{"solicitud","correo","minutos","esperaSegundos"}`. Sin envío de correos configurado crea la cuenta y responde 201 con la sesión |
-| POST | `/api/auth/registro/confirmar` | Público | Crea la cuenta e inicia la sesión. Cuerpo: `{"solicitud":"...","codigo":"123456"}` |
+| POST | `/api/auth/registro` | Público | Crea una cuenta de cliente con contraseña e inicia la sesión. Responde 403 si `GOOGLE_CLIENT_ID` está configurado: las cuentas nuevas se crean con Google |
 | GET | `/api/auth/me` | Sesión | Usuario de la sesión |
 | GET | `/api/catalogos/parqueaderos` | Público | Sedes |
 | GET | `/api/catalogos/tipos-vehiculo?idParqueadero=1` | Público | Tipos de vehículo con la tarifa vigente de la sede |

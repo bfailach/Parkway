@@ -137,7 +137,7 @@ Con Parkway [en ejecución](#desarrollo) y los datos de ejemplo cargados:
 | Cliente | cliente1@parkway.test | Cliente123* | Carro ABC123 |
 | Cliente | cliente2@parkway.test | Cliente123* | Moto XYZ78D |
 
-También se puede crear un cliente nuevo desde *Crea una para reservar* en la pantalla de ingreso.
+También se puede crear un cliente nuevo, con una cuenta de Google, desde *Crea una para reservar* en la pantalla de ingreso.
 
 </details>
 
@@ -271,7 +271,7 @@ Para compilar la app de Android, sigue [docs/ANDROID.md](docs/ANDROID.md).
 | `PROXIES_CONFIABLES` | Cuántos proxies propios hay delante del servidor: `0` ninguno, `1` Render o el gateway. Sirve para conocer la dirección del cliente al limitar los intentos de inicio de sesión. |
 | `RESERVA_MINUTOS` | Minutos que dura una reserva. En el ejemplo, `30`. |
 | `QR_MINUTOS`, `PUBLIC_URL` | Vigencia del QR de entrada y dirección pública de su enlace. Opcionales. |
-| `GOOGLE_CLIENT_ID` | Activa el inicio de sesión con Google. Sin ella, el botón no aparece. |
+| `GOOGLE_CLIENT_ID` | Activa el inicio de sesión con Google y deja la creación de cuentas de cliente solo con Google. Sin ella, el botón no aparece y las cuentas se crean con contraseña. |
 | `BREVO_API_KEY`, `CORREO_REMITENTE` | Activan la recuperación de contraseña por correo. Sin ellas, la opción no aparece. |
 | `RECUPERACION_CONSOLA` | Con `true`, escribe los códigos en la consola. Solo para desarrollo. |
 | `ANDROID_CERT_SHA256`, `ANDROID_PACKAGE` | Permiten que el QR abra la app de Android. Opcionales. |
@@ -285,7 +285,7 @@ Las variables del modo distribuido están en [docs/ARQUITECTURA.md](docs/ARQUITE
 ```sh
 cd backend
 npm test                   # 88 pruebas unitarias, sin base de datos
-npm run test:integracion   # 98 pruebas contra la base parkway_test
+npm run test:integracion   # 90 pruebas contra la base parkway_test
 npm run cobertura          # las 170, con la cobertura de los servicios
 ```
 

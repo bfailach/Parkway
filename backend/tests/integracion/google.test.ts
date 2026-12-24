@@ -3,8 +3,17 @@ import { after, before, describe, test } from "node:test";
 import assert from "node:assert/strict";
 import crypto from "crypto";
 import jwt from "jsonwebtoken";
-import { cerrar, fallaCon, reiniciarBase, uno } from "./base";
+import { ADMIN, cerrar, fallaCon, reiniciarBase, uno } from "./base";
+import fs from "fs";
+import path from "path";
+import { Server } from "http";
+import { AddressInfo } from "net";
+import { app } from "../../src/app";
+import { pool } from "../../src/db/pool";
 import * as auth from "../../src/services/authService";
+import * as usuarios from "../../src/services/usuarioService";
+import { Correo, usarEnvioDePrueba } from "../../src/services/mensajeriaService";
+import { solicitar } from "../../src/services/recuperacionService";
 import { usarLlavesDePrueba } from "../../src/services/googleService";
 
 /**
@@ -77,5 +86,93 @@ describe("inicio de sesión con Google", () => {
     assert.equal(auth.configuracionGoogle().clientId, null);
     await fallaCon(auth.ingresarConGoogle({ credencial: credencial({ sub: "g", email: "g@gmail.com" }) }), 404);
     process.env.GOOGLE_CLIENT_ID = id;
+  });
+});
+
+describe("cuentas nuevas y correos sin verificar", () => {
+  let servidor: Server;
+  let n = 0;
+  before(() => void (servidor = app.listen(0)));
+  after(() => void servidor.close());
+
+  const persona = () => {
+    n += 1;
+    return { nombre: "Ana Pérez", documento: String(1020304000 + n), correo: `ana${n}@correo.co`, contrasena: "clave1234", aceptaTratamiento: true };
+  };
+  /** Cuenta con contraseña como las creadas antes de exigir Google. */
+  const cuentaAnterior = async (d: ReturnType<typeof persona>) => {
+    delete process.env.GOOGLE_CLIENT_ID;
+    try {
+      return await auth.registrarCliente(d);
+    } finally {
+      process.env.GOOGLE_CLIENT_ID = CLIENT_ID;
+    }
+  };
+  const google = (d: { correo: string }) => auth.ingresarConGoogle({ credencial: credencial({ sub: `g-${d.correo}`, email: d.correo, name: "Dueña" }) });
+  const verificado = async (correo: string) =>
+    (await uno<{ v: boolean }>(`SELECT correo_verificado IS NOT NULL AS v FROM usuario WHERE correo = $1`, [correo])).v;
+  const yo = async (token: string) =>
+    (await fetch(`http://127.0.0.1:${(servidor.address() as AddressInfo).port}/api/auth/me`, { headers: { authorization: `Bearer ${token}` } })).status;
+  const segundo = () => new Promise((ok) => setTimeout(ok, 1100)); // el "iat" de los tokens va en segundos
+
+  test("con Google configurado no se crean cuentas con contraseña", async () => {
+    const d = persona();
+    await fallaCon(auth.registrarCliente(d), 403, /Google/);
+    assert.equal(await uno(`SELECT 1 FROM usuario WHERE correo = $1`, [d.correo]), undefined);
+  });
+
+  test("quien creó la cuenta con un correo ajeno pierde el acceso cuando entra el dueño", async () => {
+    const d = persona();
+    const intruso = await cuentaAnterior(d);
+    assert.equal(await verificado(d.correo), false);
+    assert.equal(await yo(intruso.token), 200);
+    await segundo();
+    const duena = await google(d);
+    assert.equal(await yo(duena.token), 200);
+    assert.equal(await yo(intruso.token), 401);
+    await fallaCon(auth.iniciarSesion(d.correo, d.contrasena), 401);
+    assert.equal(await verificado(d.correo), true);
+    // La segunda vez no se cierra nada.
+    await segundo();
+    await google(d);
+    assert.equal(await yo(duena.token), 200);
+  });
+
+  test("una cuenta anterior sigue entrando con su contraseña mientras no use Google", async () => {
+    const d = persona();
+    await cuentaAnterior(d);
+    await auth.iniciarSesion(d.correo, d.contrasena);
+  });
+
+  test("recuperar la contraseña verifica el correo, y Google ya no la retira", async () => {
+    const d = persona();
+    await cuentaAnterior(d);
+    const enviados: Correo[] = [];
+    usarEnvioDePrueba(async (m) => void enviados.push(m));
+    try {
+      const { solicitud } = await solicitar({ correo: d.correo });
+      await auth.restablecerContrasena({ solicitud, codigo: /\b\d{6}\b/.exec(enviados[0].texto)![0], contrasena: "nueva5678" });
+    } finally {
+      usarEnvioDePrueba(null);
+    }
+    assert.equal(await verificado(d.correo), true);
+    await google(d);
+    await auth.iniciarSesion(d.correo, "nueva5678");
+  });
+
+  test("las cuentas del personal y las que crea un administrador conservan la contraseña", async () => {
+    await google({ correo: "operador1@parkway.test" });
+    await auth.iniciarSesion("operador1@parkway.test", "Operador123*");
+    const d = persona();
+    await usuarios.crear({ ...d, rol: "CLIENTE", estado: "ACTIVO" }, ADMIN.id_usuario);
+    await google(d);
+    await auth.iniciarSesion(d.correo, d.contrasena);
+  });
+
+  test("la migración se puede repetir y no verifica a los clientes", async () => {
+    const d = persona();
+    await cuentaAnterior(d);
+    await pool.query(fs.readFileSync(path.resolve(__dirname, "../../../database/migracion_verificacion.sql"), "utf8"));
+    assert.deepEqual([await verificado(d.correo), await verificado("admin@parkway.test")], [false, true]);
   });
 });

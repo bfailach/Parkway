@@ -8,9 +8,7 @@ import * as recuperacion from "../services/recuperacionService";
 const router = Router();
 
 router.post("/login", postLogin);
-// Cuenta de cliente: { ...datos, verificacionCorreo: true } y luego { solicitud, codigo }
-router.post("/registro", postRegistro);
-router.post("/registro/confirmar", asyncHandler(async (req, res) => res.status(201).json(await auth.confirmarRegistro(req.body ?? {}))));
+router.post("/registro", postRegistro); // Cuenta de cliente
 router.get("/me", verificarToken, getMe);
 // Inicio de sesión con Google: { credencial, aceptaTratamiento?, aceptaComunicaciones? }
 router.get("/google/configuracion", (_req, res) => res.json(auth.configuracionGoogle()));

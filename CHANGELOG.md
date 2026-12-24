@@ -10,12 +10,12 @@ Aquí están los cambios importantes de Parkway. El formato sigue
 
 ### Seguridad
 
-- Crear una cuenta con contraseña pide confirmar el correo con un código de 6 dígitos. Necesita el envío de correos configurado en el servidor (`BREVO_API_KEY` y `CORREO_REMITENTE`).
 - Si una cuenta tiene el correo sin verificar y su dueño entra con Google, la contraseña anterior deja de servir y se cierran las sesiones abiertas. Antes, quien la hubiera creado con un correo ajeno conservaba el acceso.
 
 ### Cambiado
 
-- Con el envío de correos activo, las versiones anteriores de la app de Android no pueden crear cuentas con contraseña: muestran un aviso para actualizar. Las demás funciones no cambian.
+- Los clientes nuevos crean su cuenta con Google, que ya comprobó el correo. Las cuentas existentes siguen entrando con su contraseña, y el administrador puede crear cuentas con contraseña.
+- En las versiones anteriores de la app de Android, el formulario de crear cuenta con contraseña muestra un aviso para usar Google.
 
 ## [1.4.1] - 2026-12-24
 

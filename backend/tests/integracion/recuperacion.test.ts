@@ -101,9 +101,7 @@ describe("recuperación de contraseña", () => {
   });
 
   test("no envía a cuentas inactivas ni a las de ejemplo", async () => {
-    usarEnvioDePrueba(null); // sin envío de correos la cuenta se crea de una vez
     await auth.registrarCliente({ ...ANA, documento: "1020304051", correo: "luis@correo.co" });
-    usarEnvioDePrueba(async (m) => void enviados.push(m));
     await uno(`UPDATE usuario SET estado = 'INACTIVO' WHERE correo = 'luis@correo.co'`);
     await porCorreo("luis@correo.co");
     await porCorreo("cliente2@parkway.test");
