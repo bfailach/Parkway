@@ -5,7 +5,7 @@ import { firmarToken } from "../distribuido/llaves";
 import { pool } from "../db/pool";
 import { leerAutorizacion, registrarAlCrearCuenta } from "./consentimientoService";
 import * as usuarioRepository from "../repositories/usuarioRepository";
-import { badRequest, unauthorized, forbidden } from "../errors/AppError";
+import { AppError, badRequest, unauthorized, forbidden } from "../errors/AppError";
 import { JWT_SECRET, UsuarioToken } from "../middlewares/auth";
 import { validarCuenta } from "../validators/clienteValidator";
 import { olvidarFallos, registrarFallo, verificarIntentos } from "./intentosService";
@@ -48,8 +48,15 @@ function emitirSesion(usuario: { id_usuario: number; nombre: string; rol: Usuari
   return { token, usuario: { ...payload, correo: usuario.correo, turno: usuario.turno } };
 }
 
-/** Creación de cuenta de cliente. Inicia la sesión al terminar. */
+/**
+ * Creación de cuenta de cliente con contraseña. Inicia la sesión al terminar.
+ * Con Google configurado está cerrada: las cuentas nuevas se crean con Google,
+ * que ya comprobó el correo, y así nadie puede registrarse con uno ajeno.
+ */
 export async function registrarCliente(body: Record<string, unknown>) {
+  if (google.clienteGoogle()) {
+    throw new AppError(403, "Las cuentas nuevas se crean con Google. Use el botón «Crear cuenta con Google».");
+  }
   const v = validarCuenta(body);
   if (!v.valido) {
     const errores = { ...v.errores };

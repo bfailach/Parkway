@@ -8,7 +8,7 @@ encabezado `Authorization: Bearer <token>`.
 | GET | `/api/health` | Público | Estado del servicio |
 | WS | `/api/tiempo-real` | Público | Avisos `{"tipo":"espacios","sede":1}` cuando cambian los espacios de una sede y `{"tipo":"actividad","sede":1,"operacion":"INGRESO"}` cuando se confirma una operación importante (sin placas ni nombres) |
 | POST | `/api/auth/login` | Público | Inicia sesión y devuelve el token |
-| POST | `/api/auth/registro` | Público | Crea una cuenta de cliente e inicia la sesión |
+| POST | `/api/auth/registro` | Público | Crea una cuenta de cliente con contraseña e inicia la sesión. Responde 403 si `GOOGLE_CLIENT_ID` está configurado: las cuentas nuevas se crean con Google |
 | GET | `/api/auth/me` | Sesión | Usuario de la sesión |
 | GET | `/api/catalogos/parqueaderos` | Público | Sedes |
 | GET | `/api/catalogos/tipos-vehiculo?idParqueadero=1` | Público | Tipos de vehículo con la tarifa vigente de la sede |

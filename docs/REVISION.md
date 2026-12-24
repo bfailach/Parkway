@@ -60,9 +60,10 @@ imágenes y `render.yaml` no se probaron.
    y 59, $6.000, aunque la hora completa costaba $4.000. Pasaba en cada hora
    incompleta. Ahora las fracciones de una hora no superan el valor de la hora.
    Los cobros ya hechos no cambian.
-2. **Vincular cuentas con Google.** Quien se registra con un correo ajeno conserva
-   su contraseña cuando el dueño entra después con Google. Para cerrarlo hay que
-   verificar el correo al crear la cuenta.
+2. **Vincular cuentas con Google: corregido.** Quien se registraba con un correo
+   ajeno conservaba su contraseña cuando el dueño entraba después con Google.
+   Ahora las cuentas nuevas se crean solo con Google, y en las anteriores con el
+   correo sin verificar la contraseña se retira cuando el dueño entra con Google.
 
 ## Limitaciones
 

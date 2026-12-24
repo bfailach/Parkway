@@ -51,11 +51,12 @@ personal a entrar al panel y a los clientes a crear su cuenta.
 
 El ingreso es el mismo para todos los roles; después de iniciar sesión cada
 uno ve solo sus pestañas. También se puede entrar con Google. El cliente
-nuevo crea su cuenta con nombre, documento, correo, teléfono y contraseña;
-cada campo se valida antes de enviar y otra vez en el backend, y la cuenta
-solo se crea con la autorización de datos personales (Ley 1581 de 2012).
+nuevo crea su cuenta con Google, después de autorizar el tratamiento de sus
+datos personales (Ley 1581 de 2012). Si el servidor no tiene Google
+configurado, aparece el formulario con nombre, documento, correo, teléfono y
+contraseña de la captura.
 
-| Ingreso | Crear cuenta, con validación |
+| Ingreso | Crear cuenta sin Google configurado |
 | --- | --- |
 | ![Login](capturas/08_login.jpg) | ![Crear cuenta](capturas/09_crear_cuenta.jpg) |
 

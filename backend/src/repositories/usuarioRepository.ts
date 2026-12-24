@@ -13,14 +13,14 @@ export async function buscarPorCorreo(correo: string) {
 }
 
 export async function crearCliente(
-  u: { nombre: string; documento: string; correo: string; telefono?: string; hash: string },
+  u: { nombre: string; documento: string; correo: string; telefono?: string; hash: string; verificado?: boolean },
   db: Pick<PoolClient, "query"> = pool
 ) {
   const { rows } = await db.query(
-    `INSERT INTO usuario (nombre, documento, correo, telefono, contrasena_hash, rol)
-     VALUES ($1, $2, $3, $4, $5, 'CLIENTE')
+    `INSERT INTO usuario (nombre, documento, correo, telefono, contrasena_hash, rol, correo_verificado)
+     VALUES ($1, $2, $3, $4, $5, 'CLIENTE', CASE WHEN $6 THEN now() END)
      RETURNING id_usuario, nombre, correo, rol, turno, estado`,
-    [u.nombre, u.documento, u.correo, u.telefono ?? null, u.hash]
+    [u.nombre, u.documento, u.correo, u.telefono ?? null, u.hash, u.verificado ?? false]
   );
   return rows[0];
 }
@@ -127,10 +127,11 @@ export async function contarAdministradoresActivos(client: PoolClient): Promise<
   return rows.length;
 }
 
+/** El correo que registra un administrador se da por verificado. */
 export async function crear(client: PoolClient, d: DatosUsuario, hash: string): Promise<number> {
   const { rows } = await client.query(
-    `INSERT INTO usuario (nombre, documento, correo, telefono, contrasena_hash, rol, turno, estado)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+    `INSERT INTO usuario (nombre, documento, correo, telefono, contrasena_hash, rol, turno, estado, correo_verificado)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, now())
      RETURNING id_usuario`,
     [d.nombre, d.documento, d.correo, d.telefono, hash, d.rol, d.turno, d.estado]
   );
@@ -145,6 +146,23 @@ export async function actualizar(client: PoolClient, id: number, d: DatosUsuario
             contrasena_hash = COALESCE($9, contrasena_hash)
       WHERE id_usuario = $1`,
     [id, d.nombre, d.documento, d.correo, d.telefono, d.rol, d.turno, d.estado, hash]
+  );
+}
+
+/**
+ * Vincula la cuenta con Google, que ya comprobó el correo. Si la cuenta no lo
+ * tenía verificado, la pudo crear otra persona: se retira la contraseña y se
+ * cierran las sesiones abiertas.
+ */
+export async function vincularGoogle(id: number, sub: string, hashSinUso: string, desde: Date) {
+  await pool.query(
+    `UPDATE usuario
+        SET google_sub = $2,
+            contrasena_hash = CASE WHEN correo_verificado IS NULL THEN $3 ELSE contrasena_hash END,
+            sesiones_desde = CASE WHEN correo_verificado IS NULL THEN $4 ELSE sesiones_desde END,
+            correo_verificado = COALESCE(correo_verificado, now())
+      WHERE id_usuario = $1`,
+    [id, sub, hashSinUso, desde]
   );
 }
 

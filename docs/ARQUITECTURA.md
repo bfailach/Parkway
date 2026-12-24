@@ -64,8 +64,8 @@ otro entorno deben cambiarse.
 | `RABBITMQ_USER` / `RABBITMQ_PASSWORD` | `parkway` / `parkway-local` | Acceso a RabbitMQ y a su consola |
 | `QR_MINUTOS` | `2` | Vigencia del QR de entrada; la pantalla del operador lo renueva sola |
 | `PUBLIC_URL` | (la del gateway) | Dirección pública que se pone en el enlace del QR |
-| `GOOGLE_CLIENT_ID` | Client ID del proyecto | Activa el botón *Continuar con Google*; vacío lo oculta |
-| `MIGRAR_AL_INICIAR` | `true` | Aplica `migracion_distribuida.sql`, `migracion_normativa.sql`, `migracion_recuperacion.sql` y `migracion_integridad.sql` al arrancar, una vez por versión |
+| `GOOGLE_CLIENT_ID` | Client ID del proyecto | Activa Google y deja la creación de cuentas solo con Google; vacío lo oculta y vuelve el formulario con contraseña |
+| `MIGRAR_AL_INICIAR` | `true` | Aplica `migracion_distribuida.sql`, `migracion_normativa.sql`, `migracion_recuperacion.sql`, `migracion_integridad.sql` y `migracion_verificacion.sql` al arrancar, una vez por versión |
 
 Con la llave ES256 configurada, el backend **solo** acepta tokens ES256. Un token
 HS256 se rechaza aunque su secreto coincida, y si el archivo de la llave falta el
@@ -101,7 +101,7 @@ docker compose ps
 ```
 
 La primera vez, `postgres-primario` crea las tablas y carga `seed.sql`,
-`demo.sql`, `migracion_distribuida.sql`, `migracion_normativa.sql`, `migracion_recuperacion.sql` y `migracion_integridad.sql` (unos 30 a 60 s). La réplica se
+`demo.sql`, `migracion_distribuida.sql`, `migracion_normativa.sql`, `migracion_recuperacion.sql`, `migracion_integridad.sql` y `migracion_verificacion.sql` (unos 30 a 60 s). La réplica se
 copia sola del primario cuando este está listo.
 
 Abra <http://localhost:8080>. Usuarios de prueba:

@@ -6,6 +6,17 @@ Aquí están los cambios importantes de Parkway. El formato sigue
 
 ## [Sin publicar]
 
+## [1.5.0] - 2026-12-24
+
+### Seguridad
+
+- Si una cuenta tiene el correo sin verificar y su dueño entra con Google, la contraseña anterior deja de servir y se cierran las sesiones abiertas. Antes, quien la hubiera creado con un correo ajeno conservaba el acceso.
+
+### Cambiado
+
+- Los clientes nuevos crean su cuenta con Google, que ya comprobó el correo. Las cuentas existentes siguen entrando con su contraseña, y el administrador puede crear cuentas con contraseña.
+- En las versiones anteriores de la app de Android, el formulario de crear cuenta con contraseña muestra un aviso para usar Google.
+
 ## [1.4.1] - 2026-12-24
 
 ### Seguridad
@@ -130,7 +141,8 @@ Primera versión publicada, con la app de Android.
 - **Modo distribuido** con gateway, réplicas, Redis, RabbitMQ y PostgreSQL con réplica.
 - Inicio de sesión con Google, modo claro y opciones de accesibilidad.
 
-[Sin publicar]: https://github.com/bfailach/Parkway/compare/v1.4.1...HEAD
+[Sin publicar]: https://github.com/bfailach/Parkway/compare/v1.5.0...HEAD
+[1.5.0]: https://github.com/bfailach/Parkway/compare/v1.4.1...v1.5.0
 [1.4.1]: https://github.com/bfailach/Parkway/compare/v1.4.0...v1.4.1
 [1.4.0]: https://github.com/bfailach/Parkway/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/bfailach/Parkway/compare/v1.2.0...v1.3.0
