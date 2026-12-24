@@ -6,6 +6,8 @@ Aquí están los cambios importantes de Parkway. El formato sigue
 
 ## [Sin publicar]
 
+## [1.4.1] - 2026-12-24
+
 ### Seguridad
 
 - Con la firma ES256 activa, el servidor ya no acepta tokens HS256. Antes, quien conociera `JWT_SECRET` (en `docker-compose.yml` tenía un valor por defecto público) podía firmarse una sesión de administrador.
@@ -17,7 +19,7 @@ Aquí están los cambios importantes de Parkway. El formato sigue
 
 ### Corregido
 
-- Las fracciones de una hora ya no cuestan más que la hora. Con la tarifa de ejemplo, entre 31 y 59 minutos se cobraban $4.500 o $6.000 y la hora completa costaba $4.000. Los cobros ya hechos no cambian.
+- Las fracciones de una hora ya no cuestan más que la hora. Con la tarifa de ejemplo, entre 31 y 59 minutos se cobraban $4.500 o $6.000 y la hora completa costaba $4.000. Los cobros ya hechos no cambian. La app de Android muestra ahora el mismo valor que cobra el servidor.
 - Varias salidas simultáneas ya no agotan las conexiones con la base.
 - Dos administradores que se editan entre sí ya no provocan un interbloqueo.
 - El resumen de recaudo del servicio de eventos descuenta las anulaciones y las correcciones.
@@ -128,7 +130,8 @@ Primera versión publicada, con la app de Android.
 - **Modo distribuido** con gateway, réplicas, Redis, RabbitMQ y PostgreSQL con réplica.
 - Inicio de sesión con Google, modo claro y opciones de accesibilidad.
 
-[Sin publicar]: https://github.com/bfailach/Parkway/compare/v1.4.0...HEAD
+[Sin publicar]: https://github.com/bfailach/Parkway/compare/v1.4.1...HEAD
+[1.4.1]: https://github.com/bfailach/Parkway/compare/v1.4.0...v1.4.1
 [1.4.0]: https://github.com/bfailach/Parkway/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/bfailach/Parkway/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/bfailach/Parkway/compare/v1.1.0...v1.2.0
