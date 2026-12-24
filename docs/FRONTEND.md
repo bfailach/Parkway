@@ -3,7 +3,7 @@
 Aplicación web en React 18 con TypeScript y Vite, que también se empaqueta
 como app de Android con Capacitor (ver [ANDROID.md](ANDROID.md)). La interfaz es oscura,
 con el azul de la señal de parqueadero como color de acción; el amarillo se
-reserva para las placas. Una escena 3D hecha con Three.js dibuja la sede
+reserva para las placas, salvo en la bienvenida de Android. Una escena 3D hecha con Three.js dibuja la sede
 como una maqueta flotante, con sus pisos, su rampa en espiral y cada plaza
 con su estado real en la base de datos. Los vehículos entran y salen
 animados cuando el operador registra cada movimiento.

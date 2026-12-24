@@ -41,15 +41,22 @@ function cargarGoogle(): Promise<void> {
   return cargaScript;
 }
 
-export function IngresoGoogle({ onIngresar, texto = "continue_with", unico = false }: {
+export function IngresoGoogle({ onIngresar, texto = "continue_with", unico = false, compacto = false }: {
   onIngresar: (u: Usuario) => void;
   texto?: "continue_with" | "signup_with";
   /** Es la única forma de continuar: si Google no carga se explica, en vez de ocultar el botón. */
   unico?: boolean;
+  /**
+   * Solo el logo, para la bienvenida de Android. El botón ocupa su lugar desde
+   * el principio, apagado, y se quita si Google no está disponible: así los
+   * demás no se mueven bajo el dedo.
+   */
+  compacto?: boolean;
 }) {
   const contenedor = useRef<HTMLDivElement>(null);
   const [disponible, setDisponible] = useState(false);
   const [fallo, setFallo] = useState(false);
+  const [sinConfigurar, setSinConfigurar] = useState(false);
   const [intento, setIntento] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
@@ -128,7 +135,8 @@ export function IngresoGoogle({ onIngresar, texto = "continue_with", unico = fal
     api
       .configuracionGoogle()
       .then(async ({ clientId }) => {
-        if (!clientId || !vivo) return;
+        if (!vivo) return;
+        if (!clientId) return setSinConfigurar(true);
         if (esAppNativa) {
           const { SocialLogin } = await import("@capgo/capacitor-social-login");
           await SocialLogin.initialize({
@@ -197,6 +205,21 @@ export function IngresoGoogle({ onIngresar, texto = "continue_with", unico = fal
     );
   }
 
+  const rotulo = enviando ? "Conectando con Google..." : texto === "signup_with" ? "Crear cuenta con Google" : "Continuar con Google";
+
+  if (compacto) {
+    return (
+      <>
+        {!fallo && !sinConfigurar && (
+          <button type="button" className="boton boton-secundario boton-ancho google-compacto" aria-label={rotulo} aria-busy={enviando} onClick={ingresarNativo} disabled={enviando || !disponible}>
+            <LogoGoogle />
+          </button>
+        )}
+        {error && <p className="alerta alerta-error" role="alert">{error}</p>}
+      </>
+    );
+  }
+
   return (
     <div className="ingreso-google" hidden={!disponible && !error && !unico}>
       {disponible && !unico && <div className="separador-o" role="separator"><span>o</span></div>}
@@ -209,13 +232,13 @@ export function IngresoGoogle({ onIngresar, texto = "continue_with", unico = fal
       {unico && fallo ? null : esAppNativa ? (
         <button type="button" className="boton boton-secundario boton-ancho google-visual" onClick={ingresarNativo} disabled={enviando || !disponible}>
           <LogoGoogle />
-          {enviando ? "Conectando con Google..." : texto === "signup_with" ? "Crear cuenta con Google" : "Continuar con Google"}
+          {rotulo}
         </button>
       ) : (
         <div ref={raiz} className={`google-boton${enviando ? " enviando" : ""}`} aria-busy={enviando}>
           <span className="boton boton-secundario boton-ancho google-visual" aria-hidden="true">
             <LogoGoogle />
-            {enviando ? "Conectando con Google..." : texto === "signup_with" ? "Crear cuenta con Google" : "Continuar con Google"}
+            {rotulo}
           </span>
           <div ref={contenedor} className="google-capa" />
         </div>
