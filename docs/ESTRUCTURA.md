@@ -41,10 +41,9 @@ Parkway/
 │   │   ├── three/          # Escena 3D del parqueadero
 │   │   └── lib/            # Cliente de la API, plataforma (web o Android), formatos, rutas y tarifa
 │   ├── android/            # Proyecto nativo de Android (Capacitor)
-│   ├── assets/             # Imagen de la pantalla de inicio de la app
 │   └── capacitor.config.ts # Configuración de la app de Android
 ├── despliegue/             # Gateway Nginx y scripts de PostgreSQL del clúster
-├── scripts/                # readme_arte.py: dibuja las imágenes del README
+├── scripts/                # Dibujan las imágenes del README, los íconos y la pantalla de inicio de Android
 ├── docker-compose.yml      # Clúster distribuido
 ├── render.yaml             # Servicio web y base de datos
 ├── package.json            # Compila y arranca todo desde la raíz

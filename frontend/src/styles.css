@@ -1554,9 +1554,12 @@ button.cupo:hover { background: var(--superficie-2); }
   padding: calc(12px + var(--zona-arriba)) 24px 24px; background: var(--negro);
   position: relative; isolation: isolate;
 }
-.bienvenida-marca { margin: auto 0; padding: 24px 0; display: grid; justify-items: center; text-align: center; }
-.bienvenida-marca .senal-p { width: 96px; height: 96px; margin-bottom: 24px; }
-.bienvenida-marca p { margin: 12px 0 0; color: var(--tinta-2); font-size: var(--letra-media); }
+.abriendo { position: fixed; inset: 0; display: grid; place-items: center; }
+.abriendo .senal-p, .abriendo p { grid-area: 1 / 1; }
+/* La medida de scripts/inicio_android.py, para que el logo no salte. */
+.abriendo .senal-p { width: 120px; height: 120px; margin: 0; }
+.abriendo p { margin: 200px 0 0; color: var(--tinta-2); font-size: var(--letra-media); animation: abriendo-texto 0.3s 0.9s backwards; }
+@keyframes abriendo-texto { from { opacity: 0; } }
 
 /* Barra, señal y botones. La señal ocupa lo que sobre. */
 .bienvenida-inicio { padding: var(--zona-arriba) 0 0; }
@@ -1571,6 +1574,7 @@ button.cupo:hover { background: var(--superficie-2); }
 .bienvenida-acciones .alerta { margin: 0; }
 .bienvenida-apertura .bienvenida-acciones > .boton { animation: bienvenida-subir 0.5s var(--curva) 0.75s backwards; }
 .bienvenida-apertura .bienvenida-acciones > .boton-secundario { animation-delay: 0.87s; }
+.bienvenida-espera .bienvenida-acciones > .boton { animation-play-state: paused; }
 @keyframes bienvenida-subir { from { opacity: 0; transform: translateY(20px); } }
 .google-compacto .google-logo { width: 24px; height: 24px; }
 /* Única excepción al amarillo de las placas: la entrada de clientes nuevos en
@@ -1582,10 +1586,11 @@ button.cupo:hover { background: var(--superficie-2); }
 .bienvenida-inicio:has(.google-autorizacion) .senal-doblada { display: none; }
 
 /* La señal que se desdobla (SenalDoblada.tsx). --k es la escala del dibujo. */
-.senal-doblada { --k: 1; position: relative; flex: 1 0 280px; overflow: hidden; background: var(--superficie-2); }
+.senal-doblada { --k: 1; position: relative; flex: 1 0 280px; overflow: hidden; background: var(--negro); }
 .senal-capa { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .senal-debajo { position: absolute; top: 0; right: 0; width: calc(332px * var(--k)); fill: var(--tinta); font-family: var(--texto); font-weight: 700; }
-.senal-debajo-cupos { background: var(--negro); }
+/* En la apertura solo se ve el número, si ya llegó. */
+.bienvenida-apertura .senal-aviso { visibility: hidden; }
 .senal-cifra { fill: var(--libre); font-family: var(--display); font-weight: 900; }
 .senal-cifra-cero { fill: var(--tinta); }
 .senal-sedes { fill: var(--tinta-2); }

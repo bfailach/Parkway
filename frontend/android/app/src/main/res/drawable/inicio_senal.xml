@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Pantalla de inicio. Lo dibuja scripts/inicio_android.py -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="288dp"
+    android:height="288dp"
+    android:viewportWidth="288"
+    android:viewportHeight="288">
+    <group
+        android:translateX="84"
+        android:translateY="84">
+        <clip-path android:pathData="M13.64,0H120V106.36A13.64,13.64 0,0 1,106.36 120H13.64A13.64,13.64 0,0 1,0 106.36V13.64A13.64,13.64 0,0 1,13.64 0Z" />
+        <group>
+            <clip-path
+                android:name="queda"
+                android:pathData="M-304.55,-400L495.45,400L-304.55,1200L-1104.55,400Z" />
+            <path
+                android:fillColor="#1F5FAF"
+                android:pathData="M0,0H120V120H0Z" />
+            <path
+                android:pathData="M38.18,136.36V32.73H65.45A27.27,27.27 0,0 1,65.45 87.27H38.18"
+                android:strokeColor="#FFFFFF"
+                android:strokeWidth="23.18" />
+            <group
+                android:name="reverso"
+                android:translateX="95.45"
+                android:translateY="-95.45">
+                <path
+                    android:fillColor="#123E75"
+                    android:pathData="M0,0H120V120H0Z" />
+            </group>
+        </group>
+    </group>
+</vector>

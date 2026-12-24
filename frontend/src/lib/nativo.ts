@@ -16,6 +16,23 @@ import { esAppNativa } from "./plataforma";
 // Arranque
 // ---------------------------------------------------------------------
 
+/** Lo que dura la animación de la pantalla de inicio (scripts/inicio_android.py). */
+const INICIO_MS = 850;
+
+let avisarInicio = () => {};
+/**
+ * Se cumple cuando se retira la pantalla de inicio de Android. En la web, de
+ * inmediato. La bienvenida espera esto para no animarse detrás de ella.
+ */
+export const pantallaDeInicioLista: Promise<void> = esAppNativa ? new Promise((listo) => (avisarInicio = listo)) : Promise.resolve();
+
+async function retirarPantallaDeInicio() {
+  // La página puede cargar antes de que la señal termine de desdoblarse.
+  await new Promise((r) => setTimeout(r, Math.max(0, INICIO_MS - performance.now())));
+  await SplashScreen.hide().catch(() => undefined);
+  avisarInicio();
+}
+
 /**
  * Barra de estado del color del fondo. En Android 15 o superior la app se
  * dibuja de borde a borde: la barra es transparente, se ve el fondo de la
@@ -68,7 +85,7 @@ export function iniciarAppNativa() {
     .then((r) => r?.url && abrirEnlace(r.url))
     .catch(() => undefined);
 
-  window.addEventListener("load", () => SplashScreen.hide().catch(() => undefined));
+  window.addEventListener("load", retirarPantallaDeInicio);
 }
 
 // ---------------------------------------------------------------------
