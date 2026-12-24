@@ -17,6 +17,33 @@ test("cobra horas completas más fracciones iniciadas", () => {
   assert.equal(calcularValor(125, auto), 2 * 4000 + 1500); // 2 h 5 min
 });
 
+test("las fracciones de una hora no cuestan más que la hora", () => {
+  assert.equal(calcularValor(30, auto), 3000);
+  assert.equal(calcularValor(31, auto), 4000); // 3 fracciones serían 4.500
+  assert.equal(calcularValor(59, auto), 4000); // 4 fracciones serían 6.000
+  assert.equal(calcularValor(110, auto), 8000); // 1 h 50 min cuesta lo mismo que 2 h
+});
+
+test("quedarse más tiempo nunca cuesta menos, y la pantalla calcula lo mismo que el servidor", async () => {
+  const { calcularCobro } = await import("../../frontend/src/lib/tarifa");
+  const tarifas = [
+    auto,
+    { valor_hora: 2000, valor_fraccion: 800, valor_dia: 15000 },
+    { valor_hora: 600, valor_fraccion: 150, valor_dia: 6000 },
+    { valor_hora: 4500, valor_fraccion: 1700, valor_dia: 34000 },
+    { ...auto, tope_minuto: 230 },
+  ];
+  for (const t of tarifas) {
+    let anterior = 0;
+    for (let m = 1; m <= 2 * 1440 + 90; m++) {
+      const valor = calcularValor(m, t);
+      assert.ok(valor >= anterior, `${m} min cuesta ${valor}, menos que ${anterior}`);
+      assert.equal(calcularCobro(m, t).total, valor, `${m} min`);
+      anterior = valor;
+    }
+  }
+});
+
 test("el valor de un día no supera el valor_dia", () => {
   assert.equal(calcularValor(10 * 60, auto), 30000); // 10 h = 40.000 -> tope 30.000
   assert.equal(calcularValor(1440, auto), 30000);

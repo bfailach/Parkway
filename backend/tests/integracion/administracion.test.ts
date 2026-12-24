@@ -136,7 +136,9 @@ describe("reportes", () => {
       await uno("UPDATE registro_estacionamiento SET fecha_ingreso = now() - interval '2 hours' WHERE id_registro = $1", [r.id_registro]);
       await estacionamiento.registrarSalida(r.id_registro, OPERADOR1, { metodo: p === "REP103" ? "TARJETA" : "EFECTIVO", referencia: "771205" });
     }
-    const v = leerFiltrosReporte({ desde: hoy(), hasta: hoy(), idParqueadero: String(CHAPINERO), agrupacion: "dia" });
+    // Desde ayer: poco después de medianoche, los ingresos de hace dos horas son del día anterior
+    const { ayer } = await uno<{ ayer: string }>("SELECT to_char(CURRENT_DATE - 1, 'YYYY-MM-DD') AS ayer");
+    const v = leerFiltrosReporte({ desde: ayer, hasta: hoy(), idParqueadero: String(CHAPINERO), agrupacion: "dia" });
     assert.ok(v.valido);
     if (!v.valido) return;
 

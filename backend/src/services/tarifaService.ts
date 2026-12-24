@@ -6,7 +6,8 @@
  * 2. Por cada día completo (1440 minutos) se cobra el valor_dia.
  * 3. Para el tiempo restante del último día:
  *      horas completas x valor_hora
- *    + fracciones de 15 minutos iniciadas x valor_fraccion
+ *    + fracciones de 15 minutos iniciadas x valor_fraccion,
+ *      que juntas nunca superan el valor_hora: 40 minutos no cuestan más que 1 hora
  * 4. El valor del tiempo restante nunca supera el valor_dia.
  * 5. Decreto Distrital 026 de 2026: el total nunca supera el tope por minuto
  *    multiplicado por los minutos de permanencia (tope_minuto). Así se cumple
@@ -43,7 +44,7 @@ export function calcularValor(minutos: number, tarifa: Tarifa): number {
 
   const horas = Math.floor(resto / 60);
   const fracciones = Math.ceil((resto % 60) / MINUTOS_FRACCION);
-  const valorResto = Math.min(horas * vh + fracciones * vf, vd);
+  const valorResto = Math.min(horas * vh + Math.min(fracciones * vf, vh), vd);
 
   const valor = dias * vd + valorResto;
   const tope = tarifa.tope_minuto == null ? null : Number(tarifa.tope_minuto);

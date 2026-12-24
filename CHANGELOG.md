@@ -17,6 +17,7 @@ Aquí están los cambios importantes de Parkway. El formato sigue
 
 ### Corregido
 
+- Las fracciones de una hora ya no cuestan más que la hora. Con la tarifa de ejemplo, entre 31 y 59 minutos se cobraban $4.500 o $6.000 y la hora completa costaba $4.000. Los cobros ya hechos no cambian.
 - Varias salidas simultáneas ya no agotan las conexiones con la base.
 - Dos administradores que se editan entre sí ya no provocan un interbloqueo.
 - El resumen de recaudo del servicio de eventos descuenta las anulaciones y las correcciones.

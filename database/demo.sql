@@ -113,7 +113,7 @@ SELECT s.placa, s.id_espacio, s.id_tarifa,
        (SELECT id_usuario FROM usuario WHERE correo = 'operador1@parkway.test'),
        (SELECT id_usuario FROM usuario WHERE correo = 'operador2@parkway.test'),
        s.salida - s.minutos * interval '1 minute', s.salida, s.minutos,
-       LEAST((s.minutos / 60) * s.valor_hora + ceil((s.minutos % 60) / 15.0) * s.valor_fraccion, s.valor_dia),
+       LEAST((s.minutos / 60) * s.valor_hora + LEAST(ceil((s.minutos % 60) / 15.0) * s.valor_fraccion, s.valor_hora), s.valor_dia),
        'CERRADO'
   FROM salidas s;
 
@@ -296,7 +296,7 @@ BEGIN
                                 CASE WHEN random() < 0.05 THEN admin
                                      WHEN turno_noche AND EXTRACT(HOUR FROM salida) >= 14 THEN op_noche ELSE op_dia END,
                                 llegada, salida, minutos,
-                                LEAST((minutos / 60) * tar.valor_hora + ceil((minutos % 60) / 15.0) * tar.valor_fraccion, tar.valor_dia),
+                                LEAST((minutos / 60) * tar.valor_hora + LEAST(ceil((minutos % 60) / 15.0) * tar.valor_fraccion, tar.valor_hora), tar.valor_dia),
                                 'CERRADO');
                     END LOOP;
                 END LOOP;
