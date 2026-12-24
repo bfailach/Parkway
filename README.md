@@ -156,7 +156,7 @@ Cuando un espacio cambia, PostgreSQL avisa al backend y este a todas las pantall
 <details>
 <summary><strong>Cobro</strong></summary>
 
-- Horas completas por el valor de la hora, más cada fracción de 15 minutos iniciada. Un día nunca supera el valor día.
+- Horas completas por el valor de la hora, más cada fracción de 15 minutos iniciada. Las fracciones de una hora nunca superan el valor de la hora, ni un día el valor día.
 - Ejemplo para automóvil: 1 h 20 min cuesta $4.000 + 2 × $1.500 = $7.000.
 - El cobro nunca supera el tope por minuto del Decreto 026 de 2026, aunque la tarifa de la sede sea mayor.
 - Un pago no se borra: el administrador lo anula con un motivo y puede cobrar de nuevo esa visita con otro comprobante.

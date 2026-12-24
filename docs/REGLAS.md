@@ -51,10 +51,10 @@ los totales del día cuentan solo los pagos aprobados.
 
 **Cobro.** Horas completas por el valor de la hora, más cada fracción de 15
 minutos iniciada por el valor de la fracción. El cobro de un día nunca supera
-el valor día. Las cuatro fracciones de una hora pueden sumar más que la hora: con
-la tarifa de ejemplo, 55 minutos cuestan $6.000 y 60 minutos, $4.000. Es lo que
-dice la regla, pero conviene revisarla (ver [REVISION.md](REVISION.md)). Ejemplo para automóvil: 1 h 20 min cuesta $4.000 + 2 × $1.500 =
-$7.000.
+el valor día, y las fracciones de una hora nunca superan el valor de la hora:
+quedarse más tiempo nunca cuesta menos. Ejemplos para automóvil: 1 h 20 min
+cuesta $4.000 + 2 × $1.500 = $7.000, y 40 minutos cuestan $4.000, no
+3 × $1.500 = $4.500.
 
 **Datos guardados del vehículo.** Cuando el operador digita una placa que ya
 existe, el formulario de ingreso trae la marca y el color guardados y dice de

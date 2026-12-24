@@ -55,12 +55,11 @@ imágenes y `render.yaml` no se probaron.
 
 ## Por decidir
 
-1. **La hora sale más barata que 46 minutos.** Con la tarifa de ejemplo (hora
-   $4.000, fracción $1.500), entre 46 y 59 minutos se cobran 4 fracciones,
-   $6.000. A los 60 minutos el valor baja a $4.000. Es lo que documenta
-   [REGLAS.md](REGLAS.md) y no se cambió por ser una regla del negocio. La
-   solución habitual es que las fracciones de una hora no superen el valor de la
-   hora: una línea en `tarifaService.ts` y otra en `frontend/src/lib/tarifa.ts`.
+1. **Fracciones más caras que la hora: corregido.** Con la tarifa de ejemplo (hora
+   $4.000, fracción $1.500), entre 31 y 45 minutos se cobraban $4.500 y entre 46
+   y 59, $6.000, aunque la hora completa costaba $4.000. Pasaba en cada hora
+   incompleta. Ahora las fracciones de una hora no superan el valor de la hora.
+   Los cobros ya hechos no cambian.
 2. **Vincular cuentas con Google.** Quien se registra con un correo ajeno conserva
    su contraseña cuando el dueño entra después con Google. Para cerrarlo hay que
    verificar el correo al crear la cuenta.
