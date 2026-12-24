@@ -28,10 +28,11 @@ x-api: &api
     DB_NAME: parkway
     DB_USER: postgres
     DB_PASSWORD: ${POSTGRES_PASSWORD:-parkway-local}
-    JWT_SECRET: ${JWT_SECRET:-solo-para-tokens-antiguos}
+    # Los tokens se firman con la llave ES256: aquí no hace falta JWT_SECRET.
     JWT_PRIVATE_KEY_FILE: /run/secrets/jwt_es256
     JWT_EXPIRES_IN: 8h
     RESERVA_MINUTOS: "30"
+    PROXIES_CONFIABLES: "1" # el gateway
     GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-270292693025-avotc9bv4qduslan3blmh31bpau2u3lq.apps.googleusercontent.com}
     BREVO_API_KEY: ${BREVO_API_KEY:-}
     CORREO_REMITENTE: ${CORREO_REMITENTE:-}
@@ -132,7 +133,7 @@ services:
     environment:
       RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-parkway}
       RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-parkway-local}
-    ports: ["15672:15672"] # consola de administración
+    ports: ["127.0.0.1:15672:15672"] # consola de administración, solo desde este equipo
     volumes:
       - datos-rabbitmq:/var/lib/rabbitmq
     healthcheck:

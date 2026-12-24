@@ -51,7 +51,9 @@ los totales del día cuentan solo los pagos aprobados.
 
 **Cobro.** Horas completas por el valor de la hora, más cada fracción de 15
 minutos iniciada por el valor de la fracción. El cobro de un día nunca supera
-el valor día. Ejemplo para automóvil: 1 h 20 min cuesta $4.000 + 2 × $1.500 =
+el valor día. Las cuatro fracciones de una hora pueden sumar más que la hora: con
+la tarifa de ejemplo, 55 minutos cuestan $6.000 y 60 minutos, $4.000. Es lo que
+dice la regla, pero conviene revisarla (ver [REVISION.md](REVISION.md)). Ejemplo para automóvil: 1 h 20 min cuesta $4.000 + 2 × $1.500 =
 $7.000.
 
 **Datos guardados del vehículo.** Cuando el operador digita una placa que ya
@@ -127,7 +129,7 @@ la reserva se cancela.
 | Inicio de sesión con Google | Botón *Continuar con Google* en el ingreso y en *Crear cuenta* (Google Identity Services). El servidor verifica el token de Google con sus llaves públicas: firma RS256, emisor, audiencia (`GOOGLE_CLIENT_ID`), vencimiento y correo verificado; no guarda contraseñas de Google. Una cuenta existente entra con su rol y queda vinculada (`usuario.google_sub`); una nueva se crea como cliente solo después de la autorización de datos de la Ley 1581. Luego la sesión es la de Parkway (JWT ES256). Sin `GOOGLE_CLIENT_ID` el botón no aparece. El Client ID se crea en Google Cloud (*Google Auth Platform → Clientes → Aplicación web*) con los orígenes autorizados del sitio. |
 | Recuperación de contraseña | *¿Olvidaste tu contraseña?* en el ingreso envía un código de 6 dígitos al correo de la cuenta (API de Brevo). El código vence en 10 minutos, sirve una vez y admite 5 intentos; se puede pedir uno por minuto, 5 por hora y 10 por día por correo. La respuesta es la misma exista o no la cuenta. Al cambiar la contraseña se cierran las demás sesiones (`usuario.sesiones_desde`) y queda en la bitácora (`RECUPERAR_CONTRASENA`). A las cuentas de ejemplo (`.test`) y a las inactivas no se les envía nada. La base guarda huellas, no el código ni el correo. Sin `BREVO_API_KEY` y `CORREO_REMITENTE` la opción no aparece. |
 
-En una base existente, estas funciones necesitan las migraciones `database/migracion_distribuida.sql`, `database/migracion_normativa.sql` y `database/migracion_recuperacion.sql`. **El servidor las aplica solo al arrancar**: cada archivo se corre una vez por versión (su huella queda en la tabla `migracion_aplicada`) y un candado de PostgreSQL evita que dos réplicas lo hagan a la vez. Se desactiva con `MIGRAR_AL_INICIAR=false`; a mano: `psql $DB -f database/migracion_normativa.sql`.
+En una base existente, estas funciones necesitan las migraciones `database/migracion_distribuida.sql`, `database/migracion_normativa.sql`, `database/migracion_recuperacion.sql` y `database/migracion_integridad.sql`. **El servidor las aplica solo al arrancar**: cada archivo se corre una vez por versión (su huella queda en la tabla `migracion_aplicada`) y un candado de PostgreSQL evita que dos réplicas lo hagan a la vez. Se desactiva con `MIGRAR_AL_INICIAR=false`; a mano: `psql $DB -f database/migracion_normativa.sql`.
 
 ## Avisos en la plataforma
 

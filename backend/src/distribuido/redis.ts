@@ -116,20 +116,51 @@ export async function conCandado<T>(clave: string, fn: () => Promise<T>, opcione
 // 2. Caché de consultas públicas
 // ---------------------------------------------------------------------
 const PREFIJO_CACHE = "parkway:cache:";
+const PREFIJO_VERSION = "parkway:version:";
 
 export async function enCache<T>(clave: string, ttlS: number, calcular: () => Promise<T>): Promise<T> {
   if (!redisActivo()) return calcular();
-  const guardado = await comando((r) => r.get(PREFIJO_CACHE + clave));
+  // La versión se lee antes de calcular. Si la sede cambia mientras tanto, el
+  // resultado, que ya es viejo, queda guardado bajo la versión anterior y
+  // nadie lo vuelve a leer.
+  const version = (await comando((r) => r.get(PREFIJO_VERSION + clave))) ?? "0";
+  const llave = `${PREFIJO_CACHE}${clave}:${version}`;
+  const guardado = await comando((r) => r.get(llave));
   if (guardado) return JSON.parse(guardado) as T;
   const valor = await calcular();
-  await comando((r) => r.set(PREFIJO_CACHE + clave, JSON.stringify(valor), "EX", ttlS));
+  await comando((r) => r.set(llave, JSON.stringify(valor), "EX", ttlS));
   return valor;
 }
 
-/** Borra la caché de una sede. La llama cada nodo al recibir el aviso de PostgreSQL. */
+/** Deja sin efecto la caché de una sede. La llama cada nodo al recibir el aviso de PostgreSQL. */
 export async function invalidarSede(idParqueadero: number) {
   if (!redisActivo()) return;
-  await comando((r) => r.del(`${PREFIJO_CACHE}resumen:${idParqueadero}`, `${PREFIJO_CACHE}plano:${idParqueadero}`));
+  await comando((r) => {
+    const m = r.multi();
+    for (const c of [`resumen:${idParqueadero}`, `plano:${idParqueadero}`]) m.incr(PREFIJO_VERSION + c).expire(PREFIJO_VERSION + c, 3600);
+    return m.exec();
+  });
+}
+
+// ---------------------------------------------------------------------
+// 4. Contadores compartidos (intentos de inicio de sesión)
+// ---------------------------------------------------------------------
+/** Suma uno a un contador que se borra a los `ttlS` segundos. Null si Redis no está disponible. */
+export async function sumarContador(clave: string, ttlS: number): Promise<number | null> {
+  return comando(async (r) => {
+    const llave = `parkway:contador:${clave}`;
+    const n = await r.incr(llave);
+    if (n === 1) await r.expire(llave, ttlS);
+    return n;
+  });
+}
+
+export async function leerContador(clave: string): Promise<number | null> {
+  return comando(async (r) => Number((await r.get(`parkway:contador:${clave}`)) ?? 0));
+}
+
+export async function borrarContador(clave: string) {
+  await comando((r) => r.del(`parkway:contador:${clave}`));
 }
 
 // ---------------------------------------------------------------------

@@ -12,6 +12,7 @@ Parkway/
 │   ├── migracion_pagos.sql       # Agrega pagos, comprobantes y anulaciones a una base existente
 │   ├── migracion_distribuida.sql # Agrega la tabla de eventos (outbox) de la arquitectura distribuida
 │   ├── migracion_recuperacion.sql # Recuperación de contraseña
+│   ├── migracion_integridad.sql   # Una sola reserva activa por placa y por espacio
 │   └── migracion_normativa.sql   # Topes tarifarios (Decreto 026 de 2026), autorizaciones de datos (Ley 1581), QR, reclamos y Google
 ├── ia/
 │   ├── entrenar_red.py     # Entrena la red neuronal 6-8-1 y exporta los pesos

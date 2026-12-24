@@ -57,7 +57,7 @@ export async function cobrar(
     idEntidad: idPago,
     detalle: { placa: c.placa, valor: c.monto, metodo: c.pago.metodo, comprobante },
   });
-  return { idPago, comprobante };
+  return { idPago, comprobante, monto: c.monto };
 }
 
 export function obtener(idPago: number) {
@@ -124,7 +124,7 @@ export async function cobrarDeNuevo(idRegistro: number, body: Record<string, unk
       if (!(monto > 0)) throw conflict("Este registro no tiene valor por cobrar");
       return cobrar(client, { idRegistro, idOperador: idAdmin, monto, pago, placa: r.placa });
     },
-    { idEntidad: () => idRegistro, detalle: (x) => ({ comprobante: x.comprobante, metodo: pago.metodo }) }
+    { idEntidad: () => idRegistro, detalle: (x) => ({ comprobante: x.comprobante, metodo: pago.metodo, valor: x.monto }) }
   );
   return pagoRepository.obtener(idPago);
 }

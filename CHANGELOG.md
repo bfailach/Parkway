@@ -6,6 +6,30 @@ Aquí están los cambios importantes de Parkway. El formato sigue
 
 ## [Sin publicar]
 
+### Seguridad
+
+- Con la firma ES256 activa, el servidor ya no acepta tokens HS256. Antes, quien conociera `JWT_SECRET` (en `docker-compose.yml` tenía un valor por defecto público) podía firmarse una sesión de administrador.
+- El servidor no arranca en producción con una clave de ejemplo, ni si falta el archivo de la llave.
+- Límite de intentos fallidos al iniciar sesión, también sin gateway.
+- Cambiar la contraseña de un usuario desde Administración cierra sus sesiones.
+- Un reclamo hecho con el comprobante de otra persona ya no muestra la placa completa.
+- Cabeceras de seguridad también en el despliegue de un solo nodo.
+
+### Corregido
+
+- Varias salidas simultáneas ya no agotan las conexiones con la base.
+- Dos administradores que se editan entre sí ya no provocan un interbloqueo.
+- El resumen de recaudo del servicio de eventos descuenta las anulaciones y las correcciones.
+- Un evento con datos inválidos pasa a la cola de mensajes muertos en vez de reintentarse sin fin.
+- La caché de cupos no puede volver a guardar un dato anterior al último cambio.
+- La imagen de Docker incluye los scripts de migración, que antes se omitían al arrancar.
+- Los botones de las tablas de Pagos y Usuarios quedan siempre a la vista.
+- Un cuerpo JSON mal formado responde 400 en vez de 500.
+
+### Agregado
+
+- La base garantiza una sola reserva activa por placa y por espacio (`migracion_integridad.sql`).
+
 ## [1.3.0] - 2026-12-23
 
 ### Corregido

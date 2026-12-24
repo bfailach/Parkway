@@ -62,11 +62,15 @@ otro entorno deben cambiarse.
 | `POSTGRES_PASSWORD` | `parkway-local` | Contraseña de PostgreSQL |
 | `REPLICACION_PASSWORD` | `replica-local` | Usuario `replicador` de la réplica |
 | `RABBITMQ_USER` / `RABBITMQ_PASSWORD` | `parkway` / `parkway-local` | Acceso a RabbitMQ y a su consola |
-| `JWT_SECRET` | `solo-para-tokens-antiguos` | Solo para validar tokens HS256 emitidos antes del cambio |
 | `QR_MINUTOS` | `2` | Vigencia del QR de entrada; la pantalla del operador lo renueva sola |
 | `PUBLIC_URL` | (la del gateway) | Dirección pública que se pone en el enlace del QR |
 | `GOOGLE_CLIENT_ID` | Client ID del proyecto | Activa el botón *Continuar con Google*; vacío lo oculta |
-| `MIGRAR_AL_INICIAR` | `true` | Aplica `migracion_distribuida.sql`, `migracion_normativa.sql` y `migracion_recuperacion.sql` al arrancar, una vez por versión |
+| `MIGRAR_AL_INICIAR` | `true` | Aplica `migracion_distribuida.sql`, `migracion_normativa.sql`, `migracion_recuperacion.sql` y `migracion_integridad.sql` al arrancar, una vez por versión |
+
+Con la llave ES256 configurada, el backend **solo** acepta tokens ES256. Un token
+HS256 se rechaza aunque su secreto coincida, y si el archivo de la llave falta el
+servidor no arranca. La consola de RabbitMQ solo se abre desde el mismo equipo
+(`127.0.0.1:15672`).
 
 Variables del backend que activan la parte distribuida (ya vienen en el
 `docker-compose.yml`). Sin ellas el backend funciona como un solo nodo:
@@ -97,7 +101,7 @@ docker compose ps
 ```
 
 La primera vez, `postgres-primario` crea las tablas y carga `seed.sql`,
-`demo.sql`, `migracion_distribuida.sql`, `migracion_normativa.sql` y `migracion_recuperacion.sql` (unos 30 a 60 s). La réplica se
+`demo.sql`, `migracion_distribuida.sql`, `migracion_normativa.sql`, `migracion_recuperacion.sql` y `migracion_integridad.sql` (unos 30 a 60 s). La réplica se
 copia sola del primario cuando este está listo.
 
 Abra <http://localhost:8080>. Usuarios de prueba:

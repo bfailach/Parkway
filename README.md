@@ -180,6 +180,7 @@ Cuando un espacio cambia, PostgreSQL avisa al backend y este a todas las pantall
 
 - Cada sede tiene sus pisos (de 1 a 6), tarifas, horario y operadores. Un operador solo registra en las sedes que tiene asignadas.
 - Los usuarios no se borran: se inactivan o se bloquean, y el cambio surte efecto de inmediato. Siempre queda al menos un administrador activo.
+- Tras 8 contraseñas equivocadas desde una misma dirección, esa cuenta espera 15 minutos. Cambiar una contraseña cierra las sesiones que estaban abiertas.
 - La cuenta de cliente solo se crea con la autorización de datos personales de la Ley 1581 de 2012.
 
 </details>
@@ -266,7 +267,8 @@ Para compilar la app de Android, sigue [docs/ANDROID.md](docs/ANDROID.md).
 | `PORT` | Puerto de la API. En el ejemplo, `3000`. |
 | `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` | Conexión a PostgreSQL. |
 | `DATABASE_URL`, `DB_SSL` | Conexión en la nube, en lugar de las cinco anteriores. |
-| `JWT_SECRET`, `JWT_EXPIRES_IN` | Clave con la que se firman las sesiones y su duración. Cambia la clave del ejemplo. |
+| `JWT_SECRET`, `JWT_EXPIRES_IN` | Clave con la que se firman las sesiones y su duración. Genera una propia con `openssl rand -hex 32`: en producción el servidor no arranca con la del ejemplo. |
+| `PROXIES_CONFIABLES` | Cuántos proxies propios hay delante del servidor: `0` ninguno, `1` Render o el gateway. Sirve para conocer la dirección del cliente al limitar los intentos de inicio de sesión. |
 | `RESERVA_MINUTOS` | Minutos que dura una reserva. En el ejemplo, `30`. |
 | `QR_MINUTOS`, `PUBLIC_URL` | Vigencia del QR de entrada y dirección pública de su enlace. Opcionales. |
 | `GOOGLE_CLIENT_ID` | Activa el inicio de sesión con Google. Sin ella, el botón no aparece. |
@@ -282,16 +284,16 @@ Las variables del modo distribuido están en [docs/ARQUITECTURA.md](docs/ARQUITE
 
 ```sh
 cd backend
-npm test                   # 80 pruebas unitarias, sin base de datos
-npm run test:integracion   # 73 pruebas contra la base parkway_test
-npm run cobertura          # las 153, con la cobertura de los servicios
+npm test                   # 86 pruebas unitarias, sin base de datos
+npm run test:integracion   # 84 pruebas contra la base parkway_test
+npm run cobertura          # las 170, con la cobertura de los servicios
 ```
 
 | Prueba | Resultado |
 | --- | --- |
 | Concurrencia | De 50 ingresos simultáneos sobre 10 espacios se aceptan 10 y se rechazan 40, sin duplicados. |
 | Rendimiento | Con 100 usuarios, el p95 es de 11 ms en consultas y 37 ms en ingresos, sin errores en 26.600 solicitudes. |
-| Cobertura | 95,4 % de las líneas y 82,9 % de las ramas en la capa de servicios. |
+| Cobertura | 95,5 % de las líneas y 83,5 % de las ramas en la capa de servicios. |
 
 Las condiciones, los criterios y las limitaciones están en [docs/PRUEBAS.md](docs/PRUEBAS.md).
 
@@ -342,6 +344,7 @@ Parkway/
 | [Estructura](docs/ESTRUCTURA.md) | Cada carpeta y archivo importante |
 | [Revisión de diseño](docs/DISENO.md) | Accesibilidad y uso en celular |
 | [Instalación en Windows](docs/INSTALACION_WINDOWS.md) | Guía paso a paso |
+| [Revisión técnica](docs/REVISION.md) | Hallazgos, correcciones, validación y pendientes de diciembre de 2026 |
 
 ## Hoja de ruta
 

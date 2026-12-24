@@ -248,7 +248,7 @@ export async function registrarSalida(idRegistro: number, usuario: UsuarioToken,
       const fechaSalida = new Date(r.ahora);
       const minutos = calcularMinutos(new Date(r.fecha_ingreso), fechaSalida);
       // Decreto 026 de 2026: el cobro nunca supera el tope por minuto × los minutos.
-      const valor = calcularValor(minutos, { ...r, tope_minuto: await topeMinuto(r.id_parqueadero, r.id_tipo) });
+      const valor = calcularValor(minutos, { ...r, tope_minuto: await topeMinuto(r.id_parqueadero, r.id_tipo, client) });
 
       const cerrado = await registroRepository.cerrar(client, { idRegistro, idOperador, fechaSalida, minutos, valor });
       await espacioRepository.actualizarEstado(client, r.id_espacio, "LIBRE");

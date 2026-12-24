@@ -22,6 +22,9 @@ services:
         generateValue: true
       - key: JWT_EXPIRES_IN
         value: 8h
+      # Render pone un proxy delante: la dirección del cliente llega en X-Forwarded-For
+      - key: PROXIES_CONFIABLES
+        value: "1"
       - key: RESERVA_MINUTOS
         value: "30"
       # Inicio de sesión con Google (Client ID público de Google Cloud; sin él no aparece el botón)
