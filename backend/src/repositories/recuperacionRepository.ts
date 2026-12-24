@@ -55,10 +55,10 @@ export async function consumir(client: PoolClient, id: string, idUsuario: number
   return true;
 }
 
-/** Cambia la contraseña y cierra las sesiones anteriores a `desde`. Null si la cuenta ya no está activa. */
+/** Cambia la contraseña, cierra las sesiones anteriores a `desde` y da el correo por verificado. Null si la cuenta ya no está activa. */
 export async function cambiarContrasena(client: PoolClient, idUsuario: number, hash: string, desde: Date) {
   const { rows } = await client.query(
-    `UPDATE usuario SET contrasena_hash = $2, sesiones_desde = $3
+    `UPDATE usuario SET contrasena_hash = $2, sesiones_desde = $3, correo_verificado = COALESCE(correo_verificado, now())
       WHERE id_usuario = $1 AND estado = 'ACTIVO'
       RETURNING id_usuario, nombre, correo, rol, turno`,
     [idUsuario, hash, desde]

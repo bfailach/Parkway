@@ -17,6 +17,8 @@ import { pool } from "./db/pool";
 // eslint-disable-next-line import/first
 import { expirarVencidas } from "./repositories/reservaRepository";
 // eslint-disable-next-line import/first
+import { limpiar as limpiarRegistros } from "./repositories/registroPendienteRepository";
+// eslint-disable-next-line import/first
 import { iniciarTiempoReal } from "./tiempoReal/servidor";
 // eslint-disable-next-line import/first
 import { logDistribuido, NODO_ID } from "./distribuido/config";
@@ -53,11 +55,15 @@ migraciones.then(() =>
 // Avisos por WebSocket en /api/tiempo-real cuando cambia un espacio.
 const tiempoReal = iniciarTiempoReal(server);
 
-// Libera cada 30 segundos los espacios de reservas cuyo plazo de llegada venció.
+// Libera cada 30 segundos los espacios de reservas cuyo plazo de llegada venció y
+// borra los datos de las cuentas que no confirmaron el correo a tiempo.
 // Con varias réplicas, solo el nodo líder (elegido en Redis) ejecuta la tarea.
 const expiracion = setInterval(async () => {
   try {
-    if (await soyLider("expirar-reservas", 45_000)) await expirarVencidas();
+    if (await soyLider("expirar-reservas", 45_000)) {
+      await expirarVencidas();
+      await limpiarRegistros();
+    }
   } catch (e) {
     console.error("Error al expirar reservas", e); // eslint-disable-line no-console
   }

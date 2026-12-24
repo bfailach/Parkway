@@ -53,7 +53,8 @@ El ingreso es el mismo para todos los roles; después de iniciar sesión cada
 uno ve solo sus pestañas. También se puede entrar con Google. El cliente
 nuevo crea su cuenta con nombre, documento, correo, teléfono y contraseña;
 cada campo se valida antes de enviar y otra vez en el backend, y la cuenta
-solo se crea con la autorización de datos personales (Ley 1581 de 2012).
+solo se crea con la autorización de datos personales (Ley 1581 de 2012) y
+después de escribir el código que llega al correo.
 
 | Ingreso | Crear cuenta, con validación |
 | --- | --- |

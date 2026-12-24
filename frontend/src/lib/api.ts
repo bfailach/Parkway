@@ -394,6 +394,19 @@ export interface DatosCuenta {
   aceptaComunicaciones?: boolean;
 }
 
+export interface Sesion {
+  token: string;
+  usuario: Usuario;
+}
+
+/** Cuenta a la espera del código enviado al correo. */
+export interface SolicitudRegistro {
+  solicitud: string;
+  correo: string;
+  minutos: number;
+  esperaSegundos: number;
+}
+
 export interface PoliticaDatos {
   version: string;
   vigenteDesde: string;
@@ -813,7 +826,10 @@ export const api = {
   login: (correo: string, contrasena: string) =>
     request<{ token: string; usuario: Usuario }>("POST", "/auth/login", { correo, contrasena }),
   me: () => request<Usuario>("GET", "/auth/me"),
-  registro: (datos: DatosCuenta) => request<{ token: string; usuario: Usuario }>("POST", "/auth/registro", datos),
+  /** Responde la sesión, o la solicitud del código si hay que confirmar el correo. */
+  registro: (datos: DatosCuenta) =>
+    request<Sesion | SolicitudRegistro>("POST", "/auth/registro", { ...datos, verificacionCorreo: true }),
+  confirmarRegistro: (solicitud: string, codigo: string) => request<Sesion>("POST", "/auth/registro/confirmar", { solicitud, codigo }),
   // Inicio de sesión con Google: el Client ID es público y viene del servidor (GOOGLE_CLIENT_ID).
   configuracionGoogle: () => request<{ clientId: string | null }>("GET", "/auth/google/configuracion"),
   google: (d: { credencial: string; aceptaTratamiento?: boolean; aceptaComunicaciones?: boolean }) =>

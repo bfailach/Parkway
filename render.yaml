@@ -30,8 +30,9 @@ services:
       # Inicio de sesión con Google (Client ID público de Google Cloud; sin él no aparece el botón)
       - key: GOOGLE_CLIENT_ID
         value: 270292693025-avotc9bv4qduslan3blmh31bpau2u3lq.apps.googleusercontent.com
-      # Recuperación de contraseña (Brevo): se definen en el panel de Render.
-      # Sin ellas, "¿Olvidaste tu contraseña?" no aparece.
+      # Correos (Brevo): código para crear la cuenta y para recuperar la contraseña.
+      # Se definen en el panel de Render.
+      # Sin ellas, la cuenta se crea sin verificar el correo y "¿Olvidaste tu contraseña?" no aparece.
       - key: BREVO_API_KEY
         sync: false
       - key: CORREO_REMITENTE

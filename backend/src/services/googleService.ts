@@ -15,6 +15,7 @@ import * as usuarioRepository from "../repositories/usuarioRepository";
  *    firma, emisor (accounts.google.com), audiencia (nuestro Client ID),
  *    vencimiento y correo verificado. No se usa ningún secreto de Google.
  * 3. Si la cuenta existe (por "sub" o por correo) inicia la sesión con su rol.
+ *    Si su correo no estaba verificado, la contraseña anterior deja de servir.
  *    Si no existe, crea una cuenta de cliente, siempre con la autorización de
  *    datos de la Ley 1581 de 2012.
  * 4. Desde ahí la sesión es la de Parkway (JWT ES256), igual que con contraseña.
@@ -44,6 +45,9 @@ async function llavesGoogle(): Promise<Map<string, KeyObject>> {
 export function usarLlavesDePrueba(porKid: Map<string, KeyObject>) {
   llaves = { porKid, vence: Number.MAX_SAFE_INTEGER };
 }
+
+/** Hash de una contraseña aleatoria que nadie conoce: no sirve para entrar. */
+const hashSinUso = () => bcrypt.hash(crypto.randomBytes(32).toString("hex"), 10);
 
 export interface IdentidadGoogle {
   sub: string;
@@ -79,7 +83,7 @@ export async function ingresarConGoogle(
 ) {
   const g = await verificarCredencial(body.credencial);
   const { rows } = await pool.query(
-    `SELECT id_usuario, nombre, correo, rol, turno, estado, google_sub
+    `SELECT id_usuario, nombre, correo, rol, turno, estado, google_sub, correo_verificado
        FROM usuario WHERE google_sub = $1 OR lower(correo) = $2
       ORDER BY (google_sub = $1) DESC LIMIT 1`,
     [g.sub, g.correo]
@@ -88,8 +92,11 @@ export async function ingresarConGoogle(
   if (existente) {
     if (existente.google_sub && existente.google_sub !== g.sub) throw unauthorized("Ese correo está vinculado a otra cuenta de Google");
     if (existente.estado !== "ACTIVO") throw forbidden("El usuario está inactivo o bloqueado");
-    // Primer inicio con Google de una cuenta con contraseña: se vincula (el correo lo verificó Google).
-    if (!existente.google_sub) await pool.query(`UPDATE usuario SET google_sub = $2 WHERE id_usuario = $1`, [existente.id_usuario, g.sub]);
+    // Primer inicio con Google, o cuenta con el correo sin verificar (ver vincularGoogle).
+    if (!existente.google_sub || !existente.correo_verificado) {
+      // El "iat" de los tokens va en segundos: la sesión que se emite ahora sigue valiendo.
+      await usuarioRepository.vincularGoogle(existente.id_usuario, g.sub, await hashSinUso(), new Date(Math.floor(Date.now() / 1000) * 1000));
+    }
     return emitirSesion(existente);
   }
 
@@ -102,12 +109,11 @@ export async function ingresarConGoogle(
     });
   }
   const autorizacion = leerAutorizacion(body);
-  // La cuenta no tiene contraseña propia: se guarda un hash aleatorio que no sirve para entrar.
-  const hash = await bcrypt.hash(crypto.randomBytes(32).toString("hex"), 10);
+  const hash = await hashSinUso();
   const client = await pool.connect();
   try {
     await client.query("BEGIN");
-    const nuevo = await usuarioRepository.crearCliente({ nombre: g.nombre, documento: null as unknown as string, correo: g.correo, hash }, client);
+    const nuevo = await usuarioRepository.crearCliente({ nombre: g.nombre, documento: null as unknown as string, correo: g.correo, hash, verificado: true }, client);
     await client.query(`UPDATE usuario SET google_sub = $2 WHERE id_usuario = $1`, [nuevo.id_usuario, g.sub]);
     await registrarAlCrearCuenta(client, nuevo.id_usuario, autorizacion);
     await client.query("COMMIT");

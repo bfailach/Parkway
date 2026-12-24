@@ -1,5 +1,5 @@
 import { FormEvent, lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
-import { api, ApiError, Usuario, sesion } from "../lib/api";
+import { api, ApiError, SolicitudRegistro, Usuario, sesion } from "../lib/api";
 import { crearControl, soportaWebGL } from "../three/control";
 import type { EspacioMapa } from "../lib/api";
 import { esAppNativa } from "../lib/plataforma";
@@ -136,7 +136,7 @@ export function Login({ onIngresar, onVolver, modoInicial = "ingresar" }: { onIn
   );
 }
 
-/** Creación de cuenta de cliente. Al terminar inicia la sesión. */
+/** Creación de cuenta de cliente: datos, código enviado al correo e inicio de sesión. */
 function CrearCuenta({ onCreada, onIngresar }: { onCreada: (u: Usuario) => void; onIngresar: () => void }) {
   const [f, setF] = useState({ nombre: "", documento: "", correo: "", telefono: "", contrasena: "", confirmar: "" });
   // Ley 1581 de 2012: autorización expresa (obligatoria) y comunicaciones (opcional).
@@ -145,6 +145,9 @@ function CrearCuenta({ onCreada, onIngresar }: { onCreada: (u: Usuario) => void;
   const [errores, setErrores] = useState<Record<string, string>>({});
   const [mensaje, setMensaje] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
+  const [solicitud, setSolicitud] = useState<SolicitudRegistro | null>(null);
+  const [codigo, setCodigo] = useState("");
+  const [espera, setEspera] = useState(0);
   const cambiar = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement>) => setF({ ...f, [k]: e.target.value });
 
   function validar() {
@@ -160,25 +163,18 @@ function CrearCuenta({ onCreada, onIngresar }: { onCreada: (u: Usuario) => void;
     return err;
   }
 
-  async function enviar(e: FormEvent) {
-    e.preventDefault();
-    const err = validar();
-    setErrores(err);
+  useEffect(() => {
+    if (espera <= 0) return;
+    const t = setTimeout(() => setEspera(espera - 1), 1000);
+    return () => clearTimeout(t);
+  }, [espera]);
+
+  async function ejecutar(accion: () => Promise<void>) {
+    setErrores({});
     setMensaje(null);
-    if (Object.keys(err).length) return;
     setEnviando(true);
     try {
-      const r = await api.registro({
-        nombre: f.nombre,
-        documento: f.documento,
-        correo: f.correo,
-        telefono: f.telefono || undefined,
-        contrasena: f.contrasena,
-        aceptaTratamiento: acepta,
-        aceptaComunicaciones: comunicaciones,
-      });
-      sesion.guardar(r.token);
-      onCreada(r.usuario);
+      await accion();
     } catch (ex) {
       if (ex instanceof ApiError) {
         setErrores(ex.campos);
@@ -189,6 +185,47 @@ function CrearCuenta({ onCreada, onIngresar }: { onCreada: (u: Usuario) => void;
     }
   }
 
+  /** Envía los datos. También sirve para pedir otro código. */
+  const registrar = () =>
+    ejecutar(async () => {
+      const r = await api.registro({
+        nombre: f.nombre,
+        documento: f.documento,
+        correo: f.correo,
+        telefono: f.telefono || undefined,
+        contrasena: f.contrasena,
+        aceptaTratamiento: acepta,
+        aceptaComunicaciones: comunicaciones,
+      });
+      if ("solicitud" in r) {
+        setSolicitud(r);
+        setCodigo("");
+        setEspera(r.esperaSegundos);
+        return;
+      }
+      sesion.guardar(r.token);
+      onCreada(r.usuario);
+    });
+
+  function enviar(e: FormEvent) {
+    e.preventDefault();
+    const err = validar();
+    setErrores(err);
+    setMensaje(null);
+    if (!Object.keys(err).length) registrar();
+  }
+
+  function confirmar(e: FormEvent) {
+    e.preventDefault();
+    setMensaje(null);
+    if (!/^\d{6}$/.test(codigo)) return setErrores({ codigo: "El código tiene 6 dígitos" });
+    ejecutar(async () => {
+      const r = await api.confirmarRegistro(solicitud!.solicitud, codigo);
+      sesion.guardar(r.token);
+      onCreada(r.usuario);
+    });
+  }
+
   const campo = (k: keyof typeof f, rotulo: string, props: React.InputHTMLAttributes<HTMLInputElement> = {}) => (
     <label className="campo">
       <span className="campo-rotulo">{rotulo}</span>
@@ -196,6 +233,36 @@ function CrearCuenta({ onCreada, onIngresar }: { onCreada: (u: Usuario) => void;
       {errores[k] && <span className="campo-error">{errores[k]}</span>}
     </label>
   );
+
+  if (solicitud) {
+    return (
+      <form className="login-form" onSubmit={confirmar} noValidate>
+        <h1 className="display-2">Confirma tu correo</h1>
+        <p className="login-sub" role="status">
+          Enviamos un código de 6 dígitos a {solicitud.correo}. Vence en {solicitud.minutos} minutos. Revisa también el
+          correo no deseado.
+        </p>
+        {mensaje && <p className="alerta alerta-error" role="alert">{mensaje}</p>}
+        <label className="campo">
+          <span className="campo-rotulo">Código</span>
+          <input value={codigo} onChange={(e) => setCodigo(e.target.value.replace(/\D/g, "").slice(0, 6))} inputMode="numeric"
+            autoComplete="one-time-code" autoFocus aria-invalid={!!errores.codigo} aria-describedby="err-codigo" />
+          {errores.codigo && <span className="campo-error" id="err-codigo">{errores.codigo}</span>}
+        </label>
+        <button className="boton boton-primario boton-ancho" disabled={enviando}>{enviando ? "Un momento..." : "Crear mi cuenta"}</button>
+        <p className="login-alterno">
+          {espera > 0 ? `Puedes pedir otro código en ${espera} s.` : (
+            <button type="button" className="enlace" disabled={enviando} onClick={registrar}>Enviar otro código</button>
+          )}
+        </p>
+        <p className="login-alterno">
+          <button type="button" className="enlace" onClick={() => { setSolicitud(null); setErrores({}); setMensaje(null); }}>
+            Corregir mis datos
+          </button>
+        </p>
+      </form>
+    );
+  }
 
   return (
     <form className="login-form" onSubmit={enviar} noValidate>

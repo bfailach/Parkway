@@ -11,5 +11,6 @@ export const getMe = asyncHandler<AuthenticatedRequest>(async (req, res) => {
 });
 
 export const postRegistro = asyncHandler(async (req, res) => {
-  res.status(201).json(await authService.registrarCliente(req.body ?? {}));
+  const r = await authService.registrarCliente(req.body ?? {}, req.ip);
+  res.status("token" in r ? 201 : 202).json(r);
 });
