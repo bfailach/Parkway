@@ -156,7 +156,7 @@ export async function corregirCobro(usuario: UsuarioToken, idRegistro: number, b
       const tarifa = await catalogoRepository.tarifaActiva(client, r.id_parqueadero, d.idTipo);
       if (!tarifa) throw conflict("La sede no tiene una tarifa activa para ese tipo de vehículo");
       const anterior = Number(r.valor_calculado ?? 0);
-      const valor = calcularValor(Number(r.minutos), { ...tarifa, tope_minuto: await topeMinuto(r.id_parqueadero, d.idTipo) });
+      const valor = calcularValor(Number(r.minutos), { ...tarifa, tope_minuto: await topeMinuto(r.id_parqueadero, d.idTipo, client) });
       if (valor > anterior) {
         throw conflict(`Con el tipo correcto el valor sería ${pesos(valor)}, mayor que lo cobrado (${pesos(anterior)}). La corrección solo puede devolver dinero.`);
       }
@@ -232,11 +232,12 @@ export async function simularCobro(usuario: UsuarioToken, idRegistro: number, id
   if (!r) throw notFound("El registro no existe");
   await verificarAcceso(usuario, r.id_parqueadero);
   if (!FORMATO_PLACA[idTipo]) throw badRequest("Tipo inválido");
+  const tope_minuto = await topeMinuto(r.id_parqueadero, idTipo); // antes de tomar la conexión
   const client = await pool.connect();
   try {
     const tarifa = await catalogoRepository.tarifaActiva(client, r.id_parqueadero, idTipo);
     if (!tarifa) throw conflict("La sede no tiene una tarifa activa para ese tipo de vehículo");
-    const valor = calcularValor(Number(r.minutos), { ...tarifa, tope_minuto: await topeMinuto(r.id_parqueadero, idTipo) });
+    const valor = calcularValor(Number(r.minutos), { ...tarifa, tope_minuto });
     return { minutos: r.minutos, valor_anterior: r.valor, valor, devolucion: Math.max(0, r.valor - valor), permitido: valor <= r.valor };
   } finally {
     client.release();
@@ -274,14 +275,15 @@ export async function crearReclamo(idCliente: number, body: Record<string, unkno
       async (client) => {
         const { rows } = comprobante
           ? await client.query(
-              `SELECT r.id_registro, r.placa, r.estado FROM comprobante c
+              `SELECT r.id_registro, r.placa, r.estado, v.id_cliente FROM comprobante c
                  JOIN pago p ON p.id_pago = c.id_pago
                  JOIN registro_estacionamiento r ON r.id_registro = p.id_registro
+                 JOIN vehiculo v ON v.placa = r.placa
                 WHERE upper(c.numero) = $1`,
               [comprobante]
             )
           : await client.query(
-              `SELECT r.id_registro, r.placa, r.estado FROM registro_estacionamiento r
+              `SELECT r.id_registro, r.placa, r.estado, v.id_cliente FROM registro_estacionamiento r
                  JOIN vehiculo v ON v.placa = r.placa
                 WHERE r.id_registro = $1 AND v.id_cliente = $2`,
               [idRegistroBody, idCliente]
@@ -295,7 +297,7 @@ export async function crearReclamo(idCliente: number, body: Record<string, unkno
             `INSERT INTO reclamo (id_registro, id_cliente, motivo) VALUES ($1, $2, $3) RETURNING id_reclamo, fecha_creacion`,
             [idRegistro, idCliente, motivo]
           );
-          return { id_registro: idRegistro, placa: rows[0].placa, ...ins.rows[0] };
+          return { id_registro: idRegistro, placa: rows[0].id_cliente === idCliente ? rows[0].placa : ocultarPlaca(rows[0].placa), ...ins.rows[0] };
         } catch (e) {
           if ((e as { code?: string }).code === "23505") {
             await client.query("ROLLBACK TO SAVEPOINT reclamo");
@@ -309,8 +311,15 @@ export async function crearReclamo(idCliente: number, body: Record<string, unkno
     .catch(sinMigracion);
 }
 
+/**
+ * Los comprobantes son consecutivos: quien escriba uno al azar puede dar con la
+ * visita de otra persona. La placa ajena se muestra incompleta: basta para
+ * reconocer un error al digitarla, no para saber de quién es.
+ */
+const ocultarPlaca = (placa: string) => `${placa.slice(0, 2)}${"•".repeat(Math.max(placa.length - 3, 1))}${placa.slice(-1)}`;
+
 const SELECT_RECLAMO = `
-  SELECT c.id_reclamo, c.id_registro, c.motivo, c.estado, c.respuesta, c.fecha_creacion, c.fecha_respuesta,
+  SELECT v.id_cliente AS id_dueno, c.id_reclamo, c.id_registro, c.motivo, c.estado, c.respuesta, c.fecha_creacion, c.fecha_respuesta,
          r.placa, tv.id_tipo, tv.nombre AS tipo, r.minutos, r.valor_calculado::float AS valor,
          r.fecha_ingreso, r.fecha_salida, p.nombre AS sede, e.id_parqueadero,
          u.nombre AS cliente, a.nombre AS administrador
@@ -326,7 +335,7 @@ const SELECT_RECLAMO = `
 export async function misReclamos(idCliente: number) {
   try {
     const { rows } = await pool.query(`${SELECT_RECLAMO} WHERE c.id_cliente = $1 ORDER BY c.fecha_creacion DESC LIMIT 100`, [idCliente]);
-    return rows;
+    return rows.map(({ id_dueno, ...r }) => (id_dueno === idCliente ? r : { ...r, placa: ocultarPlaca(r.placa) }));
   } catch (e) {
     if ((e as { code?: string }).code === "42P01") return [];
     throw e;

@@ -1566,3 +1566,15 @@ button.cupo:hover { background: var(--superficie-2); }
 .bienvenida-google .ingreso-google { margin-top: 0; }
 /* Cuenta nueva de Google: queda solo la autorización de datos. */
 .bienvenida-acciones:has(.google-autorizacion) > .boton { display: none; }
+
+/* La columna de acciones queda a la vista aunque la tabla sea más ancha que la
+   pantalla: antes había que deslizar para llegar a «Inactivar» o «Cobrar de nuevo». */
+@media (min-width: 561px) {
+  .tabla tbody tr { background: var(--superficie); }
+  /* Opaco: el texto que pasa por debajo de la columna fija no se transparenta. */
+  .tabla tbody tr:nth-child(even) { background: linear-gradient(var(--fila-par), var(--fila-par)), var(--superficie); }
+  .tabla tbody tr:hover { background: var(--superficie-2); }
+  .tabla td.accion, .tabla td.celda-acciones { position: sticky; right: 0; background: inherit; box-shadow: -8px 0 8px -8px rgb(0 0 0 / 0.6); }
+  .tabla-usuarios th, .tabla-usuarios td { padding-inline: 8px; }
+  .tabla-usuarios th:first-child, .tabla-usuarios td:first-child { padding-left: 16px; }
+}

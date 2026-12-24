@@ -73,11 +73,37 @@ const COLUMNA: Record<string, string> = {
 };
 
 /**
+ * Cuánto cambia el recaudo de la sede con cada evento. Una anulación o una
+ * corrección resta lo que devuelve; sin eso el resumen quedaría por encima de lo
+ * que de verdad se cobró.
+ */
+export function cambioDeRecaudo(e: Pick<Evento, "tipo" | "datos">): number | null {
+  const numero = (v: unknown) => (v != null && Number.isFinite(Number(v)) ? Number(v) : null);
+  const valor = numero(e.datos?.valor);
+  switch (e.tipo) {
+    case "SALIDA":
+    case "COBRO_NUEVO":
+      return valor;
+    case "ANULAR_PAGO":
+      return valor === null ? null : -valor;
+    case "CORREGIR_COBRO": {
+      const devolucion = numero(e.datos?.devolucion);
+      return devolucion === null ? null : -devolucion;
+    }
+    default:
+      return null;
+  }
+}
+
+/** Errores de datos de PostgreSQL (clases 22 y 23): el mismo mensaje fallará siempre. */
+export const esErrorDeDatos = (e: unknown) => /^2[23]/.test(String((e as { code?: string })?.code ?? ""));
+
+/**
  * Registra el evento y actualiza la proyección en una sola transacción.
  * Devuelve false si el evento ya se había procesado (duplicado).
  */
 export async function procesar(e: Evento, instancia: string): Promise<boolean> {
-  const valor = e.tipo === "SALIDA" && e.datos && Number.isFinite(Number(e.datos.valor)) ? Number(e.datos.valor) : null;
+  const valor = cambioDeRecaudo(e);
   const client = await pool.connect();
   try {
     await client.query("BEGIN");
@@ -92,12 +118,12 @@ export async function procesar(e: Evento, instancia: string): Promise<boolean> {
       return false;
     }
     const columna = COLUMNA[e.tipo];
-    if (columna && e.sede) {
+    if (e.sede && (columna || valor !== null)) {
       await client.query(
-        `INSERT INTO resumen_sede_dia (id_parqueadero, fecha, ${columna}, recaudo)
-         VALUES ($1, ($2::timestamptz AT TIME ZONE '${ZONA}')::date, 1, COALESCE($3, 0))
+        `INSERT INTO resumen_sede_dia (id_parqueadero, fecha, ${columna ? `${columna}, ` : ""}recaudo)
+         VALUES ($1, ($2::timestamptz AT TIME ZONE '${ZONA}')::date, ${columna ? "1, " : ""}COALESCE($3, 0))
          ON CONFLICT (id_parqueadero, fecha)
-         DO UPDATE SET ${columna} = resumen_sede_dia.${columna} + 1,
+         DO UPDATE SET ${columna ? `${columna} = resumen_sede_dia.${columna} + 1,` : ""}
                        recaudo = resumen_sede_dia.recaudo + COALESCE($3, 0)`,
         [e.sede, e.fecha, valor]
       );

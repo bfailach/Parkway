@@ -77,11 +77,17 @@ export async function actualizar(id: number, body: Record<string, unknown>, idAd
     "EDITAR_USUARIO",
     "usuario",
     async (client) => {
+      // Primero las filas de los administradores y después la del usuario, siempre
+      // en ese orden: al revés, dos administradores que se editan entre sí se
+      // bloquean mutuamente.
+      const administradores = await usuarioRepository.contarAdministradoresActivos(client);
       const anterior = await usuarioRepository.bloquear(client, id);
       if (!anterior) throw notFound("El usuario no existe");
-      const motivo = motivoRechazoCambio(idAdmin, anterior, d, await usuarioRepository.contarAdministradoresActivos(client));
+      const motivo = motivoRechazoCambio(idAdmin, anterior, d, administradores);
       if (motivo) throw conflict(motivo);
       await usuarioRepository.actualizar(client, id, d, hash);
+      // Una contraseña nueva cierra las sesiones abiertas con la anterior.
+      if (hash) await usuarioRepository.cerrarSesiones(client, id);
       const reservas = await aplicarEfectos(client, id, d);
       return { anterior, reservas };
     },
@@ -110,14 +116,10 @@ export async function cambiarEstado(id: number, estado: unknown, idAdmin: number
     "ESTADO_USUARIO",
     "usuario",
     async (client) => {
+      const administradores = await usuarioRepository.contarAdministradoresActivos(client);
       const anterior = await usuarioRepository.bloquear(client, id);
       if (!anterior) throw notFound("El usuario no existe");
-      const motivo = motivoRechazoCambio(
-        idAdmin,
-        anterior,
-        { rol: anterior.rol, estado: nuevo },
-        await usuarioRepository.contarAdministradoresActivos(client)
-      );
+      const motivo = motivoRechazoCambio(idAdmin, anterior, { rol: anterior.rol, estado: nuevo }, administradores);
       if (motivo) throw conflict(motivo);
       await usuarioRepository.cambiarEstado(client, id, nuevo);
       const reservas = await aplicarEfectos(client, id, { rol: anterior.rol, estado: nuevo });

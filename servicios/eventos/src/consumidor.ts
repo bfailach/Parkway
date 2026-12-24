@@ -1,5 +1,5 @@
 import amqp, { Channel, ChannelModel, ConsumeMessage } from "amqplib";
-import { Evento, procesar } from "./db";
+import { esErrorDeDatos, Evento, procesar } from "./db";
 
 /**
  * Consumidor de eventos de dominio.
@@ -14,7 +14,7 @@ import { Evento, procesar } from "./db";
  *   réplica muere antes, RabbitMQ entrega el mensaje a otra.
  * - Idempotencia: un evento repetido (entrega "al menos una vez") se
  *   reconoce por su id y no se cuenta dos veces.
- * - Mensajes inválidos van a la cola de mensajes muertos (DLQ) para revisión.
+ * - Mensajes inválidos, o que la base rechaza por sus datos, van a la cola de mensajes muertos (DLQ) para revisión.
  * - Si la base del servicio falla, el mensaje vuelve a la cola y se reintenta.
  */
 export const EXCHANGE = "parkway.eventos";
@@ -77,6 +77,13 @@ export function iniciarConsumidor(url: string, instancia: string) {
           else metricas.duplicados += 1;
           ch.ack(msg);
         } catch (error) {
+          if (esErrorDeDatos(error)) {
+            // Reintentarlo no lo arregla y ocuparía un lugar de la cola para siempre.
+            metricas.rechazados += 1;
+            log(instancia, `evento ${evento.id} con datos inválidos, a la DLQ: ${(error as Error).message}`);
+            ch.nack(msg, false, false);
+            return;
+          }
           // Falla transitoria (por ejemplo, la base del servicio): se espera y
           // el mensaje vuelve a la cola para otro intento.
           metricas.reintentos += 1;

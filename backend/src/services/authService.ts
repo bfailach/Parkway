@@ -1,3 +1,4 @@
+import { randomBytes } from "crypto";
 import bcrypt from "bcryptjs";
 import { SignOptions } from "jsonwebtoken";
 import { firmarToken } from "../distribuido/llaves";
@@ -7,11 +8,16 @@ import * as usuarioRepository from "../repositories/usuarioRepository";
 import { badRequest, unauthorized, forbidden } from "../errors/AppError";
 import { JWT_SECRET, UsuarioToken } from "../middlewares/auth";
 import { validarCuenta } from "../validators/clienteValidator";
+import { olvidarFallos, registrarFallo, verificarIntentos } from "./intentosService";
 import * as google from "./googleService";
 import * as recuperacion from "./recuperacionService";
 
+// Hash de una contraseña que nadie tiene. Se compara cuando el correo no existe,
+// para que la respuesta tarde lo mismo y no revele qué correos están registrados.
+const HASH_FALSO = bcrypt.hashSync(randomBytes(24).toString("hex"), 10);
+
 /** Iniciar sesión. */
-export async function iniciarSesion(correo: unknown, contrasena: unknown) {
+export async function iniciarSesion(correo: unknown, contrasena: unknown, ip = "") {
   const errores: Record<string, string> = {};
   const c = String(correo ?? "").trim();
   const p = String(contrasena ?? "");
@@ -20,13 +26,18 @@ export async function iniciarSesion(correo: unknown, contrasena: unknown) {
   if (!p) errores.contrasena = "La contraseña es obligatoria";
   if (Object.keys(errores).length) throw badRequest("Revise los campos del formulario", errores);
 
+  const cuenta = c.toLowerCase();
+  await verificarIntentos(cuenta, ip);
   const usuario = await usuarioRepository.buscarPorCorreo(c);
+  const coincide = await bcrypt.compare(p, usuario?.contrasena_hash ?? HASH_FALSO);
   // Mismo mensaje si el correo no existe o la contraseña falla, para no
   // revelar qué correos están registrados.
-  if (!usuario || !(await bcrypt.compare(p, usuario.contrasena_hash))) {
+  if (!usuario || !coincide) {
+    await registrarFallo(cuenta, ip);
     throw unauthorized("Correo o contraseña incorrectos");
   }
   if (usuario.estado !== "ACTIVO") throw forbidden("El usuario está inactivo o bloqueado");
+  await olvidarFallos(cuenta, ip);
 
   return emitirSesion(usuario);
 }

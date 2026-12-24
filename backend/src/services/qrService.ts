@@ -2,6 +2,7 @@ import { createHash } from "crypto";
 import jwt from "jsonwebtoken";
 import QRCode from "qrcode";
 import { badRequest, conflict, forbidden, notFound } from "../errors/AppError";
+import { secretoInterno } from "../distribuido/llaves";
 import { JWT_SECRET, UsuarioToken } from "../middlewares/auth";
 import * as catalogoRepository from "../repositories/catalogoRepository";
 import * as vehiculoRepository from "../repositories/vehiculoRepository";
@@ -35,7 +36,7 @@ const TIPO = "QR_INGRESO";
 const TIPO_PASE = "QR_PASE";
 export const minutosQr = () => Math.min(Math.max(Number(process.env.QR_MINUTOS) || 2, 1), 60);
 const MINUTOS_PASE = 5;
-const llave = () => createHash("sha256").update(`parkway-qr:${process.env.QR_SECRET || JWT_SECRET()}`).digest();
+const llave = () => createHash("sha256").update(`parkway-qr:${process.env.QR_SECRET || secretoInterno(JWT_SECRET())}`).digest();
 
 export interface SedeQr {
   sede: number;

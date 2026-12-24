@@ -10,6 +10,8 @@ const MENSAJES_DUPLICADO: Record<string, string> = {
   vehiculo_pkey: "Ese vehículo ya está registrado",
   uq_pago_referencia: "Esa referencia ya se registró en otro pago",
   ux_pago_aprobado_por_registro: "Este registro ya tiene un pago aprobado",
+  ux_reserva_activa_por_placa: "El vehículo ya tiene una reserva activa",
+  ux_reserva_activa_por_espacio: "El espacio ya fue reservado por otro vehículo",
   comprobante_numero_key: "El número de comprobante ya existe; intente de nuevo",
 };
 
@@ -45,7 +47,21 @@ export function errorHandler(err: unknown, _req: Request, res: Response, _next: 
     return res.status(err.status).json({ error: err.message, detalles: err.detalles });
   }
 
+  // JSON mal formado o demasiado grande (express.json): es un error de quien envía.
+  const http = err as { type?: string; status?: number };
+  if (http?.type?.startsWith("entity.") || http?.type?.startsWith("encoding.") || http?.type === "charset.unsupported") {
+    return res.status(http.status ?? 400).json({ error: http.status === 413 ? "Los datos enviados son demasiado grandes" : "El cuerpo de la petición no es JSON válido" });
+  }
+
   const pgError = err as { code?: string; constraint?: string };
+  // Interbloqueo o conflicto de serialización: PostgreSQL revirtió esta operación para dejar pasar la otra.
+  if (pgError?.code === "40P01" || pgError?.code === "40001") {
+    return res.status(409).json({ error: "Otra persona cambió estos datos al mismo tiempo. Intente de nuevo." });
+  }
+  // Un número fuera de rango, un texto demasiado largo o un valor con otro formato.
+  if (["22P02", "22003", "22001", "22007", "22008"].includes(pgError?.code ?? "")) {
+    return res.status(400).json({ error: "Alguno de los datos enviados no tiene un formato válido" });
+  }
   if (pgError?.code === "23505") {
 
     const CAMPO: Record<string, string> = {

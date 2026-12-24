@@ -54,16 +54,24 @@ const CONSULTA_TOPES = `SELECT DISTINCT ON (t.id_tipo, t.sello_oro)
         WHERE t.vigente_desde <= CURRENT_DATE
         ORDER BY t.id_tipo, t.sello_oro, t.vigente_desde DESC`;
 
-async function listarTopesDe(db: Pick<PoolClient, "query">): Promise<Tope[]> {
+type Db = Pick<PoolClient, "query">;
+
+async function listarTopesDe(db: Db): Promise<Tope[]> {
   const { rows } = await db.query(CONSULTA_TOPES);
   return rows.length ? rows : TOPES_DECRETO_026;
 }
 
 /** Topes vigentes hoy, uno por tipo de vehículo y certificación. */
-export async function listarTopes(): Promise<Tope[]> {
+export async function listarTopes(db?: Db): Promise<Tope[]> {
+  // En una transacción, un error (tabla sin migrar) la dejaría inservible: el
+  // SAVEPOINT permite seguir con los topes definidos en código.
+  if (db) await db.query("SAVEPOINT listar_topes");
   try {
-    return await listarTopesDe(pool);
+    const topes = await listarTopesDe(db ?? pool);
+    if (db) await db.query("RELEASE SAVEPOINT listar_topes");
+    return topes;
   } catch (e) {
+    if (db) await db.query("ROLLBACK TO SAVEPOINT listar_topes");
     if (esTablaFaltante(e)) return TOPES_DECRETO_026;
     throw e;
   }
@@ -148,16 +156,16 @@ export async function tarifasFueraDeTope() {
 let cacheTopes: { topes: Tope[]; en: number } | null = null;
 const cacheSello = new Map<number, { sello: boolean; en: number }>();
 
-async function topesVigentes(): Promise<Tope[]> {
-  if (!cacheTopes || Date.now() - cacheTopes.en > 10 * 60_000) cacheTopes = { topes: await listarTopes(), en: Date.now() };
+async function topesVigentes(db?: Db): Promise<Tope[]> {
+  if (!cacheTopes || Date.now() - cacheTopes.en > 10 * 60_000) cacheTopes = { topes: await listarTopes(db), en: Date.now() };
   return cacheTopes.topes;
 }
 
-async function selloOroDe(idParqueadero: number): Promise<boolean> {
+async function selloOroDe(idParqueadero: number, db: Db = pool): Promise<boolean> {
   const c = cacheSello.get(idParqueadero);
   if (c && Date.now() - c.en < 60_000) return c.sello;
   // to_jsonb: funciona aunque la base no tenga la columna (sin migración = sin Sello Oro).
-  const { rows } = await pool.query(
+  const { rows } = await db.query(
     `SELECT COALESCE((to_jsonb(p)->>'sello_oro')::boolean, false) AS sello FROM parqueadero p WHERE id_parqueadero = $1`,
     [idParqueadero]
   );
@@ -171,9 +179,20 @@ export function olvidarSello(idParqueadero: number) {
   cacheSello.delete(idParqueadero);
 }
 
-/** Tope por minuto vigente para un tipo de vehículo en una sede. */
-export async function topeMinuto(idParqueadero: number, idTipo: number): Promise<number | null> {
-  const [topes, sello] = await Promise.all([topesVigentes(), selloOroDe(idParqueadero)]);
+/** Olvida todo lo guardado en caché. Solo para pruebas. */
+export function olvidarTopes() {
+  cacheTopes = null;
+  cacheSello.clear();
+}
+
+/**
+ * Tope por minuto vigente para un tipo de vehículo en una sede. Dentro de una
+ * transacción pase su conexión en `db`: pedir otra al pool mientras se retiene
+ * una lo agota cuando varias salidas coinciden con la caché vencida.
+ */
+export async function topeMinuto(idParqueadero: number, idTipo: number, db?: Db): Promise<number | null> {
+  const topes = await topesVigentes(db);
+  const sello = await selloOroDe(idParqueadero, db);
   return topes.find((t) => t.id_tipo === Number(idTipo) && t.sello_oro === sello)?.valor_minuto ?? null;
 }
 

@@ -148,6 +148,11 @@ export async function actualizar(client: PoolClient, id: number, d: DatosUsuario
   );
 }
 
+/** Las sesiones emitidas antes de este segundo dejan de valer (el "iat" de los tokens va en segundos). */
+export async function cerrarSesiones(client: PoolClient, id: number) {
+  await client.query(`UPDATE usuario SET sesiones_desde = date_trunc('second', now()) WHERE id_usuario = $1`, [id]);
+}
+
 export async function cambiarEstado(client: PoolClient, id: number, estado: string) {
   await client.query(`UPDATE usuario SET estado = $2 WHERE id_usuario = $1`, [id, estado]);
 }

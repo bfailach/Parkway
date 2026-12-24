@@ -19,6 +19,8 @@ COPY --from=compilacion /app/backend/package.json backend/
 COPY --from=compilacion /app/backend/node_modules backend/node_modules
 COPY --from=compilacion /app/backend/dist backend/dist
 COPY --from=compilacion /app/frontend/dist frontend/dist
+# Scripts que el servidor aplica al arrancar sobre una base de una versión anterior.
+COPY database/*.sql database/
 USER node
 EXPOSE 3000
 HEALTHCHECK --interval=10s --timeout=3s --retries=3 CMD wget -qO- http://localhost:3000/api/health || exit 1

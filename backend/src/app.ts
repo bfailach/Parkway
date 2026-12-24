@@ -17,6 +17,20 @@ import { saludDistribuida } from "./distribuido/salud";
 /** Configuración de la aplicación Express (separada de index.ts para poder probarla). */
 export const app = express();
 
+// Cuántos proxies propios hay delante (gateway o Render). Con 0, la dirección
+// del cliente es la de la conexión y se ignora X-Forwarded-For, que cualquiera
+// puede escribir.
+app.set("trust proxy", Number(process.env.PROXIES_CONFIABLES) || 0);
+app.disable("x-powered-by");
+
+// El gateway agrega estas cabeceras; en el despliegue de un solo nodo no hay gateway.
+app.use((_req, res, next) => {
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("X-Frame-Options", "DENY");
+  res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+  next();
+});
+
 app.use(cors());
 app.use(express.json());
 

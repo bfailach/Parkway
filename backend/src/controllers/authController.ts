@@ -3,7 +3,7 @@ import * as authService from "../services/authService";
 import { AuthenticatedRequest } from "../middlewares/auth";
 
 export const postLogin = asyncHandler(async (req, res) => {
-  res.json(await authService.iniciarSesion(req.body?.correo, req.body?.contrasena));
+  res.json(await authService.iniciarSesion(req.body?.correo, req.body?.contrasena, req.ip));
 });
 
 export const getMe = asyncHandler<AuthenticatedRequest>(async (req, res) => {

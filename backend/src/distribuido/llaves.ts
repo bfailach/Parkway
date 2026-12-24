@@ -21,10 +21,13 @@ let cargada = false;
 let privada: KeyObject | null = null;
 let publica: KeyObject | null = null;
 let kid = "";
+let secretoDerivado = "";
 
 function leerPem(): string | null {
   const archivo = process.env.JWT_PRIVATE_KEY_FILE;
-  if (archivo && fs.existsSync(archivo)) return fs.readFileSync(archivo, "utf8");
+  // Si se configuró un archivo y no está, readFileSync falla: es mejor no
+  // arrancar que volver sin avisar a la firma con un secreto compartido.
+  if (archivo) return fs.readFileSync(archivo, "utf8");
   const texto = process.env.JWT_PRIVATE_KEY;
   return texto ? texto.replace(/\\n/g, "\n") : null;
 }
@@ -35,6 +38,7 @@ function cargar() {
   const pem = leerPem();
   if (!pem) return;
   privada = createPrivateKey(pem);
+  secretoDerivado = createHash("sha256").update("parkway-interno:").update(privada.export({ type: "pkcs8", format: "der" })).digest("hex");
   publica = createPublicKey(privada);
   const jwk = publica.export({ format: "jwk" }) as { crv: string; kty: string; x: string; y: string };
   // Huella de la llave según RFC 7638: identifica la llave sin revelar nada.
@@ -53,12 +57,39 @@ export function firmarToken(payload: object, secreto: string, expiresIn: SignOpt
   return jwt.sign(payload, secreto, { algorithm: "HS256", expiresIn });
 }
 
-/** Verifica un token ES256 (con la llave pública) o HS256 (con el secreto). Lanza si no es válido. */
+/**
+ * Secreto para los demás HMAC del servidor (código QR y códigos de
+ * recuperación). Con llave privada se deriva de ella, así que no depende de
+ * JWT_SECRET; sin ella es el mismo secreto de las sesiones.
+ */
+export function secretoInterno(secreto: string): string {
+  cargar();
+  return privada ? secretoDerivado : secreto;
+}
+
+/** Secretos que aparecen en este repositorio: cualquiera los conoce. */
+const SECRETOS_PUBLICOS = ["dev-secret", "cambia-este-secreto", "solo-para-tokens-antiguos"];
+
+/** Motivo por el que la firma de tokens no es segura, o null si lo es. */
+export function problemaDeFirma(secreto: string): string | null {
+  cargar();
+  if (privada) return null;
+  if (SECRETOS_PUBLICOS.includes(secreto)) return "JWT_SECRET no está definido o es el valor de ejemplo del repositorio: cualquiera podría firmar una sesión de administrador";
+  if (secreto.length < 16) return "JWT_SECRET es demasiado corto (mínimo 16 caracteres)";
+  return null;
+}
+
+/**
+ * Verifica un token y lanza si no es válido. Solo se acepta el algoritmo con
+ * el que este servidor firma: con llave ES256 configurada, un token HS256 se
+ * rechaza aunque su secreto coincida. Aceptar los dos permitiría falsificar
+ * sesiones a quien conozca JWT_SECRET.
+ */
 export function verificarToken(token: string, secreto: string): JwtPayload {
   cargar();
   const cabecera = jwt.decode(token, { complete: true })?.header;
-  if (cabecera?.alg === "ES256") {
-    if (!publica || cabecera.kid !== kid) throw new Error("Llave de firma desconocida");
+  if (publica) {
+    if (cabecera?.alg !== "ES256" || cabecera.kid !== kid) throw new Error("Llave de firma desconocida");
     return jwt.verify(token, publica, { algorithms: ["ES256"] }) as JwtPayload;
   }
   // Se fija el algoritmo para evitar ataques de confusión de algoritmos.

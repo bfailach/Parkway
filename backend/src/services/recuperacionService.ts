@@ -2,6 +2,7 @@ import crypto from "crypto";
 import bcrypt from "bcryptjs";
 import { pool } from "../db/pool";
 import { AppError, badRequest } from "../errors/AppError";
+import { secretoInterno } from "../distribuido/llaves";
 import { JWT_SECRET } from "../middlewares/auth";
 import * as repo from "../repositories/recuperacionRepository";
 import { transactionManager } from "../transactions/transactionManager";
@@ -26,7 +27,7 @@ const MAX_POR_HORA = 5;
 const MAX_POR_DIA = 10;
 
 const huella = (...partes: string[]) =>
-  crypto.createHmac("sha256", JWT_SECRET()).update(["recuperacion", ...partes].join("|")).digest("hex");
+  crypto.createHmac("sha256", secretoInterno(JWT_SECRET())).update(["recuperacion", ...partes].join("|")).digest("hex");
 
 export const configuracion = () => ({ habilitada: correoHabilitado() });
 
