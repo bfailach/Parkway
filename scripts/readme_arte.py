@@ -95,18 +95,18 @@ def parrafo(s, x, y, cuerpo, color, ancho, interlinea, fuente=TEXTO):
 
 # --- Tema oscuro (frontend/src/styles.css) -----------------------------------
 
-NEGRO = "#000000"
-SUPERFICIE = "#0f1217"
-SUPERFICIE_2 = "#171b21"
-SUPERFICIE_3 = "#222831"
+NEGRO = "#0b0d10"
+SUPERFICIE = "#16191e"
+SUPERFICIE_2 = "#1f242b"
+SUPERFICIE_3 = "#2f3641"
 TINTA = "#f2f4f5"
 TINTA_2 = "#a7b0ba"
 AMARILLO = "#f5c518"
 ACENTO = "#2f7bea"
 RELLENO = "#2266cc"
 LIBRE = "#3ddc97"
-OCUPADO = "#ff4d5e"
-RESERVADO = "#4b90f5"
+OCUPADO = "#a7b0ba"
+RESERVADO = "#6ea8ff"
 LINEA = 'stroke="#fff" stroke-opacity="0.8" stroke-width="2"'
 PAPEL = "#f4f4f1"
 
@@ -147,7 +147,7 @@ def plaza(codigo, estado, x, y, w, h, numero=None):
     color = {"libre": LIBRE, "ocupado": OCUPADO, "reservado": RESERVADO}[estado]
     piezas = []
     if estado == "ocupado":
-        piezas.append(rect(x, y, w, h, OCUPADO, 0, 'fill-opacity="0.18"'))
+        piezas.append(rect(x, y, w, h, SUPERFICIE_3, 0))
     piezas.append(rect(x, y + h - 7, w, 7, color, 0))
     piezas.append(texto(codigo, x + 12, y + 28, 22, TINTA if estado == "libre" else TINTA_2, CODIGO))
     if numero:
@@ -203,8 +203,8 @@ def portada():
     piezas = [
         f'<image href="data:image/jpeg;base64,{maqueta}" width="{w}" height="{h}"/>',
         # Velo detrás del texto, como en la portada de la app.
-        '<linearGradient id="velo"><stop offset="0" stop-color="#000" stop-opacity="0.85"/>'
-        '<stop offset="0.55" stop-color="#000" stop-opacity="0"/></linearGradient>',
+        f'<linearGradient id="velo"><stop offset="0" stop-color="{NEGRO}" stop-opacity="0.85"/>'
+        f'<stop offset="0.55" stop-color="{NEGRO}" stop-opacity="0"/></linearGradient>',
         f'<rect width="{w}" height="{h}" fill="url(#velo)"/>',
         marca(56, 48, 44),
         texto("PARQUEA SIN", 54, 320, 112, TINTA, CIFRA),
@@ -220,13 +220,13 @@ def roles():
     w = 1280
     cw, ch = (w - 2 * margen - hueco) / 2, 316
     fichas = [
-        ("VISITANTE", "Ve los cupos libres de cada sede y calcula cuánto pagaría, sin crear una cuenta.",
+        ("Visitante", "Ve los cupos libres de cada sede y calcula cuánto pagaría, sin crear una cuenta.",
          ["Cómo funciona", "Cupos", "Tarifas"]),
-        ("CLIENTE", "Reserva un espacio por 30 minutos y sigue el tiempo y el valor de su visita.",
+        ("Cliente", "Reserva un espacio por 30 minutos y sigue el tiempo y el valor de su visita.",
          ["Mi parqueo", "Mis vehículos", "Cupos por sede", "Mi historial", "Notificaciones"]),
-        ("OPERADOR", "Registra ingresos con la placa o con QR, asigna el espacio y cobra la salida.",
+        ("Operador", "Registra ingresos con la placa o con QR, asigna el espacio y cobra la salida.",
          ["Disponibilidad", "Registrar ingreso", "En el parqueadero", "Reservas", "Historial"]),
-        ("ADMINISTRADOR", "Configura sedes, tarifas, horarios y usuarios, y revisa pagos y reportes.",
+        ("Administrador", "Configura sedes, tarifas, horarios y usuarios, y revisa pagos y reportes.",
          ["Sedes", "Pagos", "Usuarios", "Reportes", "Bitácora", "Red neuronal"]),
     ]
     piezas = []
@@ -238,15 +238,15 @@ def roles():
         piezas.append(parrafo(descripcion, x + 30, y + 114, 20, TINTA_2, 320, 28))
         piezas.append(pestanas(pantallas, x + 30, y + ch - 106, cw - 60))
         dx, dy, dw = x + cw - 30 - 190, y + 34, 190    # la pieza de la app que más usa cada rol
-        if titulo == "VISITANTE":
+        if titulo == "Visitante":
             piezas.append(texto("Automóviles", dx, dy + 16, 18, TINTA_2, MEDIO))
             piezas.append(texto("6", dx - 2, dy + 122, 112, LIBRE, CIFRA))
             piezas.append(texto("cupos libres", dx + 62, dy + 96, 18, TINTA_2))
             piezas.append(texto("de 29", dx + 62, dy + 120, 18, TINTA_2))
             piezas.append(barra(dx, dy + 144, dw, 22 / 29))
-        elif titulo == "CLIENTE":
+        elif titulo == "Cliente":
             piezas.append(fila_plazas([("A-05", "reservado", "ABC 123")], dx + 40, dy, 150, 150))
-        elif titulo == "OPERADOR":
+        elif titulo == "Operador":
             piezas.append(rect(dx - 6, dy + 24, dw + 12, dw * 0.37 + 12, "none", 8, f'stroke="{ACENTO}" stroke-width="3"'))
             piezas.append(placa("BOG 777", dx, dy + 30, dw))
         else:
@@ -254,7 +254,7 @@ def roles():
             paso = dw / len(horas)
             for j, v in enumerate(horas):
                 alto = 120 * v
-                piezas.append(rect(dx + j * paso, dy + 120 - alto, paso - 6, alto, AMARILLO if v == max(horas) else ACENTO, 2))
+                piezas.append(rect(dx + j * paso, dy + 120 - alto, paso - 6, alto, TINTA if v == max(horas) else ACENTO, 2))
             piezas.append(texto("Ocupación por hora", dx, dy + 146, 17, TINTA_2, MEDIO))
     alto = 2 * margen + 2 * ch + hueco
     return svg(w, int(alto), "Un panel para cada rol: visitante, cliente, operador y administrador, con sus pantallas", piezas)
@@ -267,10 +267,10 @@ def visita():
     cw = (w - 2 * margen - 3 * hueco) / 4
     arte, ch = 214, 424
     pasos = [
-        ("LLEGA", ["Valida la placa", "Reconoce el vehículo", "Busca su reserva"]),
-        ("ENTRA", ["Toma el espacio reservado", "o el primero libre", "y abre el registro"]),
-        ("PARQUEA", ["Nadie más puede ocuparlo", "El valor corre en pantalla", "con la tarifa de la sede"]),
-        ("PAGA", ["Cierra el registro", "Libera el espacio", "Emite el comprobante"]),
+        ("Llega", ["Valida la placa", "Reconoce el vehículo", "Busca su reserva"]),
+        ("Entra", ["Toma el espacio reservado", "o el primero libre", "y abre el registro"]),
+        ("Parquea", ["Nadie más puede ocuparlo", "El valor corre en pantalla", "con la tarifa de la sede"]),
+        ("Paga", ["Cierra el registro", "Libera el espacio", "Emite el comprobante"]),
     ]
     piezas = []
     for i, (titulo, lineas) in enumerate(pasos):
