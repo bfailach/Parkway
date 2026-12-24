@@ -164,7 +164,7 @@ function Rig({ control, plazas, dist }: { control: MutableRefObject<ControlEscen
     const { cam, look, off } = tmp;
     const vertical = size.width / size.height < 0.9;
     const ajuste = Math.min(1.8, Math.max(1, 1.25 / (size.width / size.height))); // aleja la cámara en pantallas angostas
-    const p = c.modo === "historia" ? c.progreso : c.modo === "portada" || c.modo === "centrada" ? 0 : 1;
+    const p = c.modo === "historia" ? c.progreso : c.modo === "portada" || c.modo === "centrada" || c.modo === "giro" ? 0 : 1;
     const [cx, cy, cz] = dist.centro;
     const E = dist.extension;
 
@@ -181,7 +181,13 @@ function Rig({ control, plazas, dist }: { control: MutableRefObject<ControlEscen
     const rx = reducido ? 0 : c.raton.x;
     const ry = reducido ? 0 : c.raton.y;
 
-    if (c.modo === "portada" || c.modo === "centrada") {
+    if (c.modo === "giro") {
+      // Una vuelta completa cada 90 segundos, con la maqueta entera a la vista.
+      const ang = 2.2 + (reducido ? 0 : (t * Math.PI * 2) / 90);
+      const r = E * 1.45 * Math.min(2.8, Math.max(1, 1.2 / (size.width / size.height)));
+      cam.set(cx + Math.cos(ang) * r, cy + r * 0.52, cz + Math.sin(ang) * r);
+      look.set(cx, cy * 0.6, cz);
+    } else if (c.modo === "portada" || c.modo === "centrada") {
       // Vuelo lento alrededor de la maqueta.
       const ang = (vertical ? 2.2 : 2.35) + (reducido ? 0 : Math.sin(t * 0.07) * 0.22) + rx * 0.12;
       // En el modo centrado la cámara se aleja más en lienzos angostos para que la maqueta quepa entera.

@@ -1325,6 +1325,7 @@ body { padding-left: var(--zona-izquierda); padding-right: var(--zona-derecha); 
 
 /* Inicio de sesión con Google */
 .ingreso-google { margin-top: 16px; display: grid; gap: 12px; }
+.ingreso-google[hidden] { display: none; }
 .separador-o { display: flex; align-items: center; gap: 12px; color: var(--tinta-3); font-size: var(--letra-ayuda); }
 .separador-o::before, .separador-o::after { content: ""; flex: 1; height: 1px; background: var(--borde, rgba(255, 255, 255, 0.12)); }
 .google-boton { position: relative; }
@@ -1551,7 +1552,11 @@ button.cupo:hover { background: var(--superficie-2); }
 .bienvenida {
   min-height: calc(100svh - var(--zona-abajo)); display: flex; flex-direction: column;
   padding: calc(12px + var(--zona-arriba)) 24px 24px; background: var(--negro);
+  position: relative; isolation: isolate;
 }
+/* La maqueta de la web, muy tenue y sin recibir toques. */
+.bienvenida-maqueta { position: fixed; inset: 0; z-index: -1; opacity: 0.35; pointer-events: none; animation: maqueta-aparecer 1.6s both; }
+@keyframes maqueta-aparecer { from { opacity: 0; } }
 .bienvenida-controles { align-self: flex-end; }
 .bienvenida-marca { margin: auto 0; padding: 24px 0; display: grid; justify-items: center; text-align: center; }
 .bienvenida-marca .senal-p { width: 96px; height: 96px; margin-bottom: 24px; }
