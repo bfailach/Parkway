@@ -28,12 +28,18 @@ import { cerrarRabbit, conectarRabbit } from "./distribuido/rabbitmq";
 import { cerrarRedis, conectarRedis, soyLider } from "./distribuido/redis";
 // eslint-disable-next-line import/first
 import { aplicarMigraciones } from "./db/migraciones";
+// eslint-disable-next-line import/first
+import { retirarCuentasPrueba } from "./services/cuentasPrueba";
 
 // Tablas nuevas de la arquitectura distribuida y del cumplimiento normativo en una base
 // anterior (por ejemplo, Render): se aplican solas, una vez por versión del script.
 // El servidor espera a que terminen para no atender con una base a medio
 // actualizar; si la base no responde arranca igual y contesta 503.
-const migraciones = aplicarMigraciones().catch((e) => console.error("No se pudieron aplicar las migraciones", e)); // eslint-disable-line no-console
+const migraciones = aplicarMigraciones()
+  .catch((e) => console.error("No se pudieron aplicar las migraciones", e)) // eslint-disable-line no-console
+  // Antes de atender: las cuentas con contraseña publicada no deben quedar abiertas en producción.
+  .then(() => retirarCuentasPrueba())
+  .catch((e) => console.error("No se pudieron revisar las cuentas de prueba", e)); // eslint-disable-line no-console
 
 const problema = problemaDeFirma(JWT_SECRET());
 if (problema) {

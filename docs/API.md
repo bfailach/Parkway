@@ -42,6 +42,7 @@ encabezado `Authorization: Bearer <token>`.
 | GET | `/api/cliente/actividad?desde=…` | Cliente | Reservas vencidas, pagos anulados, cobros nuevos, ingresos o cobros corregidos y respuestas a sus reclamos |
 | GET | `/api/cliente/ingreso-qr/:token` | Cliente | Sede del QR escaneado y vehículos con los que puede entrar |
 | POST | `/api/cliente/ingreso-qr` | Cliente | Registra su propio ingreso con el QR. Cuerpo: `{"token":"…","placa":"ABC123"}` |
+| GET | `/api/auth/cuentas-prueba` | Público | Usuarios de ejemplo para el ingreso; lista vacía si el servidor no tiene `CUENTAS_PRUEBA=true` |
 | GET | `/api/auth/google/configuracion` | Público | Client ID de Google para el botón, o `null` si no está habilitado |
 | POST | `/api/auth/google` | Público | Inicia sesión con Google. Cuerpo: `{"credencial":"<ID token>"}`; para una cuenta nueva, también `"aceptaTratamiento":true` |
 | GET | `/api/auth/recuperacion/configuracion` | Público | Si la recuperación está activa: `{"habilitada":true}` |

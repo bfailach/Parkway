@@ -818,6 +818,8 @@ export const api = {
   configuracionGoogle: () => request<{ clientId: string | null }>("GET", "/auth/google/configuracion"),
   google: (d: { credencial: string; aceptaTratamiento?: boolean; aceptaComunicaciones?: boolean }) =>
     request<{ token: string; usuario: Usuario }>("POST", "/auth/google", d),
+  // Cuentas de ejemplo para demostraciones; vacío si el servidor no las tiene activas
+  cuentasPrueba: () => request<{ rol: string; correo: string; contrasena: string }[]>("GET", "/auth/cuentas-prueba"),
   // Recuperación de contraseña con un código por correo
   configuracionRecuperacion: () => request<{ habilitada: boolean }>("GET", "/auth/recuperacion/configuracion"),
   pedirCodigo: (correo: string) =>

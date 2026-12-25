@@ -65,6 +65,7 @@ otro entorno deben cambiarse.
 | `QR_MINUTOS` | `2` | Vigencia del QR de entrada; la pantalla del operador lo renueva sola |
 | `PUBLIC_URL` | (la del gateway) | Dirección pública que se pone en el enlace del QR |
 | `GOOGLE_CLIENT_ID` | Client ID del proyecto | Activa Google y deja la creación de cuentas solo con Google; vacío lo oculta y vuelve el formulario con contraseña |
+| `CUENTAS_PRUEBA` | `true` | Usuarios de ejemplo, con contraseñas publicadas. Con `false` no se muestran y se desactivan al arrancar |
 | `MIGRAR_AL_INICIAR` | `true` | Aplica `migracion_distribuida.sql`, `migracion_normativa.sql`, `migracion_recuperacion.sql`, `migracion_integridad.sql` y `migracion_verificacion.sql` al arrancar, una vez por versión |
 
 Con la llave ES256 configurada, el backend **solo** acepta tokens ES256. Un token
