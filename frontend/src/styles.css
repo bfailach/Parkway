@@ -73,28 +73,13 @@
   --curva: cubic-bezier(0.2, 0.8, 0.2, 1);
 
   /* Espacio que ocupan la barra de estado, la muesca y la barra de gestos.
-     En el navegador es cero. */
-  --zona-arriba: 0px;
-  --zona-derecha: 0px;
-  --zona-abajo: 0px;
-  --zona-izquierda: 0px;
-  color-scheme: dark;
-}
-/* La app de Android y la PWA instalada se dibujan de borde a borde. La app
-   necesita su propia clase porque la vista web no informa "standalone". */
-:root.app-nativa {
+     La página usa viewport-fit=cover, así que también cuentan en el
+     navegador: Chrome en Android dibuja debajo de la barra de gestos. */
   --zona-arriba: env(safe-area-inset-top, 0px);
   --zona-derecha: env(safe-area-inset-right, 0px);
   --zona-abajo: env(safe-area-inset-bottom, 0px);
   --zona-izquierda: env(safe-area-inset-left, 0px);
-}
-@media (display-mode: standalone) {
-  :root {
-    --zona-arriba: env(safe-area-inset-top, 0px);
-    --zona-derecha: env(safe-area-inset-right, 0px);
-    --zona-abajo: env(safe-area-inset-bottom, 0px);
-    --zona-izquierda: env(safe-area-inset-left, 0px);
-  }
+  color-scheme: dark;
 }
 
 /* ---------- Accesibilidad ---------- */
