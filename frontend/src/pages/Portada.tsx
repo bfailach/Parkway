@@ -66,6 +66,8 @@ export function Portada({ onIngresar, enSesion }: { onIngresar: () => void; enSe
   const espacios = plano.datos ?? [];
   const objetivo = useMemo(() => plazaAsignada(distribuir(espacios).plazas), [espacios]);
 
+  const [desplazada, setDesplazada] = useState(false);
+
   // Scroll suave y control de la cámara según la sección visible.
   useEffect(() => {
     const reducido = movimientoReducido();
@@ -78,6 +80,7 @@ export function Portada({ onIngresar, enSesion }: { onIngresar: () => void; enSe
     raf = requestAnimationFrame(bucle);
 
     const alDesplazar = () => {
+      setDesplazada(window.scrollY > 8);
       const el = historiaRef.current;
       if (!el) return;
       const r = el.getBoundingClientRect();
@@ -130,7 +133,7 @@ export function Portada({ onIngresar, enSesion }: { onIngresar: () => void; enSe
         <div className="escena-fondo escena-sin-3d" />
       )}
 
-      <header className="portada-barra">
+      <header className={`portada-barra ${desplazada ? "desplazada" : ""}`}>
         <a href="#/" className="marca" aria-label="Parkway, inicio">
           <SenalP pequena />
           Parkway
