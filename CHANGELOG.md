@@ -6,6 +6,10 @@ Aquí están los cambios importantes de Parkway. El formato sigue
 
 ## [Sin publicar]
 
+### Corregido
+
+- En el navegador del celular, la barra inferior siempre queda a la vista. Antes podía quedar por debajo del borde de la pantalla.
+
 ## [1.7.2] - 2026-12-24
 
 ### Seguridad

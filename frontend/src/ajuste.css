@@ -193,9 +193,12 @@
 /* ---------- Celular, tableta y app de Android ---------- */
 @media (max-width: 999px) {
   :root { --alto-barra: 64px; }
-  .app { display: flex; flex-direction: column; }
+  /* La página mide lo que se ve con la barra de direcciones abierta (svh) y
+     solo se desplaza el contenido. Así la barra inferior siempre queda a la
+     vista, sin depender de cómo ubica el navegador lo que va fijo abajo. */
+  .app { display: flex; flex-direction: column; height: 100vh; height: 100svh; min-height: 0; overflow: hidden; }
   .barra {
-    position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: 8px;
+    flex: none; position: relative; z-index: 30; display: flex; align-items: center; gap: 8px;
     padding: calc(8px + var(--zona-arriba)) 16px 8px; background: var(--negro);
   }
   .barra .marca { flex: none; min-height: var(--control); }
@@ -203,9 +206,9 @@
   .barra .selector-sede { flex: 1 1 0; min-width: 0; max-width: 420px; }
   .barra .selector-boton { min-height: var(--control); border-color: transparent; background: none; font-weight: 700; justify-content: flex-start; gap: 12px; }
   .barra .boton-icono { margin-left: auto; }
-  .contenido { flex: 1 1 auto; width: 100%; padding: 8px 16px calc(var(--alto-barra) + 16px + var(--zona-abajo)); }
+  .contenido { flex: 1 1 0; min-height: 0; width: 100%; overflow: hidden auto; padding: 8px 16px 16px; }
   .barra-inferior {
-    position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+    flex: none; position: relative; z-index: 40; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
     height: calc(var(--alto-barra) + var(--zona-abajo)); box-sizing: border-box;
     padding: 7px 8px calc(8px + var(--zona-abajo)); background: var(--superficie); border-top: 1px solid var(--superficie-3);
     /* Capa propia: no se repinta cuando la página cambia o se desplaza */
@@ -219,7 +222,7 @@
   body.con-barra-inferior { padding-bottom: 0; }
   .avisos { bottom: calc(var(--alto-barra) + 16px + var(--zona-abajo)); }
   .aviso-conexion { bottom: calc(var(--alto-barra) + var(--zona-abajo)); padding-bottom: 12px; }
-  .acciones-fijas { bottom: calc(var(--alto-barra) + var(--zona-abajo)); }
+  .acciones-fijas { bottom: 0; }
 
   /* Ventana "Más" */
   .mas-secciones { display: grid; gap: 4px; }
