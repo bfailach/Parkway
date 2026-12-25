@@ -6,6 +6,12 @@ Aquí están los cambios importantes de Parkway. El formato sigue
 
 ## [Sin publicar]
 
+## [1.7.2] - 2026-12-24
+
+### Seguridad
+
+- Las cuentas de ejemplo, que tienen la contraseña publicada, ya no aparecen en el ingreso y se desactivan al arrancar el servidor, salvo que se defina `CUENTAS_PRUEBA=true`. Si el administrador de ejemplo es el único, se conserva y el servidor lo avisa. Las instalaciones locales existentes deben agregar la variable a `backend/.env`.
+
 ## [1.7.1] - 2026-12-24
 
 ### Cambiado
@@ -161,7 +167,8 @@ Primera versión publicada, con la app de Android.
 - **Modo distribuido** con gateway, réplicas, Redis, RabbitMQ y PostgreSQL con réplica.
 - Inicio de sesión con Google, modo claro y opciones de accesibilidad.
 
-[Sin publicar]: https://github.com/bfailach/Parkway/compare/v1.7.1...HEAD
+[Sin publicar]: https://github.com/bfailach/Parkway/compare/v1.7.2...HEAD
+[1.7.2]: https://github.com/bfailach/Parkway/compare/v1.7.1...v1.7.2
 [1.7.1]: https://github.com/bfailach/Parkway/compare/v1.7.0...v1.7.1
 [1.7.0]: https://github.com/bfailach/Parkway/compare/v1.6.0...v1.7.0
 [1.6.0]: https://github.com/bfailach/Parkway/compare/v1.5.0...v1.6.0

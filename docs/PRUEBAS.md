@@ -12,7 +12,7 @@ registros y pagos).
 | --- | --- | --- | --- |
 | Concurrencia | 50 ingresos simultáneos sobre 10 espacios: 10 aceptados, 40 rechazados, sin espacios duplicados | 10 aceptados, 40 rechazados con 409, 10 espacios distintos, bitácora con 10 confirmados y 40 revertidos | Cumple |
 | Rendimiento | Con 100 usuarios concurrentes, p95 de consultas < 2 s y de ingresos < 3 s | p95 de consultas 11 ms, de ingresos 37 ms, 0 errores en 26.600 solicitudes | Cumple |
-| Mantenibilidad | Cobertura de pruebas de al menos 60 % en la capa de servicios | 95,6 % de líneas, 83,8 % de ramas y 90,9 % de funciones, con 178 pruebas | Cumple |
+| Mantenibilidad | Cobertura de pruebas de al menos 60 % en la capa de servicios | 95,6 % de líneas, 83,8 % de ramas y 90,9 % de funciones, con 182 pruebas | Cumple |
 
 ## Concurrencia
 
@@ -115,7 +115,7 @@ para una base local.
 ```bash
 cd backend
 npm test                    # 88 pruebas unitarias, sin base de datos
-npm run test:integracion    # 90 pruebas de integración contra PostgreSQL
+npm run test:integracion    # 94 pruebas de integración contra PostgreSQL
 npm run cobertura           # las 153 y la cobertura de src/services; falla si baja de 60 %
 ```
 
@@ -168,6 +168,6 @@ columna del CSV es una función pequeña, y no todas se ejecutan en las
 pruebas.
 
 **En GitHub.** El flujo `.github/workflows/pruebas.yml` compila el backend y
-corre las 178 pruebas con su cobertura en cada push a `main`, con un
+corre las 182 pruebas con su cobertura en cada push a `main`, con un
 PostgreSQL 16 propio. Si una prueba falla o la cobertura baja de 60 %, el
 flujo queda en rojo.

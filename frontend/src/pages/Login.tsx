@@ -11,12 +11,6 @@ import { RecuperarContrasena } from "../components/RecuperarContrasena";
 
 const Escena = lazy(() => import("../three/Escena"));
 
-const CUENTAS_PRUEBA = [
-  { rol: "Operador", correo: "operador1@parkway.test", contrasena: "Operador123*" },
-  { rol: "Administrador", correo: "admin@parkway.test", contrasena: "Admin123*" },
-  { rol: "Cliente", correo: "cliente1@parkway.test", contrasena: "Cliente123*" },
-];
-
 export function Login({ onIngresar, onVolver, modoInicial = "ingresar" }: { onIngresar: (u: Usuario) => void; onVolver: () => void; modoInicial?: "ingresar" | "crear" }) {
   const [modo, setModo] = useState<"ingresar" | "crear" | "recuperar">(modoInicial);
   const [recuperable, setRecuperable] = useState(false);
@@ -26,12 +20,14 @@ export function Login({ onIngresar, onVolver, modoInicial = "ingresar" }: { onIn
   const [mensaje, setMensaje] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
   const [plano, setPlano] = useState<EspacioMapa[]>([]);
+  const [cuentasPrueba, setCuentasPrueba] = useState<{ rol: string; correo: string; contrasena: string }[]>([]);
   const control = useRef(crearControl("centrada"));
   const webgl = useMemo(soportaWebGL, []);
 
   useEffect(() => {
     api.plano(1).then(setPlano).catch(() => {});
     api.configuracionRecuperacion().then((c) => setRecuperable(c.habilitada)).catch(() => {});
+    api.cuentasPrueba().then(setCuentasPrueba).catch(() => {});
   }, []);
 
   async function enviar(e: FormEvent) {
@@ -116,19 +112,21 @@ export function Login({ onIngresar, onVolver, modoInicial = "ingresar" }: { onIn
             <button type="button" className="enlace" onClick={() => setModo("crear")}>Crea una para reservar</button>
           </p>
 
-          <details className="cuentas-prueba">
-            <summary>Cuentas de prueba</summary>
-            <ul>
-              {CUENTAS_PRUEBA.map((c) => (
-                <li key={c.correo}>
-                  <button type="button" className="enlace" onClick={() => { setCorreo(c.correo); setContrasena(c.contrasena); }}>
-                    {c.rol}
-                  </button>
-                  <span>{c.correo}</span>
-                </li>
-              ))}
-            </ul>
-          </details>
+          {cuentasPrueba.length > 0 && (
+            <details className="cuentas-prueba">
+              <summary>Cuentas de prueba</summary>
+              <ul>
+                {cuentasPrueba.map((c) => (
+                  <li key={c.correo}>
+                    <button type="button" className="enlace" onClick={() => { setCorreo(c.correo); setContrasena(c.contrasena); }}>
+                      {c.rol}
+                    </button>
+                    <span>{c.correo}</span>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
         </form>
         )}
       </main>
