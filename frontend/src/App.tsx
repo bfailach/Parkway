@@ -196,6 +196,8 @@ export default function App() {
       setPrecarga(null);
       setVista(v);
       // Cada sección empieza arriba, no a la altura de la anterior.
+      // Se desplaza el contenido o, en ventanas anchas y bajas, la página.
+      document.querySelector(".contenido")?.scrollTo({ top: 0, behavior: "instant" });
       window.scrollTo({ top: 0, behavior: "instant" });
     },
     sedes,
