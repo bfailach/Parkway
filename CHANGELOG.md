@@ -9,6 +9,8 @@ Aquí están los cambios importantes de Parkway. El formato sigue
 ### Corregido
 
 - En el navegador del celular, la barra inferior siempre queda a la vista. Antes podía quedar por debajo del borde de la pantalla.
+- En el celular, el ingreso cabe completo en la pantalla, sin desplazarse.
+- En el celular, la portada ya no tiene una franja negra arriba: la barra deja ver la maqueta y se vuelve sólida al desplazarse. El lema sube y queda debajo de ella.
 
 ## [1.7.2] - 2026-12-24
 
