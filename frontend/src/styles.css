@@ -418,7 +418,8 @@ a { color: inherit; }
 /* =====================================================================
    LOGIN
    ===================================================================== */
-.login { min-height: 100svh; position: relative; display: grid; grid-template-columns: 1fr minmax(380px, 520px); }
+/* El body ya reserva la barra de gestos: sumarla aquí obligaría a desplazarse. */
+.login { min-height: calc(100svh - var(--zona-abajo)); position: relative; display: grid; grid-template-columns: 1fr minmax(380px, 520px); }
 /* En escritorio la maqueta ocupa solo la columna izquierda, para que se vea
    completa y centrada en lugar de quedar a medias detrás del formulario. */
 @media (min-width: 901px) {

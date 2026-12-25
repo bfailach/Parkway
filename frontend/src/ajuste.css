@@ -405,8 +405,35 @@
 /* Secciones que quedan montadas en segundo plano */
 .pagina[hidden] { display: none !important; }
 @media (max-width: 600px) {
-  /* Portada: la barra de arriba es sólida, el texto que sube no se cruza con el logo */
-  .portada-barra { background: rgb(var(--velo)); padding-bottom: 12px; }
+  /* Portada: arriba la barra deja ver la maqueta. Al desplazarse se vuelve
+     sólida, para que el texto que sube no se cruce con el logo. */
+  .portada-barra { background: transparent; padding-top: calc(12px + var(--zona-arriba)); padding-bottom: 12px; transition: background-color 0.15s; }
+  .portada-barra.desplazada { background-color: rgb(var(--velo)); }
+  /* El lema empieza justo debajo de la barra y los cupos quedan abajo */
+  .heroe { align-content: space-between; padding-top: calc(88px + var(--zona-arriba)); }
+}
+
+/* ---------- Ingreso en celular: cabe completo, sin desplazarse ---------- */
+@media (max-width: 900px) {
+  .login-panel { padding: calc(8px + var(--zona-arriba)) clamp(24px, 4vw, 56px) 8px; }
+  .login-volver { margin-left: -16px; }
+  .login-form { padding: 8px 0; margin-inline: auto; }
+  .login-form .senal-p { width: 56px; height: 56px; margin-bottom: 16px; }
+  .login-form .display-2 { font-size: 2.5rem; }
+  .login-sub { margin: 8px 0 20px; }
+  .login-form .campo { margin-bottom: 12px; }
+  .login-olvido { margin: -4px 0 12px; }
+  .login-form .ingreso-google { margin-top: 12px; }
+  .login-alterno { margin-top: 12px; }
+}
+@media (max-width: 900px) and (max-height: 700px) {
+  .login-form .senal-p { display: none; }
+}
+@media (max-width: 900px) and (max-height: 600px) {
+  .login-form .display-2 { font-size: 2rem; }
+  .login-form:has(input[type="password"]) > .login-sub { display: none; }
+  .login-form > .display-2 { margin-bottom: 12px; }
+  .login-form .ingreso-google { gap: 8px; margin-top: 8px; }
 }
 
 /* ---------- Mi parqueo con letra grande en el celular ---------- */
@@ -429,4 +456,11 @@
   .parqueo-datos .cifra-grande { font-size: min(4rem, 19cqi); white-space: nowrap; }
   .parqueo-cifras dd { font-size: min(var(--letra-titulo), 9cqi); }
   .parqueo-cuenta .cuenta-numero { font-size: min(var(--cifra-media), 17cqi); white-space: nowrap; }
+}
+
+/* Ingreso en computador con poca altura: también cabe sin desplazarse */
+@media (min-width: 901px) and (max-height: 860px) {
+  .login-panel { padding-top: calc(16px + var(--zona-arriba)); padding-bottom: 16px; }
+  .login-form { padding: 16px 0; }
+  .login-form .senal-p { width: 56px; height: 56px; margin-bottom: 20px; }
 }
